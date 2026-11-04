@@ -144,7 +144,7 @@
   .month-focus-band.show{display:block;}
   .month-badge{position:absolute;bottom:3px;left:10px;font-size:9px;font-weight:500;padding:1px 5px;border-radius:2px;white-space:nowrap;}
   .ghead .tcol .months div.month-active{background:#B5D4F4;color:#042C53;font-weight:500;}
-  #view-gantt.focus #gd-left .gl-tree,#view-gantt.focus #gd-left .gl-cal-cell:not(.active),#view-gantt.focus #lanes .cat-group-row,#view-gantt.focus #lanes .lane:not(.selected){opacity:.38;}
+  #view-gantt.focus #gd-left .market-row:not(.active),#view-gantt.focus #lanes .cat-group-row,#view-gantt.focus #lanes .lane:not(.selected){opacity:.38;}
   #view-gantt.focus #lanes .lane.selected{background:#E1F5EE;box-shadow:inset 3px 0 #1D9E75;opacity:1;}
   .trend-detail{padding:12px 14px 14px 160px;border-bottom:1px solid var(--bd);background:var(--bg);}
   .trend-detail .trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:500;}
@@ -202,7 +202,34 @@
   .hint{font-size:11px;color:var(--tx3);padding:12px 0 0;line-height:1.7;}
   /* 倒排甘特新版：左面板 + 抽屉 */
   .gd-layout{display:flex;gap:12px;align-items:flex-start;}
-  .gd-left{width:300px;flex-shrink:0;padding:10px;display:flex;gap:8px;}
+  .gd-left{width:300px;flex-shrink:0;padding:10px;display:block;}
+  .market-head,.market-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:stretch;}
+  .market-head{margin-bottom:6px;}
+  .market-head .gl-title{margin:0;}
+  .market-year{font-size:9px;color:var(--tx3);font-weight:500;margin:7px 0 2px;}
+  .market-row{margin-bottom:3px;}
+  .market-row .gl-cal-cell{height:auto;min-height:27px;align-self:stretch;}
+  .market-row .gl-cal-cell.active{background:#B5D4F4;color:#042C53;}
+  .market-summary{min-width:0;min-height:27px;padding:3px 5px;border:0.5px solid var(--bd);border-radius:3px;cursor:pointer;}
+  .market-summary:hover{background:var(--bg2);}
+  .market-summary .summary-count{font-size:9px;color:var(--tx3);line-height:11px;}
+  .market-distribution{display:flex;gap:1px;height:7px;margin-top:3px;border-radius:2px;overflow:hidden;background:var(--bg3);}
+  .market-distribution span{min-width:4px;height:100%;}
+  .market-summary.open{max-height:320px;overflow-y:auto;padding:6px;background:var(--bg);cursor:default;}
+  .market-date-group{padding:4px 0;border-bottom:0.5px solid var(--bd);}
+  .market-date-group:last-child{border-bottom:0;}
+  .market-date{font-size:9px;font-weight:500;color:var(--tx2);margin-bottom:2px;}
+  .market-node{padding:4px 5px;margin:2px 0;border-left:3px solid;border-radius:2px;cursor:pointer;font-size:10px;line-height:1.4;}
+  .market-node:hover{filter:brightness(.97);}
+  .market-node .basis{font-size:9px;margin-right:4px;white-space:nowrap;}
+  .market-node .node-days{display:block;color:var(--tx3);font-size:9px;}
+  .market-node .node-toggle{float:right;cursor:pointer;}
+  .market-related{display:none;padding:2px 0 2px 6px;}
+  .market-related.open{display:block;}
+  .market-related .prow{padding:3px 2px;font-size:9px;}
+  .market-bases{display:flex;flex-wrap:wrap;gap:3px;margin:5px 0 6px;}
+  .market-basis{border:0.5px solid;border-radius:3px;background:var(--bg);padding:2px 4px;font-size:9px;cursor:pointer;}
+  .market-basis.off{opacity:.4;}
   .gl-cal{width:48px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;padding:2px;}
   .gl-cal-title{font-size:9px;color:var(--tx3);text-align:center;margin-bottom:2px;font-weight:500;}
   .gl-year-label{font-size:9px;color:var(--tx3);text-align:center;font-weight:500;margin-top:3px;}
@@ -1161,94 +1188,110 @@ function renderOpportunityAssessment(h,ps){
 function getRollingProducts(){return filteredProducts().filter(p=>p.type==='B');}
 
 let monthFilter=null;
-function renderGanttLeft(){
-  let holis=holidays.filter(h=>{const d=h.d||h.dStart;return d&&d>=AXIS_START&&d<=AXIS_END;});
-  if(monthFilter){
-    holis=holis.filter(h=>{
-      if(h.d)return h.d.getFullYear()===monthFilter.y&&h.d.getMonth()===monthFilter.m;
-      if(h.dStart&&h.dEnd){const ms=new Date(monthFilter.y,monthFilter.m,1);const me=new Date(monthFilter.y,monthFilter.m+1,0,23,59,59);return h.dStart<=me&&h.dEnd>=ms;}
-      return false;
-    });
+const activeMarketBases=new Set(HCATS.map(c=>c.key));
+function marketNodesForMonth(month){
+  const y=month.d.getFullYear(),m=month.d.getMonth();
+  const start=new Date(y,m,1),end=new Date(y,m+1,0,23,59,59);
+  return holidays.filter(h=>{
+    if(!activeMarketBases.has(h.cat))return false;
+    if(h.d)return h.d>=start&&h.d<=end;
+    return h.dStart&&h.dEnd&&h.dStart<=end&&h.dEnd>=start;
+  }).map(h=>({h,date:h.d||(h.dStart<start?start:h.dStart)}))
+    .sort((a,b)=>a.date-b.date||HCATS.findIndex(c=>c.key===a.h.cat)-HCATS.findIndex(c=>c.key===b.h.cat));
+}
+function marketDayLabel(h){
+  if(h.dStart&&h.dEnd){
+    const untilStart=daysBetween(TODAY,h.dStart),sinceEnd=daysBetween(h.dEnd,TODAY);
+    return untilStart>0?'还有'+untilStart+'天开始':sinceEnd>0?'已结束'+sinceEnd+'天':'进行中·还有'+daysBetween(TODAY,h.dEnd)+'天';
   }
-  let cal='<div class="gl-cal-title">月历</div>';
-  const calCatColors={holiday:'#BFD9F0',retail:'#F5C5C5',platform:'#F0D49A',season:'#BFE0B0'};
-  const calCatBar={holiday:'#378ADD',retail:'#E24B4A',platform:'#BA7517',season:'#1D9E75'};
-  monthList.forEach(m=>{
-    if(m===monthList[0]||m.d.getMonth()===0)cal+='<div class="gl-year-label">'+m.d.getFullYear()+'年</div>';
-    const mh=holidays.filter(h=>h.d&&h.d.getFullYear()===m.d.getFullYear()&&h.d.getMonth()===m.d.getMonth());
-    let bg='#F1EFE8',bar='';
-    if(mh.length){
-      const pri=['retail','platform','holiday','season'].find(k=>mh.some(h=>h.cat===k))||mh[0].cat;
-      bg=calCatColors[pri]||'#FAEEDA';
-      bar='border-left:3px solid '+(calCatBar[pri]||'#888780')+';';
-    }
-    const mark=mh.length?'<span class="gl-mark">◆</span>':'';
-    const isActive=monthFilter&&monthFilter.y===m.d.getFullYear()&&monthFilter.m===m.d.getMonth();
-    cal+='<div class="gl-cal-cell'+(isActive?' active':'')+'" data-d="'+m.d.toISOString()+'" style="background:'+bg+';'+bar+'" title="'+m.label+(mh.length?' · '+mh.map(h=>h.l).join(','):'')+'">'+m.label+mark+'</div>';
-  });
-  let html='<div class="gl-cal">'+cal+'</div><div class="gl-tree"><div class="gl-title">市场节点（排期依据）</div>';
-  const hint=monthFilter?('已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月 · 点月份或点此清除'):('点击节点查看排期依据 · 组可折叠 · 点月历筛选');
-  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+hint+'</div>';
-  HCATS.forEach(hc=>{
-    const items=holis.filter(h=>h.cat===hc.key);
-    if(!items.length)return;
-    const tp=items.reduce((s,h)=>s+getHolidayProducts(h).length,0);
-    const open=hc.key==='holiday';
-    html+='<div class="hgrp'+(open?'':' collapsed')+'"><div class="hgrp-head" style="background:'+hc.bg+';color:'+hc.color+'"><span class="bar" style="background:'+hc.color+'"></span>'+hc.label+'<span class="tri">'+(open?'▼':'▶')+'</span><span class="cnt">'+items.length+(hc.key==='season'?'窗口':'节点')+(tp?'/'+tp+'品':'')+'</span></div><div class="hgrp-body">';
-    items.forEach(h=>{
-      const hd=h.d||h.dStart;
-      let dayLab;
-      if(h.dStart&&h.dEnd){
-        const untilStart=daysBetween(TODAY,h.dStart),sinceEnd=daysBetween(h.dEnd,TODAY);
-        dayLab=untilStart>0?'还有'+untilStart+'天开始':sinceEnd>0?'已结束'+sinceEnd+'天':'进行中·还有'+daysBetween(TODAY,h.dEnd)+'天';
-      }else{
-        const days=daysBetween(TODAY,hd);
-        dayLab=days>0?'还有'+days+'天':days<0?'已过'+Math.abs(days)+'天':'今天';
-      }
-      const dateLab=h.dStart&&h.dEnd?fmtFull(h.dStart)+'—'+fmtFull(h.dEnd):fmtFull(hd);
-      const dayClass=dayLab==='今天'?'today':dayLab.startsWith('已')?'past':'';
-      const ps=getHolidayProducts(h);
-      html+='<div class="hrow" data-hidx="'+holidays.indexOf(h)+'"><span class="hdiamond">◆</span>'+h.l+'<span class="hdate">'+dateLab+' · <b class="'+dayClass+'">'+dayLab+'</b></span>'+(ps.length?'<span class="hrow-toggle">▸</span>':'')+'</div>';
-      html+='<div class="prow-group collapsed">';
-      ps.forEach(p=>{const col=catMap[p.catId].color;html+='<div class="prow" data-pid="'+p.id+'"><span class="pdot" style="background:'+col+'"></span>'+catMap[p.catId].name+'·'+p.name+'</div>';});
-      if(!ps.length)html+='<div class="hrow-empty">'+(h.dStart?'（无计划窗口重叠产品）':'（无明确锚定产品）')+'</div>';
-      html+='</div>';
-    });
-    html+='</div></div>';
-  });
+  const days=daysBetween(TODAY,h.d);
+  return days>0?'还有'+days+'天':days<0?'已过'+Math.abs(days)+'天':'今天';
+}
+function renderGanttLeft(){
+  let html='<div class="market-head"><div class="gl-cal-title">月历</div><div class="gl-title">市场节点（排期依据）</div></div>';
+  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月 · 点此清除':'点月份展开节点并筛选右侧排期')+'</div>';
+  html+='<div class="market-bases">';
+  HCATS.forEach(c=>{const on=activeMarketBases.has(c.key);html+='<button type="button" class="market-basis'+(on?'':' off')+'" data-basis="'+c.key+'" aria-pressed="'+on+'" style="border-color:'+c.color+';color:'+c.color+';background:'+c.bg+'">'+c.label+'</button>';});
   html+='</div>';
+  monthList.forEach(month=>{
+    const y=month.d.getFullYear(),m=month.d.getMonth();
+    if(month===monthList[0]||m===0)html+='<div class="market-year">'+y+'年</div>';
+    const nodes=marketNodesForMonth(month);
+    const isActive=monthFilter&&monthFilter.y===y&&monthFilter.m===m;
+    const nodeNames=nodes.map(n=>n.h.l).join('、');
+    html+='<div class="market-row'+(isActive?' active':'')+'">';
+    html+='<div class="gl-cal-cell'+(isActive?' active':'')+'" data-y="'+y+'" data-m="'+m+'" role="button" tabindex="0" aria-expanded="'+Boolean(isActive)+'" title="'+month.label+(nodeNames?' · '+nodeNames:'')+'">'+month.label+'</div>';
+    if(!isActive){
+      html+='<div class="market-summary" data-y="'+y+'" data-m="'+m+'" role="button" tabindex="0" title="'+(nodeNames||'暂无节点')+'"><div class="summary-count">'+nodes.length+(nodes.some(n=>n.h.cat==='season')?' 个节点/窗口':' 个节点')+'</div><div class="market-distribution">';
+      nodes.forEach(n=>{const c=HCATS.find(x=>x.key===n.h.cat);html+='<span style="flex:1;background:'+c.color+'" title="'+c.label+' · '+n.h.l+'"></span>';});
+      html+='</div></div>';
+    }else{
+      html+='<div class="market-summary open">';
+      if(!nodes.length)html+='<div class="summary-count">当前依据筛选下暂无节点</div>';
+      let lastDate='';
+      nodes.forEach(({h,date})=>{
+        const dateKey=planDateString(date);
+        if(dateKey!==lastDate){
+          if(lastDate)html+='</div>';
+          html+='<div class="market-date-group"><div class="market-date">'+fmt(date)+'</div>';
+          lastDate=dateKey;
+        }
+        const c=HCATS.find(x=>x.key===h.cat),ps=getHolidayProducts(h);
+        const dateText=h.dStart&&h.dEnd?fmt(h.dStart)+'—'+fmt(h.dEnd):fmtFull(h.d);
+        html+='<div class="market-node" data-hidx="'+holidays.indexOf(h)+'" style="background:'+c.bg+';border-color:'+c.color+';color:'+c.color+'"><span class="basis">'+c.label+'</span>'+h.l+(ps.length?'<span class="node-toggle" title="查看关联产品">▸ '+ps.length+'品</span>':'')+'<span class="node-days">'+dateText+' · '+marketDayLabel(h)+'</span></div>';
+        html+='<div class="market-related">';
+        ps.forEach(p=>{html+='<div class="prow" data-pid="'+p.id+'"><span class="pdot" style="background:'+catMap[p.catId].color+'"></span>'+catMap[p.catId].name+'·'+p.name+'</div>';});
+        if(!ps.length)html+='<div class="hrow-empty">'+(h.dStart?'无计划窗口重叠产品':'无明确锚定产品')+'</div>';
+        html+='</div>';
+      });
+      if(lastDate)html+='</div>';
+      html+='</div>';
+    }
+    html+='</div>';
+  });
   const box=document.getElementById('gd-left');
   box.innerHTML=html;
-  box.querySelectorAll('.hgrp-head').forEach(hd=>{
-    hd.onclick=()=>{const g=hd.parentElement;g.classList.toggle('collapsed');hd.querySelector('.tri').textContent=g.classList.contains('collapsed')?'▶':'▼';};
-  });
-  box.querySelectorAll('.hrow').forEach(r=>{
-    r.onclick=(e)=>{if(e.target.classList.contains('hrow-toggle'))return;e.stopPropagation();openHolidayDrawer(holidays[Number(r.dataset.hidx)]);};
-  });
-  box.querySelectorAll('.hrow-toggle').forEach(t=>{
-    t.onclick=(e)=>{e.stopPropagation();const grp=t.closest('.hrow').nextElementSibling;const collapsed=grp.classList.toggle('collapsed');t.textContent=collapsed?'▸':'▾';};
-  });
-  box.querySelectorAll('.prow').forEach(r=>{
-    r.onclick=(e)=>{e.stopPropagation();const p=products.find(x=>x.id===parseInt(r.dataset.pid));if(p)openProductDrawer(p);};
-  });
-  box.querySelectorAll('.gl-cal-cell').forEach(c=>{
-    c.onclick=()=>{
-      const d=new Date(c.dataset.d);
-      const cy=d.getFullYear(),cm=d.getMonth();
-      if(monthFilter&&monthFilter.y===cy&&monthFilter.m===cm){monthFilter=null;}
-      else{monthFilter={y:cy,m:cm};}
-      renderGantt();
+  function toggleMonth(el){
+    const y=Number(el.dataset.y),m=Number(el.dataset.m);
+    monthFilter=monthFilter&&monthFilter.y===y&&monthFilter.m===m?null:{y,m};
+    renderGantt();
+    if(monthFilter){
+      const d=new Date(y,m,1);
       const ratio=Math.max(0,Math.min(1,(d-AXIS_START)/(AXIS_END-AXIS_START)));
       const card=document.querySelector('.gd-right > .card');
-      if(card&&card.scrollWidth>card.clientWidth){card.scrollLeft=ratio*(card.scrollWidth-card.clientWidth);}
+      if(card&&card.scrollWidth>card.clientWidth)card.scrollLeft=ratio*(card.scrollWidth-card.clientWidth);
+    }
+  }
+  box.querySelectorAll('.gl-cal-cell,.market-summary:not(.open)').forEach(el=>{
+    el.onclick=()=>toggleMonth(el);
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMonth(el);}};
+  });
+  box.querySelectorAll('.market-basis').forEach(el=>{
+    el.onclick=()=>{
+      const key=el.dataset.basis;
+      if(activeMarketBases.has(key))activeMarketBases.delete(key);else activeMarketBases.add(key);
+      renderGanttLeft();
     };
   });
+  box.querySelectorAll('.market-node').forEach(el=>{
+    el.onclick=e=>{if(e.target.classList.contains('node-toggle'))return;openHolidayDrawer(holidays[Number(el.dataset.hidx)]);};
+  });
+  box.querySelectorAll('.node-toggle').forEach(el=>{
+    el.onclick=e=>{
+      e.stopPropagation();
+      const related=el.closest('.market-node').nextElementSibling;
+      const open=related.classList.toggle('open');
+      el.textContent=(open?'▾ ':'▸ ')+related.querySelectorAll('.prow').length+'品';
+    };
+  });
+  box.querySelectorAll('.market-related .prow').forEach(el=>{
+    el.onclick=e=>{e.stopPropagation();const p=products.find(x=>x.id===Number(el.dataset.pid));if(p)openProductDrawer(p);};
+  });
   if(monthFilter){
-    const hintEl=box.querySelector('.gl-hint.filtered');
-    if(hintEl)hintEl.onclick=()=>{monthFilter=null;renderGantt();};
+    const hint=box.querySelector('.gl-hint.filtered');
+    if(hint)hint.onclick=()=>{monthFilter=null;renderGantt();};
   }
 }
-
 function getActionChain(p){
   const c=p.calc;
   const segs=[
