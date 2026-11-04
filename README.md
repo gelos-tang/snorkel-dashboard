@@ -2,9 +2,10 @@
 
 > 一个能"双向看"的产品日历看板：**往回倒推**知道现在该开什么新品、各环节最迟何时启动；**顺着历史排期**知道今天该跟进什么。覆盖从开发、打样、开模、生产、海运、到港、上架到运营动作（按流量趋势动态调整广告投放）的完整生命周期。
 
-- **线上地址**：https://snorkel-dashboard.app.workbuddy.host/?sharecode=Q7YSNJZ4IR
-- **入口文件**：`dashboard.html`（单页应用，纯前端 HTML + CSS + JS，零后端依赖）
+- **当前入口**：运行 `node lan-server.cjs` 后打开 `http://127.0.0.1:8765/dashboard.html`；同事使用服务电脑的局域网 IPv4 地址访问。
+- **页面与服务**：`dashboard.html` 是单页应用；`lan-server.cjs` 提供局域网访问和共享排期保存。
 - **适用场景**：跨境电商美国站（Amazon US）季节性品类排期管理
+- **最新文档**：[当前设计与数据口径](docs/DESIGN.md) · [带页面截图的使用说明](docs/USER_GUIDE.md)。下文保留早期方案资料；如与当前实现不一致，以这两份文档和代码为准。
 
 ---
 
@@ -104,7 +105,7 @@ moldType: 'new' | 'reorder'  // new=开模新品(60天), reorder=返单老款(�
   color: '#1D9E75',           // 类目主色（用于月历圆点、甘特色条、图表线）
   peak: '5-9月',              // 旺季描述
   trend: [15,20,30,45,70,85,95,90,60,30,18,15],  // 12个月流量趋势（1-100相对值，可被导入数据覆盖）
-  cities: [                   // 该类目销量最高的5个核心消费城市（用于天气参考）
+  cities: [                   // 预设的5个关注城市，尚未按真实销量份额核实
     {n:'迈阿密', lat:25.79, lon:-80.32},
     {n:'洛杉矶', lat:34.05, lon:-118.24},
     ...
@@ -255,7 +256,7 @@ function calcBackward(p) {
 const SHIP_DAYS = {west: 35, east: 45};
 ```
 
-### 5.2 判断依据（按产品主销市场推测）
+### 5.2 初始规划假设（未按真实订单或仓库分配验证）
 
 | 海运线路 | 对应美亚FBA仓 | 航程 | 主销区域 |
 |---|---|---|---|
@@ -264,7 +265,7 @@ const SHIP_DAYS = {west: 35, east: 45};
 
 ### 5.3 当前数据中的判断示例
 
-| 产品 | shipMode | 判断依据 |
+| 产品 | shipMode | 初始规划假设 |
 |---|---|---|
 | 干式呼吸管套装 | west | 夏威夷、加州沿海是主销市场 |
 | 浮潜脚蹼专业款 | east | 佛州、东海岸海滩是主销市场 |
@@ -278,7 +279,7 @@ const SHIP_DAYS = {west: 35, east: 45};
 
 1. **查 FBA 仓库分配**（最准确）：亚马逊后台"库存放置设置"或ERP里看产品分仓到哪些仓库。多数库存分到美西仓（ONT8/LGB8/PHX7）→ 走美西；多数分到美东仓（EWR4/TEB9/AVP1）→ 走美东。
 2. **按产品主销州判断**（无仓库数据时）：西海岸州（CA/WA/OR/NV/AZ）→ 美西；东海岸州（NY/FL/MA/NJ/PA）→ 美东。可从亚马逊广告后台地理报告或 ERP 地理维度报表获取。
-3. **默认美西**（都不明确时）：航程短、运费低、容错大。
+3. **数据不足时人工确认**：不要仅凭类目城市或统一假设判断航线；先核对入仓位置、报价、时效和产品销售地域。
 
 ### 5.5 自动化升级方案
 
@@ -480,7 +481,7 @@ function detectStage(trend, currentMonthIdx, peakMonthIdx) {
 - 免费、无需 API key
 - 前端可直接调用（CORS 支持）
 - 覆盖全球城市
-- 接口：`https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit`
+- 当前页面请求 `current_weather=true`，使用华氏度和 mph；目前没有 15 天预报。
 
 ### 10.2 城市配置
 
@@ -509,20 +510,16 @@ function detectStage(trend, currentMonthIdx, peakMonthIdx) {
 ### 11.1 本地运行
 
 ```bash
-# 直接用浏览器打开
-open dashboard.html
-
-# 或起一个本地静态服务器
-python -m http.server 8000
-# 访问 http://localhost:8000/dashboard.html
+node lan-server.cjs
+# 本机：http://127.0.0.1:8765/dashboard.html
+# 同事：http://<服务电脑局域网IPv4>:8765/dashboard.html
 ```
+
+静态文件方式可浏览页面，但不能保存团队共享的排期调整。当前局域网服务没有账号和只读权限区分，请仅在可信网络中使用。
 
 ### 11.2 在线部署（WorkBuddy Sites）
 
-已通过 WorkBuddy Sites 发布为在线工作台：
-- 线上地址：https://snorkel-dashboard.app.workbuddy.host/?sharecode=Q7YSNJZ4IR
-- 域名前缀：`snorkel-dashboard`（固定不变）
-- 后续更新：本地改完 `dashboard.html` 后，重新调用 `workbuddy_sites_deploy` 覆盖发布，**链接不变**
+早期 WorkBuddy Sites 演示地址未验证与当前分支同步，不作为本次最新代码的访问入口。当前以本地 Node 服务和 GitHub 分支为准。
 
 ### 11.3 GitHub 部署
 
@@ -532,7 +529,7 @@ cd <repo>
 open dashboard.html
 ```
 
-也可部署到 GitHub Pages、Vercel、Netlify 等任何静态托管平台。
+静态托管可展示页面，但不会提供 `lan-server.cjs` 的排期读写接口；如需多用户共享调整，须配套部署服务与权限控制。
 
 ---
 
@@ -612,7 +609,7 @@ open dashboard.html
 - **改城市**：修改 `categories[].cities`
 - **改美东/美西**：修改 `products[].shipMode`
 
-所有改动只动 `dashboard.html` 一个文件，重新发布即可生效。
+页面默认配置主要在 `dashboard.html`；共享排期由 `lan-server.cjs` 管理并存入 `schedule-overrides.json`。修改页面代码与保存排期是两种不同操作。
 
 ---
 
