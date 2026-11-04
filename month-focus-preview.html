@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月份联动凸显·实际效果预览</title>
+<style>
+  :root{
+    --bg:#ffffff; --bg2:#f7f7f5; --bg3:#f1efe8;
+    --tx1:#2c2c2a; --tx2:#5f5e5a; --tx3:#888780;
+    --bd:#e6e4dc; --bd2:#d3d1c7;
+    --r:8px; --rl:12px;
+    --red:#E24B4A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg3);color:var(--tx1);font-size:13px;line-height:1.6;}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px;}
+  .section-title{font-size:14px;font-weight:500;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .section-title .cnt{font-size:11px;color:var(--tx3);font-weight:400;}
+  .gd-layout{display:flex;gap:12px;align-items:flex-start;}
+  .gd-left{width:260px;flex-shrink:0;padding:10px;display:flex;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);}
+  .gl-cal{width:42px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;}
+  .gl-cal-title{font-size:9px;color:var(--tx3);text-align:center;margin-bottom:2px;font-weight:500;}
+  .gl-cal-cell{height:22px;border-radius:3px;font-size:10px;display:flex;align-items:center;justify-content:center;gap:2px;border:0.5px solid var(--bg3);cursor:pointer;color:var(--tx2);position:relative;transition:all .15s;}
+  .gl-cal-cell:hover{outline:1.5px solid var(--bd2);}
+  .gl-cal-cell.active{outline:2px solid #378ADD;background:#E6F1FB;color:#042C53;font-weight:500;}
+  .gl-cal-cell .gl-mark{color:#993C1D;font-size:8px;position:absolute;right:2px;top:1px;}
+  .gl-tree{flex:1;min-width:0;}
+  .gl-title{font-size:12px;font-weight:500;color:var(--tx1);margin-bottom:4px;}
+  .gl-hint{font-size:10px;color:var(--tx3);margin-bottom:10px;}
+  .gl-hint.filtered{color:#854F0B;cursor:pointer;font-weight:500;background:#FAEEDA;padding:3px 6px;border-radius:3px;display:inline-block;}
+  .hgrp{border-radius:6px;margin-bottom:6px;overflow:hidden;}
+  .hgrp-head{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:11px;font-weight:500;cursor:pointer;user-select:none;}
+  .hgrp-head .bar{width:3px;height:14px;border-radius:2px;flex-shrink:0;}
+  .hgrp-head .tri{margin-left:auto;font-size:9px;opacity:.7;}
+  .hgrp-head .cnt{font-size:10px;font-weight:400;opacity:.8;}
+  .hgrp-body{padding:3px 0 5px;}
+  .hgrp.collapsed .hgrp-body{display:none;}
+  .hrow{padding:4px 8px 4px 16px;font-size:11px;color:var(--tx1);cursor:pointer;border-radius:4px;display:flex;align-items:center;gap:5px;}
+  .hrow:hover{background:var(--bg2);}
+  .hrow.in-month{background:#E6F1FB;border-radius:4px;}
+  .hrow .hdate{margin-left:auto;color:var(--tx3);font-size:10px;}
+  .hrow .hdiamond{color:#993C1D;font-size:9px;}
+  .prow{padding:3px 8px 3px 24px;font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:6px;}
+  .prow .pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .gd-right{flex:1;min-width:0;}
+  .gd-right > .card{overflow-x:auto;}
+  .card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
+  .ghead{display:flex;height:32px;background:var(--bg2);border-bottom:1px solid var(--bd);}
+  .ghead .pcol{width:150px;font-size:11px;padding:0 10px;line-height:32px;color:var(--tx2);border-right:1px solid var(--bd);flex-shrink:0;}
+  .ghead .tcol{flex:1;position:relative;}
+  .ghead .tcol .months{position:absolute;inset:0;display:grid;}
+  .ghead .tcol .months div{border-right:1px solid var(--bd);text-align:center;line-height:32px;font-size:10px;color:var(--tx2);overflow:hidden;transition:all .15s;}
+  .ghead .tcol .months div.month-active{background:#B5D4F4;color:#042C53;font-weight:500;}
+  .cat-group-head{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg3);border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);width:150px;flex-shrink:0;font-size:11px;font-weight:500;}
+  .cat-group-head .cdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .lane{display:flex;height:46px;border-bottom:1px solid var(--bd);transition:opacity .2s;}
+  .lane:last-child{border-bottom:none;}
+  .lane.dimmed{opacity:.4;}
+  .lane .pcol{width:150px;font-size:11px;padding:7px 10px;border-right:1px solid var(--bd);flex-shrink:0;line-height:1.35;position:relative;}
+  .lane .pcol .ptype{font-size:10px;color:var(--tx3);}
+  .lane .pcol .month-badge{display:block;font-size:9px;font-weight:500;margin-top:1px;padding:1px 5px;border-radius:2px;width:fit-content;}
+  .lane .tcol{flex:1;position:relative;}
+  .grid-bg{position:absolute;inset:0;display:grid;}
+  .grid-bg div{border-right:1px solid var(--bg3);}
+  .blk{position:absolute;top:10px;height:26px;border-radius:4px;font-size:9px;line-height:26px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 3px;transition:all .2s;}
+  .blk.seg-out{opacity:.35;}
+  .blk.seg-in{outline:2px solid #185FA5;outline-offset:-1px;z-index:4;font-weight:500;}
+  .today-line{position:absolute;top:0;bottom:0;width:1.5px;background:var(--red);z-index:5;}
+  .today-line::after{content:'今天';position:absolute;top:-1px;left:3px;font-size:8px;color:var(--red);white-space:nowrap;background:var(--bg);padding:0 2px;}
+  .dl-line{position:absolute;top:4px;bottom:4px;width:0;z-index:6;pointer-events:none;}
+  .dl-earliest{border-left:1.5px dashed #BA7517;opacity:.55;}
+  .dl-latest{border-left:2px solid #854F0B;}
+  .dl-launch{border-left:2px solid #E24B4A;}
+  .month-focus-band{position:absolute;top:0;bottom:0;background:rgba(55,138,221,0.12);border-left:1px dashed #378ADD;border-right:1px dashed #378ADD;z-index:3;pointer-events:none;display:none;}
+  .month-focus-band.show{display:block;}
+  .legend-bar{display:flex;gap:14px;font-size:10px;color:var(--tx2);margin-bottom:8px;flex-wrap:wrap;padding:8px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);}
+  .legend-bar span{display:flex;align-items:center;gap:4px;}
+  .lg{width:11px;height:11px;border-radius:3px;border:0.5px solid;display:inline-block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="section-title">月份点选联动 · 进度条凸显 <span class="cnt">点左侧月历某月 → 右侧甘特同步凸显该月排期 · 双击/再点取消 · 默认无凸显</span></div>
+  <div class="legend-bar">
+    <span><span class="lg" style="background:#EF9F27;border-color:#BA7517"></span>旺季</span>
+    <span><span class="lg" style="background:#5DCAA5;border-color:#0F6E56"></span>蓄势</span>
+    <span><span class="lg" style="background:#85B7EB;border-color:#185FA5"></span>到港</span>
+    <span><span class="lg" style="background:#378ADD;border-color:#185FA5"></span>海运</span>
+    <span><span class="lg" style="background:#639922;border-color:#3B6D11"></span>生产</span>
+    <span><span class="lg" style="background:#B5D4F4;border-color:#185FA5;opacity:.35"></span>非选中月段(淡)</span>
+    <span><span class="lg" style="background:#fff;border-color:#185FA5;outline:2px solid #185FA5;outline-offset:-1px"></span>选中月段(凸显)</span>
+    <span style="color:#378ADD">▎月份聚焦带</span>
+  </div>
+  <div class="gd-layout">
+    <div class="gd-left">
+      <div class="gl-cal" id="gl-cal"></div>
+      <div class="gl-tree" id="gl-tree"></div>
+    </div>
+    <div class="gd-right">
+      <div class="card" id="gantt-card">
+        <div class="ghead">
+          <div class="pcol">类目 / 产品</div>
+          <div class="tcol"><div class="months" id="ghead-months"></div></div>
+        </div>
+        <div id="lanes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const STAGE={dev:14,sample:21,mold:60,moldMax:90,production:30,arriveToLaunch:15,warmup:21};
+const SHIP_DAYS={west:35,east:45};
+const SHIP_WINDOW=20;
+const TODAY=new Date(2026,10,4);
+const AXIS_START=new Date(2026,9,1);
+const AXIS_END=new Date(2028,3,30);
+const AXIS_DAYS=Math.round((AXIS_END-AXIS_START)/86400000);
+function subDays(d,n){const x=new Date(d);x.setDate(x.getDate()-n);return x;}
+function fmt(d){return(d.getMonth()+1)+'/'+d.getDate();}
+function pct(d){return Math.max(0,Math.min(100,((d-AXIS_START)/86400000)/AXIS_DAYS*100));}
+function daysBetween(a,b){return Math.round((b-a)/86400000);}
+
+const categories=[
+  {id:'snorkel',name:'浮潜产品',color:'#1D9E75'},
+  {id:'swim',name:'游泳产品',color:'#378ADD'},
+  {id:'heat',name:'加热按摩',color:'#D85A30'},
+  {id:'pumpkin',name:'南瓜刀',color:'#BA7517'},
+  {id:'snow',name:'雪档',color:'#7F77DD'},
+  {id:'ski',name:'滑雪眼镜',color:'#D4537E'},
+  {id:'vacuum',name:'真空收纳泵',color:'#639922'},
+];
+const catMap={};categories.forEach(c=>catMap[c.id]=c);
+
+const products=[
+  {id:1,catId:'snorkel',name:'干式呼吸管套装',type:'A',moldType:'new',shipMode:'west',anchor:'阵亡将士纪念日',targetLaunch:'2027-04-25',peakStart:'2027-05-31',peakEnd:'2027-09-05'},
+  {id:2,catId:'snorkel',name:'浮潜脚蹼专业款',type:'A',moldType:'new',shipMode:'east',anchor:'独立日',targetLaunch:'2027-05-30',peakStart:'2027-06-25',peakEnd:'2027-08-15'},
+  {id:3,catId:'snorkel',name:'基础面镜',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-02-10',peakStart:'2027-02-10',peakEnd:'2027-03-20'},
+  {id:5,catId:'swim',name:'游泳眼镜专业款',type:'A',moldType:'new',shipMode:'west',anchor:'阵亡将士纪念日',targetLaunch:'2027-04-25',peakStart:'2027-05-31',peakEnd:'2027-09-05'},
+  {id:7,catId:'heat',name:'颈部加热按摩仪',type:'A',moldType:'new',shipMode:'west',anchor:'黑五',targetLaunch:'2027-10-25',peakStart:'2027-11-20',peakEnd:'2027-12-20'},
+  {id:9,catId:'pumpkin',name:'南瓜雕刻刀套装',type:'A',moldType:'new',shipMode:'west',anchor:'万圣节',targetLaunch:'2027-09-01',peakStart:'2027-09-15',peakEnd:'2027-10-25'},
+  {id:10,catId:'snow',name:'汽车雪档刮冰器',type:'A',moldType:'new',shipMode:'east',anchor:'感恩节',targetLaunch:'2027-10-20',peakStart:'2027-11-15',peakEnd:'2028-03-15'},
+  {id:11,catId:'ski',name:'双层滑雪护目镜',type:'A',moldType:'new',shipMode:'west',anchor:'圣诞',targetLaunch:'2027-11-05',peakStart:'2027-12-01',peakEnd:'2028-03-31'},
+  {id:12,catId:'vacuum',name:'电动真空收纳泵',type:'A',moldType:'new',shipMode:'west',anchor:'黑五',targetLaunch:'2027-10-25',peakStart:'2027-11-20',peakEnd:'2027-12-20'},
+];
+
+function calcBackward(p){
+  const launch=new Date(p.targetLaunch);
+  const arrive=subDays(launch,STAGE.arriveToLaunch);
+  const sd=SHIP_DAYS[p.shipMode]||35;
+  const ship=subDays(arrive,sd);
+  const shipEarliest=subDays(ship,SHIP_WINDOW);
+  const prodRealStart=subDays(ship,STAGE.production);
+  const moldStart=(p.moldType==='new')?subDays(prodRealStart,STAGE.mold):prodRealStart;
+  const sampleStart=subDays(moldStart,STAGE.sample);
+  const devStart=subDays(sampleStart,STAGE.dev);
+  const peakStart=new Date(p.peakStart);
+  const peakEnd=new Date(p.peakEnd);
+  return{devStart,sampleStart,moldStart,prodRealStart,ship,shipEarliest,arrive,launch,peakStart,peakEnd,shipDays:sd};
+}
+products.forEach(p=>{p.calc=calcBackward(p);});
+
+const holidays=[
+  {d:new Date(2026,9,31),l:'万圣节',cat:'holiday'},
+  {d:new Date(2026,10,26),l:'感恩节',cat:'holiday'},
+  {d:new Date(2026,10,27),l:'黑五',cat:'retail'},
+  {d:new Date(2026,11,25),l:'圣诞',cat:'holiday'},
+  {d:new Date(2027,0,1),l:'元旦',cat:'holiday'},
+  {d:new Date(2027,1,14),l:'情人节',cat:'holiday'},
+  {d:new Date(2027,4,31),l:'阵亡将士纪念日',cat:'holiday'},
+  {d:new Date(2027,5,20),l:'父亲节',cat:'holiday'},
+  {d:new Date(2027,6,4),l:'独立日',cat:'holiday'},
+  {d:new Date(2027,6,15),l:'Prime会员日',cat:'platform'},
+  {d:new Date(2027,8,6),l:'劳工节',cat:'holiday'},
+  {d:new Date(2027,9,31),l:'万圣节',cat:'holiday'},
+  {d:new Date(2027,10,25),l:'感恩节',cat:'holiday'},
+  {d:new Date(2027,10,26),l:'黑五',cat:'retail'},
+  {d:new Date(2027,11,25),l:'圣诞',cat:'holiday'},
+  {dStart:new Date(2027,4,1),dEnd:new Date(2027,7,31),l:'暑期海滩季',cat:'season'},
+];
+
+const HCATS=[
+  {key:'holiday',label:'联欢假日',color:'#185FA5',bg:'#E6F1FB'},
+  {key:'retail',label:'零售节日',color:'#A32D2D',bg:'#FCEBEB'},
+  {key:'platform',label:'平台大促',color:'#854F0B',bg:'#FAEEDA'},
+  {key:'season',label:'季节窗口',color:'#3B6D11',bg:'#EAF3DE'},
+];
+
+const stageStyles={
+  dev:{bg:'#B4B2A9',bd:'#888780',tx:'#2C2C2A',lab:'开发'},
+  sample:{bg:'#D3D1C7',bd:'#888780',tx:'#2C2C2A',lab:'打样'},
+  mold:{bg:'#AFA9EC',bd:'#7F77DD',tx:'#26215C',lab:'开模'},
+  prod:{bg:'#639922',bd:'#3B6D11',tx:'#fff',lab:'生产'},
+  ship:{bg:'#378ADD',bd:'#185FA5',tx:'#fff',lab:'海运'},
+  arrive:{bg:'#85B7EB',bd:'#185FA5',tx:'#042C53',lab:'到港'},
+  warm:{bg:'#5DCAA5',bd:'#0F6E56',tx:'#04342C',lab:'蓄势'},
+  peak:{bg:'#EF9F27',bd:'#BA7517',tx:'#412402',lab:'旺季'},
+};
+
+// month list
+const monthList=[];
+let m=new Date(AXIS_START.getFullYear(),AXIS_START.getMonth(),1);
+while(m<=AXIS_END){monthList.push({d:new Date(m),label:(m.getMonth()+1)+'月'});m.setMonth(m.getMonth()+1);}
+
+let selectedMonth=null; // {y,m} or null
+
+function monthKey(d){return d.getFullYear()+'-'+(d.getMonth()+1);}
+function inSelectedMonth(d){
+  if(!selectedMonth)return false;
+  return d.getFullYear()===selectedMonth.y && (d.getMonth()+1)===selectedMonth.m;
+}
+// check if a date range [s,e] overlaps with selected month
+function rangeOverlapsMonth(s,e){
+  if(!selectedMonth)return false;
+  const ms=new Date(selectedMonth.y,selectedMonth.m-1,1);
+  const me=new Date(selectedMonth.y,selectedMonth.m,0,23,59,59);
+  return s<=me && e>=ms;
+}
+// get the stage active in selected month for a product
+function getStageInMonth(p){
+  if(!selectedMonth)return null;
+  const c=p.calc;
+  const ms=new Date(selectedMonth.y,selectedMonth.m-1,1);
+  const me=new Date(selectedMonth.y,selectedMonth.m,0,23,59,59);
+  const segs=[
+    {key:'dev',s:c.devStart,e:c.sampleStart},
+    {key:'sample',s:c.sampleStart,e:p.moldType==='new'?c.moldStart:c.prodRealStart},
+    ...(p.moldType==='new'?[{key:'mold',s:c.moldStart,e:c.prodRealStart}]:[]),
+    {key:'prod',s:c.prodRealStart,e:c.ship},
+    {key:'ship',s:c.ship,e:c.arrive},
+    {key:'arrive',s:c.arrive,e:c.launch},
+    {key:'warm',s:c.launch,e:c.peakStart},
+    {key:'peak',s:c.peakStart,e:c.peakEnd},
+  ];
+  for(const seg of segs){
+    if(seg.s<=me && seg.e>=ms) return seg.key;
+  }
+  return null;
+}
+function hasScheduleInMonth(p){
+  return getStageInMonth(p)!==null;
+}
+
+function renderCal(){
+  let html='<div class="gl-cal-title">月历</div>';
+  let lastYear=null;
+  monthList.forEach(mo=>{
+    const y=mo.d.getFullYear();
+    if(y!==lastYear){html+='<div style="font-size:8px;color:var(--tx3);text-align:center;margin:2px 0">'+y+'</div>';lastYear=y;}
+    const mh=holidays.filter(h=>{
+      const hd=h.d||h.dStart;
+      return hd && hd.getFullYear()===mo.d.getFullYear() && hd.getMonth()===mo.d.getMonth();
+    });
+    let bg='#FFFFFF';
+    if(mh.some(h=>h.cat==='season'))bg='#EAF3DE';
+    else if(mh.length)bg='#FAEEDA';
+    const mark=mh.length?'<span class="gl-mark">◆</span>':'';
+    const isSel=selectedMonth && mo.d.getFullYear()===selectedMonth.y && (mo.d.getMonth()+1)===selectedMonth.m;
+    html+='<div class="gl-cal-cell'+(isSel?' active':'')+'" data-y="'+y+'" data-m="'+(mo.d.getMonth()+1)+'" style="background:'+(isSel?'':bg)+'" title="'+mo.label+(mh.length?' · '+mh.map(h=>h.l).join(','):'')+'">'+mo.label+mark+'</div>';
+  });
+  document.getElementById('gl-cal').innerHTML=html;
+  document.querySelectorAll('.gl-cal-cell').forEach(c=>{
+    c.onclick=()=>{
+      const y=parseInt(c.dataset.y),m=parseInt(c.dataset.m);
+      if(selectedMonth && selectedMonth.y===y && selectedMonth.m===m){
+        selectedMonth=null;
+      }else{
+        selectedMonth={y,m};
+      }
+      renderAll();
+    };
+  });
+}
+
+function renderLeft(){
+  let html='<div class="gl-title">倒推依据</div>';
+  if(selectedMonth){
+    html+='<div class="gl-hint filtered" id="clear-filter">已筛选 '+selectedMonth.m+'月 · 点此清除</div>';
+  }else{
+    html+='<div class="gl-hint">点月历某月筛选凸显</div>';
+  }
+  const holis=holidays.filter(h=>{
+    const hd=h.d||h.dStart;
+    return hd && hd>=AXIS_START && hd<=AXIS_END;
+  });
+  HCATS.forEach(hc=>{
+    const items=holis.filter(h=>{
+      if(h.cat!==hc.key)return false;
+      if(!selectedMonth)return true;
+      const hd=h.d||h.dStart;
+      if(h.dStart&&h.dEnd){
+        const ms=new Date(selectedMonth.y,selectedMonth.m-1,1);
+        const me=new Date(selectedMonth.y,selectedMonth.m,0,23,59,59);
+        return h.dStart<=me && h.dEnd>=ms;
+      }
+      return hd.getFullYear()===selectedMonth.y && (hd.getMonth()+1)===selectedMonth.m;
+    });
+    if(!items.length && selectedMonth)return;
+    if(!items.length)return;
+    const open=hc.key==='holiday' && !selectedMonth;
+    html+='<div class="hgrp'+(open?'':' collapsed')+'"><div class="hgrp-head" style="background:'+hc.bg+';color:'+hc.color+'"><span class="bar" style="background:'+hc.color+'"></span>'+hc.label+'<span class="tri">'+(open?'▼':'▶')+'</span><span class="cnt">'+items.length+'节</span></div><div class="hgrp-body">';
+    items.forEach(h=>{
+      const hd=h.d||h.dStart;
+      const days=daysBetween(TODAY,hd);
+      const dayLab=days>=0?('·'+days+'天'):('·'+Math.abs(days)+'天前');
+      const inMonth=selectedMonth && hd.getFullYear()===selectedMonth.y && (hd.getMonth()+1)===selectedMonth.m;
+      html+='<div class="hrow'+(inMonth?' in-month':'')+'"><span class="hdiamond">◆</span>'+h.l+'<span class="hdate">'+fmt(hd)+dayLab+'</span></div>';
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('gl-tree').innerHTML=html;
+  const cf=document.getElementById('clear-filter');
+  if(cf)cf.onclick=()=>{selectedMonth=null;renderAll();};
+  document.querySelectorAll('.hgrp-head').forEach(h=>{
+    h.onclick=()=>{h.parentElement.classList.toggle('collapsed');};
+  });
+}
+
+function renderGantt(){
+  // month header
+  let mh='<div class="months" style="grid-template-columns:repeat('+monthList.length+',1fr)">';
+  monthList.forEach(mo=>{
+    const isSel=selectedMonth && mo.d.getFullYear()===selectedMonth.y && (mo.d.getMonth()+1)===selectedMonth.m;
+    mh+='<div class="'+(isSel?'month-active':'')+'">'+mo.d.getFullYear().toString().slice(2)+mo.label+'</div>';
+  });
+  mh+='</div>';
+  document.getElementById('ghead-months').innerHTML=mh;
+
+  const todayX=pct(TODAY);
+  let html='';
+  // group by category
+  categories.forEach(cat=>{
+    const ps=products.filter(p=>p.catId===cat.id);
+    if(!ps.length)return;
+    html+='<div class="cat-group-head"><span class="cdot" style="background:'+cat.color+'"></span>'+cat.name+'</div>';
+    ps.forEach(p=>{
+      const c=p.calc;
+      const typeLab=p.type==='A'?(p.moldType==='new'?'A·新品开模':'A·倒排'):'B·滚动';
+      const dimmed=selectedMonth && !hasScheduleInMonth(p);
+      const stageInMonth=getStageInMonth(p);
+      const stageLab=stageInMonth?stageStyles[stageInMonth].lab:'';
+      const badgeColor=stageInMonth?stageStyles[stageInMonth].bd:'#888780';
+      const badgeBg=stageInMonth?stageStyles[stageInMonth].bg:'#f1efe8';
+      let badge='';
+      if(selectedMonth && stageInMonth){
+        badge='<span class="month-badge" style="background:'+badgeBg+';color:'+badgeColor+'">'+selectedMonth.m+'月·'+stageLab+'</span>';
+      }else if(selectedMonth && !stageInMonth){
+        badge='<span class="month-badge" style="background:#f1efe8;color:#888780">'+selectedMonth.m+'月·无排期</span>';
+      }
+
+      let blks='';
+      // focus band
+      if(selectedMonth){
+        const ms=new Date(selectedMonth.y,selectedMonth.m-1,1);
+        const me=new Date(selectedMonth.y,selectedMonth.m,0,23,59,59);
+        const l=pct(ms),r=pct(me);
+        blks+='<div class="month-focus-band show" style="left:'+l+'%;width:'+(r-l)+'%"></div>';
+      }
+      // segments
+      const segs=[
+        {key:'dev',s:c.devStart,e:c.sampleStart},
+        {key:'sample',s:c.sampleStart,e:p.moldType==='new'?c.moldStart:c.prodRealStart},
+        ...(p.moldType==='new'?[{key:'mold',s:c.moldStart,e:c.prodRealStart}]:[]),
+        {key:'prod',s:c.prodRealStart,e:c.ship},
+        {key:'ship',s:c.ship,e:c.arrive},
+        {key:'arrive',s:c.arrive,e:c.launch},
+        {key:'warm',s:c.launch,e:c.peakStart},
+        {key:'peak',s:c.peakStart,e:c.peakEnd},
+      ];
+      segs.forEach(seg=>{
+        const st=stageStyles[seg.key];
+        const l=pct(seg.s),w=pct(seg.e)-pct(seg.s);
+        if(w<=0)return;
+        const inMonth=selectedMonth && rangeOverlapsMonth(seg.s,seg.e);
+        let cls='blk';
+        if(selectedMonth && !inMonth)cls+=' seg-out';
+        if(selectedMonth && inMonth)cls+=' seg-in';
+        blks+='<div class="'+cls+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+st.lab+' '+fmt(seg.s)+'→'+fmt(seg.e)+'">'+st.lab+'</div>';
+      });
+      // today line
+      blks+='<div class="today-line" style="left:'+todayX+'%"></div>';
+      // delivery lines
+      const seX=pct(c.shipEarliest),shX=pct(c.ship),laX=pct(c.launch);
+      blks+='<div class="dl-line dl-earliest" style="left:'+seX+'%" title="最早发货 '+fmt(c.shipEarliest)+'"></div>';
+      blks+='<div class="dl-line dl-latest" style="left:'+shX+'%" title="最晚发货 '+fmt(c.ship)+'"></div>';
+      blks+='<div class="dl-line dl-launch" style="left:'+laX+'%" title="最晚上架 '+fmt(c.launch)+'"></div>';
+
+      html+='<div class="lane'+(dimmed?' dimmed':'')+'"><div class="pcol">'+p.name+'<br><span class="ptype">'+typeLab+' · '+p.anchor+(p.shipMode==='west'?' · 美西':' · 美东')+'</span>'+badge+'</div><div class="tcol"><div class="grid-bg" style="grid-template-columns:repeat('+monthList.length+',1fr)">'+('<div></div>'.repeat(monthList.length))+'</div>'+blks+'</div></div>';
+    });
+  });
+  document.getElementById('lanes').innerHTML=html;
+}
+
+function renderAll(){
+  renderCal();
+  renderLeft();
+  renderGantt();
+}
+renderAll();
+</script>
+</body>
+</html>
