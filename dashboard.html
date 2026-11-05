@@ -85,8 +85,13 @@
   .cal-board-label .product-type{flex-shrink:0;}
   .cal-board-label small{font-size:10px;color:var(--tx3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cal-board-label .label-stack{min-width:0;}
+  .cal-product-row .cal-board-label .label-stack{flex:1;}
+  .cal-product-row .cal-board-label b{display:block;}
+  .cal-cat-dot{width:7px;height:7px;border-radius:50%;flex:none;}
+  .cal-category-tag{display:inline-block;border:1px solid;border-radius:8px;padding:0 5px;font-size:10px;line-height:15px;font-weight:500;white-space:nowrap;vertical-align:middle;}
+  .cal-route{color:var(--tx3);white-space:nowrap;}
   .cal-board-label button{border:0;background:none;text-align:left;font:inherit;padding:0;cursor:pointer;min-width:0;}
-  .cal-board-label button:focus-visible,.cal-quarter:focus-visible,.cal-month-cell:focus-visible,.cal-subcell:focus-visible,.cal-market-node:focus-visible{outline:2px solid #185FA5;outline-offset:-2px;}
+  .cal-board-label button:focus-visible,.cal-quarter:focus-visible,.cal-month-cell:focus-visible,.cal-subcell:focus-visible,.cal-market-node:focus-visible,.cal-event-label:focus-visible{outline:2px solid #185FA5;outline-offset:-2px;}
   .cal-board-track{position:relative;min-width:0;overflow:hidden;}
   .cal-quarter-row{min-height:30px;background:var(--bg2);}
   .cal-quarter-row .cal-board-label{font-size:12px;font-weight:500;color:var(--tx1);}
@@ -100,46 +105,35 @@
   .cal-subrow{min-height:28px;transition:min-height .28s;}
   .cal-subcell{height:28px;background:var(--bg2);font-size:10px;}
   .cal-subcell.active{background:#E6F1FB;color:#0C447C;font-weight:500;}
-  .cal-market-row{min-height:100px;}
-  .cal-market-row.year{min-height:58px;}
-  .cal-market-node,.cal-season-bar{position:absolute;height:16px;border-radius:2px;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:500;transition:left .28s,width .28s;z-index:2;}
-  .cal-market-node{top:58px;min-width:0;padding:0;text-align:left;cursor:pointer;}
-  .cal-market-node .node-label{display:block;padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .cal-market-node.holiday,.cal-event-label.holiday{background:#E6F1FB;color:#185FA5;border-left:3px solid #185FA5;}
-  .cal-market-node.retail,.cal-event-label.retail{background:#FCEBEB;color:#A32D2D;border-left:3px solid #E24B4A;}
-  .cal-market-node.platform,.cal-event-label.platform{background:#FAEEDA;color:#854F0B;border-left:3px solid #BA7517;}
-  .cal-market-node.season,.cal-event-label.season,.cal-season-bar{background:#EAF3DE;color:#3B6D11;border-left:3px solid #6B9E25;}
-  .cal-market-node.tiny{padding:0;border-left:0;}
-  .cal-market-node.tiny.holiday{background:#185FA5;}.cal-market-node.tiny.retail{background:#E24B4A;}.cal-market-node.tiny.platform{background:#BA7517;}
-  .cal-event-label{position:absolute;display:none;transform:translateX(-50%);padding:2px 5px;white-space:nowrap;border-radius:3px;font-size:10px;font-weight:500;z-index:3;pointer-events:none;}
-  .cal-event-label::after{content:"";position:absolute;left:50%;top:100%;height:8px;width:1px;background:currentColor;}
-  .cal-season-bar{top:80px;padding:0 4px;line-height:16px;}
+  .cal-market-row,.cal-market-row.year{min-height:86px;}
+  .cal-market-node,.cal-season-bar{position:absolute;height:27px;overflow:hidden;white-space:nowrap;transition:left .28s,width .28s;z-index:2;}
+  .cal-market-node{top:9px;min-width:0;padding:0;border:0;border-left:4px solid;text-align:left;cursor:pointer;}
+  .cal-market-node.holiday{border-color:#185FA5;background:#E6F1FB;box-shadow:inset 0 0 0 1px #B5D4F4;}.cal-market-node.retail{border-color:#E24B4A;background:#FCEBEB;box-shadow:inset 0 0 0 1px #F7C1C1;}.cal-market-node.platform{border-color:#BA7517;background:#FAEEDA;box-shadow:inset 0 0 0 1px #F2D9AB;}
+  .cal-event-label{position:absolute;top:9px;display:none;padding:2px 0;border:0;background:transparent;color:var(--tx1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;font-size:11px;font-weight:500;line-height:23px;text-align:left;z-index:3;cursor:pointer;transition:left .28s,width .28s;}
+  .cal-event-label:hover{text-decoration:underline;}
+  .cal-season-bar{top:45px;padding:0;background:#EAF3DE;border-left:4px solid #6B9E25;}
+  .cal-season-label{position:absolute;top:45px;height:27px;padding:2px 6px;border-left:4px solid #6B9E25;color:#3B6D11;font-size:11px;font-weight:500;line-height:23px;white-space:nowrap;z-index:3;pointer-events:none;transition:left .28s;}
+  .cal-season-label.expanded{border-left:0;}
   .cal-product-row{min-height:44px;}
-  .cal-product-row.active .cal-board-label{background:#E6F1FB;}
   .cal-product-row .cal-board-track{background-image:linear-gradient(to bottom,transparent 49%,var(--bd) 50%,transparent 51%);}
   .cal-stage-bar{position:absolute;top:13px;height:18px;border-radius:3px;font-size:9px;line-height:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:left .28s,width .28s;}
-  .cal-focus-band{position:absolute;top:0;bottom:0;background:rgba(55,138,221,.07);border-left:1px dashed #85B7EB;border-right:1px dashed #85B7EB;pointer-events:none;transition:left .28s,width .28s;}
-  .cal-product-row .cal-focus-band{z-index:3;border-left:1px solid #378ADD;border-right:1px solid #378ADD;}
-  .cal-product-row .cal-focus-band.day{background:rgba(55,138,221,.24);border-left-width:2px;border-right-width:2px;}
+  .cal-focus-band{position:absolute;top:0;bottom:0;background:rgba(95,94,90,.06);border-left:1px dashed #888780;border-right:1px dashed #888780;pointer-events:none;transition:left .28s,width .28s;}
+  .cal-product-row .cal-focus-band{z-index:3;border-left:1px solid #888780;border-right:1px solid #888780;}
+  .cal-product-row .cal-focus-band.day{background:rgba(95,94,90,.14);border-left-width:2px;border-right-width:2px;}
   .cal-gridline{position:absolute;top:0;bottom:0;width:1px;background:var(--bd);pointer-events:none;transition:left .28s;}
   .cal-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--red);pointer-events:none;transition:left .28s;z-index:4;}
   .cal-board-empty{padding:14px;color:var(--tx3);font-size:12px;}
   .cal-context{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;font-size:12px;}
   .cal-context h3{font-size:13px;font-weight:500;margin:0 0 6px;}
   .cal-context .summary{color:var(--tx2);}
+  .cal-context .cal-market-index{margin-top:6px;color:var(--tx2);line-height:1.6;}
   .cal-context .milestone-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-top:8px;}
   .cal-context .milestone{display:flex;gap:5px;align-items:center;min-width:0;color:var(--tx2);}
   .cal-context .milestone i{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
   .cal-context .milestone span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .cal-flow{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;}
-  .cal-flow h3{font-size:13px;font-weight:500;margin:0 0 7px;}
-  .cal-flow-steps{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
-  .cal-flow-steps span{background:var(--bg2);border-radius:3px;padding:2px 6px;font-size:10px;color:var(--tx2);}
-  .cal-flow-steps span.active{background:#378ADD;color:#fff;}
-  .cal-flow-steps i{font-style:normal;color:var(--tx3);font-size:10px;}
   .cal-flow-note{color:var(--tx3);font-size:11px;margin-top:7px;}
   @media(max-width:760px){.cal-board-row{grid-template-columns:125px minmax(0,1fr)}.cal-board-label{padding:5px;font-size:10px}.cal-context .milestone-list{grid-template-columns:1fr}}
-  @media(prefers-reduced-motion:reduce){.cal-quarter,.cal-month-cell,.cal-subcell,.cal-market-node,.cal-season-bar,.cal-stage-bar,.cal-focus-band,.cal-gridline,.cal-today-line,.cal-subrow{transition:none}}
+  @media(prefers-reduced-motion:reduce){.cal-quarter,.cal-month-cell,.cal-subcell,.cal-market-node,.cal-event-label,.cal-season-bar,.cal-season-label,.cal-stage-bar,.cal-focus-band,.cal-gridline,.cal-today-line,.cal-subrow{transition:none}}
   /* 详情 + mini甘特 */
   .cal-detail{margin-top:14px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;}
   .cal-detail .dh{font-size:14px;font-weight:500;margin-bottom:10px;}
@@ -280,7 +274,7 @@
   .market-head .gl-title{margin:0;}
   .market-year{font-size:9px;color:var(--tx3);font-weight:500;margin:7px 0 2px;}
   .market-row{margin-bottom:3px;}
-  .market-row .gl-cal-cell{height:auto;min-height:27px;align-self:stretch;}
+  .market-row .gl-cal-cell{height:auto;min-height:27px;align-self:stretch;align-items:flex-start;padding-top:5px;}
   .market-row .gl-cal-cell.active{background:#B5D4F4;color:#042C53;}
   .market-summary{min-width:0;min-height:27px;padding:3px 5px;border:0.5px solid var(--bd);border-radius:3px;cursor:pointer;}
   .market-summary:hover{background:var(--bg2);}
@@ -288,10 +282,27 @@
   .market-distribution{display:flex;gap:1px;height:7px;margin-top:3px;border-radius:2px;overflow:hidden;background:var(--bg3);}
   .market-distribution span{min-width:4px;height:100%;}
   .market-summary.open{max-height:320px;overflow-y:auto;padding:6px;background:var(--bg);cursor:default;}
+  .market-summary.direct{border:0;padding:0;cursor:default;min-height:26px;}
+  .market-summary.direct:hover{background:transparent;}
+  .market-summary.direct .empty-node{color:var(--tx3);font-size:10px;padding:5px 2px;}
+  .market-summary.direct.season-span{position:relative;padding-left:10px;}
+  .market-summary.direct.season-span::before{content:"";position:absolute;left:2px;top:-4px;bottom:-4px;width:3px;background:#6B9E25;opacity:.75;}
+  .market-summary.direct.season-first::before{top:8px;}
+  .market-summary.direct.season-last::before{bottom:8px;}
+  .market-summary.direct.season-first::after,.market-summary.direct.season-last::after{content:"";position:absolute;left:0;top:5px;width:7px;height:7px;border-radius:50%;background:#6B9E25;}
+  .market-summary.direct.season-last::after{top:auto;bottom:5px;}
   .market-date-group{padding:4px 0;border-bottom:0.5px solid var(--bd);}
   .market-date-group:last-child{border-bottom:0;}
   .market-date{font-size:9px;font-weight:500;color:var(--tx2);margin-bottom:2px;}
   .market-node{padding:4px 5px;margin:2px 0;border-left:3px solid;border-radius:2px;cursor:pointer;font-size:10px;line-height:1.4;}
+  .market-node.direct{padding:3px 5px;margin:0 0 3px;background:var(--bg)!important;border-radius:0;}
+  .market-node.direct .node-main{display:flex;align-items:baseline;gap:4px;min-width:0;}
+  .market-node.direct .node-date{font-weight:500;flex:none;}
+  .market-node.direct .node-title{color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .market-node.direct .node-days{padding-left:1px;}
+  .market-node.direct .node-toggle{float:none;margin-left:auto;white-space:nowrap;flex:none;color:var(--tx3);}
+  .market-node.direct.season-start,.market-node.direct.season-end{border-left:0;padding-left:4px;}
+  .market-node.direct.season-start .node-title,.market-node.direct.season-end .node-title{color:#3B6D11;font-weight:500;}
   .market-node:hover{filter:brightness(.97);}
   .market-node .basis{font-size:9px;margin-right:4px;white-space:nowrap;}
   .market-node .node-days{display:block;color:var(--tx3);font-size:9px;}
@@ -432,8 +443,8 @@
       <div class="sub">美国站 · 倒推排期 + 滚动排期 + 运营动作 · 多类目</div>
     </div>
     <div class="filters">
-      <span class="chip active" data-view="cal">月历</span>
-      <span class="chip" data-view="gantt">产品排期</span>
+      <span class="chip active" data-view="cal">排期日历</span>
+      <span class="chip" data-view="gantt">产品时间轴</span>
       <span class="chip" data-view="ops">运营动作</span>
       <span class="chip" data-view="weather">天气参考</span>
     </div>
@@ -467,10 +478,9 @@
       <span><i class="lg" style="background:#FAEEDA;border-color:#854F0B"></i>平台活动</span>
       <span><i class="lg" style="background:#EAF3DE;border-color:#3B6D11"></i>季节需求窗口</span>
     </div>
-    <div class="cal-zoom-hint">点击季度、月份、周、日期沿同一时间轴逐级展开。市场色条按实际日期占位；产品区仅高亮当前所选时间段。高亮表示计划，不代表实际完成。</div>
+    <div class="cal-zoom-hint">点击季度、月份、周、日期沿同一时间轴逐级展开。产品行展示全局排期；具体产品分析与调整请切换到「产品时间轴」。高亮表示计划，不代表实际完成。</div>
     <div class="cal-board" id="cal-board"></div>
     <div class="cal-context" id="cal-context"></div>
-    <div class="cal-flow" id="cal-flow"></div>
     <div class="cal-detail" id="cal-detail" style="display:none"></div>
   </div>
 
@@ -552,7 +562,7 @@
     </div>
   </div>
 
-  <div class="hint">默认工期：开发2周 · 打样3周 · 开模60天(新品) · 生产30天 · 海运美西35天/美东45天 · 到港到上架15天 · 蓄势3周。默认发货窗口20天；已采用的产品调整以弹窗参数为准。月历标关键节点+四类市场节点；点开某天看mini甘特进度条，hover显示环节日期。</div>
+  <div class="hint">默认工期：开发2周 · 打样3周 · 开模60天(新品) · 生产30天 · 海运美西35天/美东45天 · 到港到上架15天 · 蓄势3周。默认发货窗口20天；已采用的产品调整以弹窗参数为准。排期日历标关键节点+四类市场节点；点开某天看mini甘特进度条，hover显示环节日期。</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
@@ -799,7 +809,7 @@ function onCatsChange(){
 
 let calYear=TODAY.getFullYear()===AXIS_START.getFullYear()?TODAY.getFullYear()+1:TODAY.getFullYear();
 let calMonth=TODAY.getFullYear()===calYear?TODAY.getMonth():0;
-let calQuarter=Math.floor(calMonth/3),calWeek=0,calLevel='year',calSelectedProductId=null,calStructureKey='';
+let calQuarter=Math.floor(calMonth/3),calWeek=0,calLevel='year',calStructureKey='';
 let selectedDate=new Date(TODAY);
 
 function calWeeks(y,m){
@@ -873,6 +883,8 @@ function calDecor(){
   return '<div class="cal-focus-band"></div>'+Array.from({length:11},(_,m)=>'<div class="cal-gridline" data-month-boundary="'+(m+1)+'"></div>').join('')+'<div class="cal-today-line"></div>';
 }
 function calMarketEvents(){return holidays.filter(h=>(h.d&&h.d.getFullYear()===calYear)||(h.dStart&&h.dStart.getFullYear()<=calYear&&h.dEnd.getFullYear()>=calYear));}
+function calLabelWidth(text){return [...text].reduce((width,ch)=>width+(ch.charCodeAt(0)>255?11:7),0)+8;}
+function calShortEventName(name){return{'阵亡将士纪念日':'阵亡将士','Prime会员日':'Prime','感恩节':'感恩','万圣节':'万圣','独立日':'独立'}[name]||name;}
 function buildCalStructure(fps){
   const events=calMarketEvents();
   let html='<div class="cal-board-row cal-quarter-row"><div class="cal-board-label">'+calYear+'年</div><div class="cal-board-track" id="cal-quarters"></div></div>';
@@ -880,14 +892,14 @@ function buildCalStructure(fps){
   html+='<div class="cal-board-row cal-subrow"><div class="cal-board-label" id="cal-sub-label">按月总览</div><div class="cal-board-track" id="cal-subaxis"></div></div>';
   html+='<div class="cal-board-row cal-market-row"><div class="cal-board-label">市场节点<small>四类排期依据</small></div><div class="cal-board-track">'+calDecor();
   events.forEach((h,i)=>{
-    if(h.d)html+='<button type="button" class="cal-market-node '+h.cat+'" data-cal-event="'+i+'" aria-label="'+h.l+' '+fmtFull(h.d)+'" title="'+h.l+' · '+fmtFull(h.d)+'"><span class="node-label"></span></button><span class="cal-event-label '+h.cat+'" data-cal-event-label="'+i+'">'+h.l+'</span>';
-    else html+='<div class="cal-season-bar" data-cal-event="'+i+'" title="'+h.l+' · '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd)+'">'+h.l+' · '+fmt(h.dStart)+'—'+fmt(h.dEnd)+'</div>';
+    if(h.d)html+='<button type="button" class="cal-market-node '+h.cat+'" data-cal-event="'+i+'" aria-label="'+h.l+' '+fmtFull(h.d)+'" title="'+h.l+' · '+fmtFull(h.d)+'"></button><button type="button" class="cal-event-label" data-cal-event-label="'+i+'" data-cal-event="'+i+'" title="'+h.l+' · '+fmtFull(h.d)+'">'+h.l+'</button>';
+    else html+='<div class="cal-season-bar" data-cal-season-bar="'+i+'" title="'+h.l+' · '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd)+'"></div><span class="cal-season-label" data-cal-season-label="'+i+'">'+h.l+'</span>';
   });
   html+='</div></div>';
   if(!fps.length)html+='<div class="cal-board-empty">当前筛选下无产品排期。可在顶部选择类目或产品类型。</div>';
   fps.forEach(p=>{
-    const selected=p.id===calSelectedProductId;
-    html+='<div class="cal-board-row cal-product-row'+(selected?' active':'')+'" data-cal-product-row="'+p.id+'"><div class="cal-board-label"><button type="button" data-cal-product="'+p.id+'"><span class="label-stack"><b>'+p.name+'</b><small>'+catMap[p.catId].name+' · '+(p.shipMode==='west'?'美西':'美东')+'</small></span></button>'+productTypeBadge(p)+'</div><div class="cal-board-track">'+calDecor();
+    const cat=catMap[p.catId];
+    html+='<div class="cal-board-row cal-product-row" data-cal-product-row="'+p.id+'"><div class="cal-board-label"><span class="cal-cat-dot" style="background:'+cat.color+'"></span><span class="label-stack"><b>'+p.name+'</b><small><span class="cal-category-tag" style="color:'+cat.color+';border-color:'+cat.color+'">'+cat.name+'</span><span class="cal-route"> · '+(p.shipMode==='west'?'美西':'美东')+'</span></small></span>'+productTypeBadge(p)+'</div><div class="cal-board-track">'+calDecor();
     calStages(p).forEach(([key,label,s,e],i)=>{const style=stageStyles[key];html+='<div class="cal-stage-bar" data-cal-stage="'+i+'" style="background:'+style.bg+';color:'+style.tx+';border:1px solid '+style.bd+'" title="'+label+' · '+fmtFull(s)+'—'+fmtFull(key==='peak'?subDays(e,1):e)+'">'+label+'</div>';});
     html+='</div></div>';
   });
@@ -909,23 +921,16 @@ function renderCalContext(fps){
   const events=calMarketEvents().filter(h=>h.d?h.d>=start&&h.d<=end:h.dStart<=end&&h.dEnd>=start);
   const period=calLevel==='year'?calYear+'年':calLevel==='quarter'?calYear+'年第'+(calQuarter+1)+'季度':calLevel==='month'?calYear+'年'+(calMonth+1)+'月':calLevel==='week'?fmtFull(start)+'—'+fmtFull(end):fmtFull(start);
   let html='<h3>'+period+' · 规划与节点</h3><div class="summary">'+fps.length+' 款产品 · '+nodes.length+' 个产品计划节点 · '+events.length+' 个市场节点/窗口。'+(calLevel==='year'?'点季度或月份，沿同一时间轴展开。':calLevel==='quarter'?'点季度内的月份查看各周。':calLevel==='month'?'点周段查看该周的交接与节点。':calLevel==='week'?'点日期查看当天的产品详情。':'以下是计划日期，需核实实际进度。')+(TODAY.getFullYear()!==calYear?' 市场今天 '+fmtFull(TODAY)+' 在所选年度'+(TODAY.getFullYear()<calYear?'之前':'之后')+'。':'')+'</div>';
+  if(events.length&&calLevel!=='day')html+='<div class="cal-market-index">市场依据：'+events.map(h=>h.d?fmt(h.d)+' '+h.l:h.l+(['month','week'].includes(calLevel)?' '+fmt(h.dStart)+'—'+fmt(h.dEnd):'')).join(' · ')+'</div>';
   if(calLevel!=='year'){
     const shown=nodes.slice(0,12);
     if(shown.length)html+='<div class="milestone-list">'+shown.map(n=>'<div class="milestone"><i style="background:'+n.color+'"></i><span>'+fmt(n.date)+' · '+n.pname+' · '+n.stage+'</span></div>').join('')+'</div>'+(nodes.length>shown.length?'<div class="cal-flow-note">另有 '+(nodes.length-shown.length)+' 个产品计划节点，点具体日期查看。</div>':'');
     else html+='<div class="cal-flow-note">此时间段没有产品关键节点；阶段条仍显示进行中的计划环节。</div>';
   }
   document.getElementById('cal-context').innerHTML=html;
-  const selected=fps.find(p=>p.id===calSelectedProductId);
-  const flow=document.getElementById('cal-flow');
-  if(!selected){flow.style.display='none';return;}
-  flow.style.display='block';
-  const steps=calStages(selected);
-  flow.innerHTML='<h3>'+selected.name+' · 产品计划流程 '+productTypeBadge(selected)+'</h3><div class="cal-flow-steps">'+steps.map(([key,label,s,e],i)=>'<span class="'+(calLevel!=='year'&&s<=end&&e>=start?'active':'')+'" title="'+fmtFull(s)+'—'+fmtFull(key==='peak'?subDays(e,1):e)+'">'+label+'</span>'+(i<steps.length-1?'<i>→</i>':'')).join('')+'</div><div class="cal-flow-note">阶段高亮表示与所选时间段重叠；计划由产品时间轴的同一组日期生成，不表示已经完成。</div>';
 }
 function renderCal(){
   const fps=filteredProducts();
-  if(fps.length&&!fps.some(p=>p.id===calSelectedProductId))calSelectedProductId=fps[0].id;
-  if(!fps.length)calSelectedProductId=null;
   const key=calYear+'|'+fps.map(p=>p.id).join(',')+'|'+scheduleRevision;
   if(key!==calStructureKey){buildCalStructure(fps);calStructureKey=key;}
   const widths=calWidths();
@@ -976,30 +981,52 @@ function renderCal(){
   const events=calMarketEvents();
   document.querySelector('.cal-market-row').classList.toggle('year',calLevel==='year');
   const marketWidth=document.querySelector('.cal-market-row .cal-board-track').clientWidth||800;
+  const laneEnds=[];
+  const laneStep=31;
   events.forEach((h,i)=>{
-    const el=document.querySelector('[data-cal-event="'+i+'"]');
-    if(!el)return;
     if(h.d){
+      const el=document.querySelector('.cal-market-node[data-cal-event="'+i+'"]');
+      const label=document.querySelector('[data-cal-event-label="'+i+'"]');
       const left=calPosition(h.d,widths),right=calPosition(addDays(h.d,1),widths);
       calSetRange(el,left,right);
-      const focus=calLevel==='quarter'?Math.floor(h.d.getMonth()/3)===calQuarter:calLevel!=='year'&&h.d.getMonth()===calMonth;
-      const inside=focus&&(right-left)*marketWidth>=Math.max(54,h.l.length*11+12);
-      el.style.top=calLevel==='year'?'13px':'58px';
-      el.classList.toggle('tiny',(right-left)*marketWidth<12);
-      el.querySelector('.node-label').textContent=inside?h.l:'';
-      const label=document.querySelector('[data-cal-event-label="'+i+'"]');
-      label.style.display=focus&&!inside?'block':'none';
-      label.style.left=((left+right)*50)+'%';
-      label.style.top=(4+(i%3)*18)+'px';
-    }else{
-      const s=calPosition(h.dStart,widths),e=calPosition(addDays(h.dEnd,1),widths);
-      calSetRange(el,s,e);
-      el.style.top=calLevel==='year'?'37px':'80px';
+      const x=left*marketWidth,fullWidth=calLabelWidth(h.l),short=calShortEventName(h.l),shortWidth=calLabelWidth(short);
+      const choices=[
+        {text:h.l,start:x+6,end:x+6+fullWidth,side:'right'},
+        {text:h.l,start:x-6-fullWidth,end:x-6,side:'left'},
+        {text:short,start:x+6,end:x+6+shortWidth,side:'right'},
+        {text:short,start:x-6-shortWidth,end:x-6,side:'left'},
+      ].filter(c=>c.start>=0&&c.end<=marketWidth);
+      let placement;
+      for(let lane=0;lane<=laneEnds.length&&!placement;lane++){
+        placement=choices.find(c=>c.start>=(laneEnds[lane]??-Infinity)+5);
+        if(placement){placement={...placement,lane};laneEnds[lane]=placement.end;}
+      }
+      if(!placement){placement={text:'',start:x+6,end:x+6,lane:0,side:'right'};}
+      const top=9+placement.lane*laneStep;
+      el.style.top=label.style.top=top+'px';
+      label.textContent=placement.text;
+      label.style.display=placement.text?'block':'none';
+      label.style.left='calc('+(left*100)+'% '+(placement.side==='right'?'+ '+6:'- '+(calLabelWidth(placement.text)+6))+'px)';
+      label.style.width=calLabelWidth(placement.text)+'px';
     }
+  });
+  const seasonTop=9+Math.max(1,laneEnds.length)*laneStep;
+  document.querySelector('.cal-market-row').style.minHeight=(seasonTop+(events.some(h=>h.dStart)?36:2))+'px';
+  events.forEach((h,i)=>{
+    if(!h.dStart)return;
+    const el=document.querySelector('[data-cal-season-bar="'+i+'"]');
+    const label=document.querySelector('[data-cal-season-label="'+i+'"]');
+    const s=calPosition(h.dStart,widths),e=calPosition(addDays(h.dEnd,1),widths);
+    calSetRange(el,s,e);
+    const expanded=['month','week','day'].includes(calLevel)&&new Date(calYear,calMonth+1,0)>=h.dStart&&new Date(calYear,calMonth,1)<=h.dEnd;
+    el.style.display=expanded?'block':'none';
+    el.style.top=label.style.top=seasonTop+'px';
+    label.classList.toggle('expanded',expanded);
+    label.textContent=expanded?h.l+' · '+fmt(h.dStart)+'—'+fmt(h.dEnd):h.l;
+    label.style.left='calc('+((expanded?calMonthStart(calMonth,widths):s)*100)+'% + 4px)';
   });
   fps.forEach(p=>{
     const row=document.querySelector('[data-cal-product-row="'+p.id+'"]');
-    row.classList.toggle('active',p.id===calSelectedProductId);
     calStages(p).forEach(([key,label,s,e],i)=>{
       const bar=row.querySelector('[data-cal-stage="'+i+'"]');
       const l=calPosition(s,widths),r=calPosition(e,widths);
@@ -1025,7 +1052,7 @@ function renderDetail(){
     const future=filteredNodes().filter(n=>n.date>d).sort((a,b)=>a.date-b.date);
     if(future.length){
       const days=daysBetween(d,future[0].date);
-      html+='<div class="dempty">当天无项目排期。最近节点：<b>'+fmt(future[0].date)+'</b> · '+future[0].pname+' '+future[0].icon+' '+future[0].stage+'（还有 '+days+' 天）<br>提示：点左侧月历任意日期查看该日排期，或切到「产品排期」看全局时间轴。</div>';
+      html+='<div class="dempty">当天无项目排期。最近节点：<b>'+fmt(future[0].date)+'</b> · '+future[0].pname+' '+future[0].icon+' '+future[0].stage+'（还有 '+days+' 天）<br>提示：在排期日历中选择其他日期查看计划，或切到「产品时间轴」看完整链路。</div>';
     }else{html+='<div class="dempty">当前筛选下无排期。可在顶部「类目筛选」选择更多类目。</div>';}
   }else{
     html+='<div style="font-size:11px;color:var(--tx3);margin-bottom:10px;">当天 '+inRange.length+' 个项目在排期中 · 标注当天在各项目排期中的位置</div>';
@@ -1102,8 +1129,6 @@ document.getElementById('cal-board').addEventListener('click',e=>{
     calWeek=Number(button.dataset.calWeek);calLevel='week';
   }else if(button.dataset.calDay!==undefined){
     selectedDate=new Date(calYear,calMonth,Number(button.dataset.calDay));calLevel='day';
-  }else if(button.dataset.calProduct!==undefined){
-    calSelectedProductId=Number(button.dataset.calProduct);
   }else if(button.dataset.calEvent!==undefined){
     const h=calMarketEvents()[Number(button.dataset.calEvent)];
     if(!h?.d)return;
@@ -1483,8 +1508,8 @@ function marketDayLabel(h){
   return days>0?'还有'+days+'天':days<0?'已过'+Math.abs(days)+'天':'今天';
 }
 function renderGanttLeft(){
-  let html='<div class="market-head"><div class="gl-cal-title">月历</div><div class="gl-title">市场节点（排期依据）</div></div>';
-  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月 · 点此清除':'点月份展开节点并筛选右侧排期')+'</div>';
+  let html='<div class="market-head"><div class="gl-cal-title">月份</div><div class="gl-title">市场节点（排期依据）</div></div>';
+  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月 · 点此清除':'节点直接展示 · 点月份仅筛选右侧排期')+'</div>';
   html+='<div class="market-bases">';
   HCATS.forEach(c=>{const on=activeMarketBases.has(c.key);html+='<button type="button" class="market-basis'+(on?'':' off')+'" data-basis="'+c.key+'" aria-pressed="'+on+'" style="border-color:'+c.color+';color:'+c.color+';background:'+c.bg+'">'+c.label+'</button>';});
   html+='</div>';
@@ -1494,34 +1519,28 @@ function renderGanttLeft(){
     const nodes=marketNodesForMonth(month);
     const isActive=monthFilter&&monthFilter.y===y&&monthFilter.m===m;
     const nodeNames=nodes.map(n=>n.h.l).join('、');
+    const season=nodes.find(n=>n.h.dStart&&n.h.dEnd)?.h;
+    const seasonFirst=season&&season.dStart.getFullYear()===y&&season.dStart.getMonth()===m;
+    const seasonLast=season&&season.dEnd.getFullYear()===y&&season.dEnd.getMonth()===m;
     html+='<div class="market-row'+(isActive?' active':'')+'">';
-    html+='<div class="gl-cal-cell'+(isActive?' active':'')+'" data-y="'+y+'" data-m="'+m+'" role="button" tabindex="0" aria-expanded="'+Boolean(isActive)+'" title="'+month.label+(nodeNames?' · '+nodeNames:'')+'">'+month.label+'</div>';
-    if(!isActive){
-      html+='<div class="market-summary" data-y="'+y+'" data-m="'+m+'" role="button" tabindex="0" title="'+(nodeNames||'暂无节点')+'"><div class="summary-count">'+nodes.length+(nodes.some(n=>n.h.cat==='season')?' 个节点/窗口':' 个节点')+'</div><div class="market-distribution">';
-      nodes.forEach(n=>{const c=HCATS.find(x=>x.key===n.h.cat);html+='<span style="flex:1;background:'+c.color+'" title="'+c.label+' · '+n.h.l+'"></span>';});
-      html+='</div></div>';
-    }else{
-      html+='<div class="market-summary open">';
-      if(!nodes.length)html+='<div class="summary-count">当前依据筛选下暂无节点</div>';
-      let lastDate='';
-      nodes.forEach(({h,date})=>{
-        const dateKey=planDateString(date);
-        if(dateKey!==lastDate){
-          if(lastDate)html+='</div>';
-          html+='<div class="market-date-group"><div class="market-date">'+fmt(date)+'</div>';
-          lastDate=dateKey;
-        }
-        const c=HCATS.find(x=>x.key===h.cat),ps=getHolidayProducts(h);
-        const dateText=h.dStart&&h.dEnd?fmt(h.dStart)+'—'+fmt(h.dEnd):fmtFull(h.d);
-        html+='<div class="market-node" data-hidx="'+holidays.indexOf(h)+'" style="background:'+c.bg+';border-color:'+c.color+';color:'+c.color+'"><span class="basis">'+c.label+'</span>'+h.l+(ps.length?'<span class="node-toggle" title="查看关联产品">▸ '+ps.length+'品</span>':'')+'<span class="node-days">'+dateText+' · '+marketDayLabel(h)+'</span></div>';
-        html+='<div class="market-related">';
-        ps.forEach(p=>{html+='<div class="prow" data-pid="'+p.id+'"><span class="pdot" style="background:'+catMap[p.catId].color+'"></span>'+catMap[p.catId].name+'·'+p.name+'</div>';});
-        if(!ps.length)html+='<div class="hrow-empty">'+(h.dStart?'无计划窗口重叠产品':'无明确锚定产品')+'</div>';
-        html+='</div>';
-      });
-      if(lastDate)html+='</div>';
+    html+='<div class="gl-cal-cell'+(isActive?' active':'')+'" data-y="'+y+'" data-m="'+m+'" role="button" tabindex="0" aria-pressed="'+Boolean(isActive)+'" title="筛选'+y+'年'+month.label+'右侧排期'+(nodeNames?' · '+nodeNames:'')+'">'+month.label+'</div>';
+    html+='<div class="market-summary direct'+(season?' season-span':'')+(seasonFirst?' season-first':'')+(seasonLast?' season-last':'')+'">';
+    if(!nodes.length)html+='<div class="empty-node">—</div>';
+    nodes.forEach(({h,date})=>{
+      if(h.dStart&&!seasonFirst&&!seasonLast)return;
+      const c=HCATS.find(x=>x.key===h.cat),ps=getHolidayProducts(h);
+      const dateText=h.dStart&&h.dEnd?fmt(h.dStart)+'—'+fmt(h.dEnd):fmtFull(h.d);
+      const seasonEnd=h.dStart&&seasonLast&&!seasonFirst;
+      const shownDate=seasonEnd?h.dEnd:date;
+      const shownTitle=seasonEnd?h.l+'结束':h.l;
+      const detail=h.dStart?dateText+' · 共'+(daysBetween(h.dStart,h.dEnd)+1)+'天':marketDayLabel(h);
+      html+='<div class="market-node direct'+(h.dStart?(seasonEnd?' season-end':' season-start'):'')+'" data-hidx="'+holidays.indexOf(h)+'" style="border-color:'+c.color+';color:'+c.color+'" title="'+c.label+' · '+dateText+'"><div class="node-main"><span class="node-date">'+fmt(shownDate)+'</span><span class="node-title" title="'+shownTitle+'">'+shownTitle+'</span>'+(!seasonEnd&&ps.length?'<span class="node-toggle" title="查看关联产品">▸ '+ps.length+'品</span>':'')+'</div><span class="node-days">'+detail+'</span></div>';
+      html+='<div class="market-related">';
+      ps.forEach(p=>{html+='<div class="prow" data-pid="'+p.id+'"><span class="pdot" style="background:'+catMap[p.catId].color+'"></span>'+catMap[p.catId].name+'·'+p.name+'</div>';});
+      if(!ps.length)html+='<div class="hrow-empty">'+(h.dStart?'无计划窗口重叠产品':'无明确锚定产品')+'</div>';
       html+='</div>';
-    }
+    });
+    html+='</div>';
     html+='</div>';
   });
   const box=document.getElementById('gd-left');
@@ -1537,7 +1556,7 @@ function renderGanttLeft(){
       if(card&&card.scrollWidth>card.clientWidth)card.scrollLeft=ratio*(card.scrollWidth-card.clientWidth);
     }
   }
-  box.querySelectorAll('.gl-cal-cell,.market-summary:not(.open)').forEach(el=>{
+  box.querySelectorAll('.gl-cal-cell').forEach(el=>{
     el.onclick=()=>toggleMonth(el);
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMonth(el);}};
   });
