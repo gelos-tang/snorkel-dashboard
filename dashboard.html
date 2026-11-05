@@ -68,6 +68,61 @@
   .cal-cell .ndot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
   .cal-cell .nicon{color:var(--tx2);}
   .cal-cell .nname{color:var(--tx2);overflow:hidden;white-space:nowrap;}
+  /* 连续缩放月历：季度、月份、周日与产品阶段共用一条时间轴 */
+  .cal-zoom-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  .cal-zoom-toolbar .title{font-size:15px;font-weight:500;flex:1;text-align:center;min-width:160px;}
+  .cal-zoom-toolbar button,.cal-crumb button{border:1px solid var(--bd2);border-radius:6px;background:var(--bg);color:var(--tx2);font:inherit;padding:5px 10px;cursor:pointer;}
+  .cal-zoom-toolbar .today-btn{color:var(--red);}
+  .cal-crumb{display:flex;align-items:center;gap:5px;margin-bottom:9px;color:var(--tx3);font-size:12px;flex-wrap:wrap;}
+  .cal-crumb button{border:0;color:#185FA5;padding:2px 4px;}
+  .cal-crumb strong{color:var(--tx1);font-weight:500;}
+  .cal-zoom-hint{font-size:11px;color:var(--tx3);margin:0 0 8px;}
+  .cal-board{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
+  .cal-board-row{display:grid;grid-template-columns:188px minmax(0,1fr);border-bottom:1px solid var(--bd);min-height:42px;}
+  .cal-board-row:last-child{border-bottom:0;}
+  .cal-board-label{background:var(--bg2);border-right:1px solid var(--bd);padding:7px 10px;font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:5px;min-width:0;}
+  .cal-board-label b{font-weight:500;color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-board-label .product-type{flex-shrink:0;}
+  .cal-board-label small{font-size:10px;color:var(--tx3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-board-label .label-stack{min-width:0;}
+  .cal-board-label button{border:0;background:none;text-align:left;font:inherit;padding:0;cursor:pointer;min-width:0;}
+  .cal-board-label button:focus-visible,.cal-month-cell:focus-visible,.cal-subcell:focus-visible,.cal-market-node:focus-visible{outline:2px solid #185FA5;outline-offset:-2px;}
+  .cal-board-track{position:relative;min-width:0;overflow:hidden;}
+  .cal-quarter-row{min-height:23px;background:var(--bg2);}
+  .cal-quarter{position:absolute;top:0;bottom:0;border-right:1px solid var(--bd);padding:3px 5px;color:var(--tx3);font-size:10px;transition:left .28s,width .28s;overflow:hidden;white-space:nowrap;}
+  .cal-month-row{min-height:32px;}
+  .cal-month-cell,.cal-subcell{position:absolute;top:0;height:100%;border:0;border-right:1px solid var(--bd);background:var(--bg);color:var(--tx2);font:inherit;font-size:11px;white-space:nowrap;overflow:hidden;text-align:center;cursor:pointer;transition:left .28s,width .28s,background .28s;}
+  .cal-month-cell.active{background:#B5D4F4;color:#042C53;font-weight:500;}
+  .cal-subrow{min-height:28px;transition:min-height .28s;}
+  .cal-subcell{height:28px;background:var(--bg2);font-size:10px;}
+  .cal-subcell.active{background:#E6F1FB;color:#0C447C;font-weight:500;}
+  .cal-market-row{min-height:57px;}
+  .cal-market-node{position:absolute;top:7px;width:7px;height:10px;border:0;border-radius:2px;padding:0;cursor:pointer;transition:left .28s;z-index:2;}
+  .cal-market-node .node-label{position:absolute;top:12px;left:0;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2);font-size:10px;text-align:left;}
+  .cal-product-row{min-height:44px;}
+  .cal-product-row.active .cal-board-label{background:#E6F1FB;}
+  .cal-product-row .cal-board-track{background-image:linear-gradient(to bottom,transparent 49%,var(--bd) 50%,transparent 51%);}
+  .cal-stage-bar{position:absolute;top:13px;height:18px;border-radius:3px;font-size:9px;line-height:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:left .28s,width .28s;}
+  .cal-focus-band{position:absolute;top:0;bottom:0;background:rgba(55,138,221,.09);border-left:1px dashed #85B7EB;border-right:1px dashed #85B7EB;pointer-events:none;transition:left .28s,width .28s;}
+  .cal-gridline{position:absolute;top:0;bottom:0;width:1px;background:var(--bd);pointer-events:none;transition:left .28s;}
+  .cal-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--red);pointer-events:none;transition:left .28s;z-index:4;}
+  .cal-board-empty{padding:14px;color:var(--tx3);font-size:12px;}
+  .cal-context{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;font-size:12px;}
+  .cal-context h3{font-size:13px;font-weight:500;margin:0 0 6px;}
+  .cal-context .summary{color:var(--tx2);}
+  .cal-context .milestone-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-top:8px;}
+  .cal-context .milestone{display:flex;gap:5px;align-items:center;min-width:0;color:var(--tx2);}
+  .cal-context .milestone i{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .cal-context .milestone span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-flow{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;}
+  .cal-flow h3{font-size:13px;font-weight:500;margin:0 0 7px;}
+  .cal-flow-steps{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+  .cal-flow-steps span{background:var(--bg2);border-radius:3px;padding:2px 6px;font-size:10px;color:var(--tx2);}
+  .cal-flow-steps span.active{background:#378ADD;color:#fff;}
+  .cal-flow-steps i{font-style:normal;color:var(--tx3);font-size:10px;}
+  .cal-flow-note{color:var(--tx3);font-size:11px;margin-top:7px;}
+  @media(max-width:760px){.cal-board-row{grid-template-columns:125px minmax(0,1fr)}.cal-board-label{padding:5px;font-size:10px}.cal-context .milestone-list{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.cal-quarter,.cal-month-cell,.cal-subcell,.cal-market-node,.cal-stage-bar,.cal-focus-band,.cal-gridline,.cal-today-line,.cal-subrow{transition:none}}
   /* 详情 + mini甘特 */
   .cal-detail{margin-top:14px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;}
   .cal-detail .dh{font-size:14px;font-weight:500;margin-bottom:10px;}
@@ -379,12 +434,13 @@
   </div>
 
   <div id="view-cal">
-    <div class="cal-toolbar">
-      <span class="nav" id="cal-prev">‹ 上月</span>
+    <div class="cal-zoom-toolbar">
+      <button type="button" id="cal-prev">‹ 上一年</button>
       <span class="title" id="cal-title"></span>
-      <span class="nav" id="cal-next">下月 ›</span>
-      <span class="today-btn" id="cal-today">市场今天</span>
+      <button type="button" id="cal-next">下一年 ›</button>
+      <button type="button" class="today-btn" id="cal-today">市场今天</button>
     </div>
+    <div class="cal-crumb" id="cal-breadcrumb"></div>
     <div class="legend">
       <span class="lggrp">节点</span>
       <span>▲启动</span><span>⚓最晚发船</span><span>★上架/旺季</span><span>▼旺季结束·降投</span>
@@ -394,11 +450,11 @@
       <span><i class="lg" style="background:#FAEEDA;border-color:#854F0B"></i>平台活动</span>
       <span><i class="lg" style="background:#EAF3DE;border-color:#3B6D11"></i>季节需求窗口</span>
     </div>
-    <div class="cal-head">
-      <div>周一</div><div>周二</div><div>周三</div><div>周四</div><div>周五</div><div>周六</div><div>周日</div>
-    </div>
-    <div class="cal-grid" id="cal-grid"></div>
-    <div class="cal-detail" id="cal-detail"></div>
+    <div class="cal-zoom-hint">点击月份、周、日期沿同一时间轴逐级展开。产品阶段来自右侧时间轴的同一份排期；高亮表示计划所在时间段，不代表实际完成。</div>
+    <div class="cal-board" id="cal-board"></div>
+    <div class="cal-context" id="cal-context"></div>
+    <div class="cal-flow" id="cal-flow"></div>
+    <div class="cal-detail" id="cal-detail" style="display:none"></div>
   </div>
 
   <div id="view-gantt" style="display:none;">
@@ -709,6 +765,7 @@ function renderCatChips(){
       productFilter=o.dataset.pf;
       monthFilter=null;
       if(typeof closeDrawer==='function')closeDrawer();
+      renderCal();
       renderGantt();
     };
   });
@@ -723,44 +780,189 @@ function onCatsChange(){
   if(document.getElementById('view-weather').style.display!=='none')renderWeather();
 }
 
-let calYear=TODAY.getFullYear(),calMonth=TODAY.getMonth();
+let calYear=TODAY.getFullYear()===AXIS_START.getFullYear()?TODAY.getFullYear()+1:TODAY.getFullYear();
+let calMonth=TODAY.getFullYear()===calYear?TODAY.getMonth():0;
+let calWeek=0,calLevel='year',calSelectedProductId=null,calStructureKey='';
 let selectedDate=new Date(TODAY);
 
-function renderCal(){
-  const firstDay=new Date(calYear,calMonth,1);
-  const startWd=(firstDay.getDay()+6)%7;
-  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
-  const nodes=filteredNodes();
-  let html='';
-  for(let i=0;i<42;i++){
-    const dayNum=i-startWd+1;
-    if(dayNum<1||dayNum>daysInMonth){html+='<div class="cal-cell empty"></div>';continue;}
-    const d=new Date(calYear,calMonth,dayNum);
-    const dsame=sameDay(d,TODAY);
-    const dsel=sameDay(d,selectedDate);
-    const holi=getHoli(d);
-    const season=inSeason(d);
-    const dn=nodes.filter(n=>sameDay(n.date,d));
-    let cls='cal-cell';
-    if(season)cls+=' season-bg';
-    if(holi)cls+=' cat-'+holi.cat;
-    if(dsame)cls+=' today';
-    if(dsel)cls+=' selected';
-    html+='<div class="'+cls+'" data-date="'+calYear+'-'+calMonth+'-'+dayNum+'">';
-    html+='<div class="dnum">'+dayNum+'</div>';
-    if(holi)html+='<div class="holi-name" style="color:'+catColor[holi.cat]+'">◆'+holi.l+'</div>';
-    if(dn.length){
-      const dcs=[...new Set(dn.map(n=>n.catId))];
-      html+='<div class="nodes" style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:4px;">';
-      dcs.forEach(cid=>{html+='<span title="'+catMap[cid].name+'" style="width:9px;height:9px;border-radius:50%;background:'+catMap[cid].color+';display:inline-block;"></span>';});
-      if(dn.length>dcs.length)html+='<span style="font-size:9px;color:var(--tx3);margin-left:2px;">'+dn.length+'节点</span>';
-      html+='</div>';
-    }
-    html+='</div>';
+function calWeeks(y,m){
+  const last=new Date(y,m+1,0).getDate(),out=[];
+  for(let a=1;a<=last;){
+    const end=Math.min(last,a+(7-new Date(y,m,a).getDay())%7);
+    out.push([a,end]);a=end+1;
   }
-  document.getElementById('cal-grid').innerHTML=html;
-  document.getElementById('cal-title').textContent=calYear+'年'+(calMonth+1)+'月';
-  renderDetail();
+  return out;
+}
+function calWidths(){
+  if(calLevel==='year')return Array(12).fill(1/12);
+  const selected=calLevel==='month'?.48:calLevel==='week'?.58:.66;
+  return Array.from({length:12},(_,m)=>m===calMonth?selected:(1-selected)/11);
+}
+function calMonthStart(m,widths){return widths.slice(0,m).reduce((sum,w)=>sum+w,0);}
+function calDayFraction(m,day){
+  const last=new Date(calYear,m+1,0).getDate();
+  if(day<=1)return 0;
+  if(day>last)return 1;
+  if(m!==calMonth||calLevel==='year'||calLevel==='month')return(day-1)/last;
+  const weeks=calWeeks(calYear,m),index=weeks.findIndex(([a,b])=>day>=a&&day<=b);
+  if(index<0)return(day-1)/last;
+  const selected=Math.min(calWeek,weeks.length-1);
+  const focusWeight=calLevel==='day'?.70:.55;
+  const otherWeight=(1-focusWeight)/(weeks.length-1);
+  const weekStart=weeks.slice(0,index).reduce((sum,_,i)=>sum+(i===selected?focusWeight:otherWeight),0);
+  const weekWeight=index===selected?focusWeight:otherWeight;
+  const[a,b]=weeks[index],len=b-a+1;
+  if(calLevel!=='day'||index!==selected||len===1)return weekStart+weekWeight*(day-a)/len;
+  const selectedDay=Math.max(a,Math.min(b,selectedDate.getDate()));
+  let inner=0;
+  for(let d=a;d<day;d++)inner+=d===selectedDay?.38:.62/(len-1);
+  return weekStart+weekWeight*inner;
+}
+function calPosition(date,widths){
+  if(date.getFullYear()<calYear)return 0;
+  if(date.getFullYear()>calYear)return 1;
+  const m=date.getMonth();
+  return calMonthStart(m,widths)+widths[m]*calDayFraction(m,date.getDate());
+}
+function calSetRange(el,left,right){
+  el.style.left=(left*100)+'%';
+  el.style.width=(Math.max(0,right-left)*100)+'%';
+}
+function calStages(p){
+  const c=p.calc;
+  return[
+    ...(p.moldType==='new'?[['dev','开发',c.devStart,c.sampleStart],['sample','打样',c.sampleStart,c.moldStart],['mold','开模',c.moldStart,c.prodRealStart]]:[]),
+    ['prod',p.moldType==='new'?'生产':'补货确认·生产',c.prodRealStart,c.ship],
+    ['ship','海运',c.ship,c.arrive],
+    ['arrive','到港上架',c.arrive,c.launch],
+    ...(p.type==='A'?[['warm','蓄势',c.launch,c.peakStart]]:c.peakStart>c.launch?[['warm','常态销售',c.launch,c.peakStart]]:[]),
+    ['peak',p.type==='B'?'销售窗口':'旺季',c.peakStart,addDays(c.peakEnd,1)],
+  ];
+}
+function calDecor(){
+  return '<div class="cal-focus-band"></div>'+Array.from({length:11},(_,m)=>'<div class="cal-gridline" data-month-boundary="'+(m+1)+'"></div>').join('')+'<div class="cal-today-line"></div>';
+}
+function calMarketEvents(){return holidays.filter(h=>(h.d&&h.d.getFullYear()===calYear)||(h.dStart&&h.dStart.getFullYear()<=calYear&&h.dEnd.getFullYear()>=calYear));}
+function buildCalStructure(fps){
+  const events=calMarketEvents();
+  let html='<div class="cal-board-row cal-quarter-row"><div class="cal-board-label">'+calYear+' 年度规划</div><div class="cal-board-track" id="cal-quarters"></div></div>';
+  html+='<div class="cal-board-row cal-month-row"><div class="cal-board-label">时间</div><div class="cal-board-track" id="cal-months">'+Array.from({length:12},(_,m)=>'<button type="button" class="cal-month-cell" data-cal-month="'+m+'">'+(m+1)+'月</button>').join('')+'</div></div>';
+  html+='<div class="cal-board-row cal-subrow"><div class="cal-board-label" id="cal-sub-label">按月总览</div><div class="cal-board-track" id="cal-subaxis"></div></div>';
+  html+='<div class="cal-board-row cal-market-row"><div class="cal-board-label">市场节点<small>四类排期依据</small></div><div class="cal-board-track">'+calDecor();
+  events.forEach((h,i)=>{
+    if(h.d)html+='<button type="button" class="cal-market-node" data-cal-event="'+i+'" style="background:'+catColor[h.cat]+'" aria-label="'+h.l+' '+fmtFull(h.d)+'"><span class="node-label"></span></button>';
+    else html+='<div class="cal-season-bar" data-cal-event="'+i+'" style="position:absolute;top:42px;height:7px;background:'+catColor[h.cat]+';opacity:.7;border-radius:2px;transition:left .28s,width .28s"></div>';
+  });
+  html+='</div></div>';
+  if(!fps.length)html+='<div class="cal-board-empty">当前筛选下无产品排期。可在顶部选择类目或产品类型。</div>';
+  fps.forEach(p=>{
+    const selected=p.id===calSelectedProductId;
+    html+='<div class="cal-board-row cal-product-row'+(selected?' active':'')+'" data-cal-product-row="'+p.id+'"><div class="cal-board-label"><button type="button" data-cal-product="'+p.id+'"><span class="label-stack"><b>'+p.name+'</b><small>'+catMap[p.catId].name+' · '+(p.shipMode==='west'?'美西':'美东')+'</small></span></button>'+productTypeBadge(p)+'</div><div class="cal-board-track">'+calDecor();
+    calStages(p).forEach(([key,label,s,e],i)=>{const style=stageStyles[key];html+='<div class="cal-stage-bar" data-cal-stage="'+i+'" style="background:'+style.bg+';color:'+style.tx+';border:1px solid '+style.bd+'" title="'+label+' · '+fmtFull(s)+'—'+fmtFull(key==='peak'?subDays(e,1):e)+'">'+label+'</div>';});
+    html+='</div></div>';
+  });
+  document.getElementById('cal-board').innerHTML=html;
+}
+function calPeriod(){
+  if(calLevel==='year')return[new Date(calYear,0,1),new Date(calYear,11,31)];
+  if(calLevel==='month')return[new Date(calYear,calMonth,1),new Date(calYear,calMonth+1,0)];
+  if(calLevel==='week'){
+    const[a,b]=calWeeks(calYear,calMonth)[calWeek]||calWeeks(calYear,calMonth)[0];
+    return[new Date(calYear,calMonth,a),new Date(calYear,calMonth,b)];
+  }
+  return[selectedDate,selectedDate];
+}
+function renderCalContext(fps){
+  const[start,end]=calPeriod();
+  const nodes=filteredNodes().filter(n=>n.date>=start&&n.date<=end).sort((a,b)=>a.date-b.date||a.pname.localeCompare(b.pname));
+  const events=calMarketEvents().filter(h=>h.d?h.d>=start&&h.d<=end:h.dStart<=end&&h.dEnd>=start);
+  const period=calLevel==='year'?calYear+'年':calLevel==='month'?calYear+'年'+(calMonth+1)+'月':calLevel==='week'?fmtFull(start)+'—'+fmtFull(end):fmtFull(start);
+  let html='<h3>'+period+' · 规划与节点</h3><div class="summary">'+fps.length+' 款产品 · '+nodes.length+' 个产品计划节点 · '+events.length+' 个市场节点/窗口。'+(calLevel==='year'?'点月份，在同一时间轴展开周与日。':calLevel==='month'?'点周段查看该周的交接与节点。':calLevel==='week'?'点日期查看当天的产品详情。':'以下是计划日期，需核实实际进度。')+(TODAY.getFullYear()!==calYear?' 市场今天 '+fmtFull(TODAY)+' 在所选年度'+(TODAY.getFullYear()<calYear?'之前':'之后')+'。':'')+'</div>';
+  if(calLevel!=='year'){
+    const shown=nodes.slice(0,12);
+    if(shown.length)html+='<div class="milestone-list">'+shown.map(n=>'<div class="milestone"><i style="background:'+n.color+'"></i><span>'+fmt(n.date)+' · '+n.pname+' · '+n.stage+'</span></div>').join('')+'</div>'+(nodes.length>shown.length?'<div class="cal-flow-note">另有 '+(nodes.length-shown.length)+' 个产品计划节点，点具体日期查看。</div>':'');
+    else html+='<div class="cal-flow-note">此时间段没有产品关键节点；阶段条仍显示进行中的计划环节。</div>';
+  }
+  document.getElementById('cal-context').innerHTML=html;
+  const selected=fps.find(p=>p.id===calSelectedProductId);
+  const flow=document.getElementById('cal-flow');
+  if(!selected){flow.style.display='none';return;}
+  flow.style.display='block';
+  const steps=calStages(selected);
+  flow.innerHTML='<h3>'+selected.name+' · 产品计划流程 '+productTypeBadge(selected)+'</h3><div class="cal-flow-steps">'+steps.map(([key,label,s,e],i)=>'<span class="'+(calLevel!=='year'&&s<=end&&e>=start?'active':'')+'" title="'+fmtFull(s)+'—'+fmtFull(key==='peak'?subDays(e,1):e)+'">'+label+'</span>'+(i<steps.length-1?'<i>→</i>':'')).join('')+'</div><div class="cal-flow-note">阶段高亮表示与所选时间段重叠；计划由产品时间轴的同一组日期生成，不表示已经完成。</div>';
+}
+function renderCal(){
+  const fps=filteredProducts();
+  if(fps.length&&!fps.some(p=>p.id===calSelectedProductId))calSelectedProductId=fps[0].id;
+  if(!fps.length)calSelectedProductId=null;
+  const key=calYear+'|'+fps.map(p=>p.id).join(',')+'|'+scheduleRevision;
+  if(key!==calStructureKey){buildCalStructure(fps);calStructureKey=key;}
+  const widths=calWidths();
+  document.getElementById('cal-title').textContent=calYear+'年 · '+({year:'全年',month:(calMonth+1)+'月',week:(calMonth+1)+'月第'+(calWeek+1)+'周',day:(calMonth+1)+'月'+selectedDate.getDate()+'日'}[calLevel]);
+  document.getElementById('cal-prev').disabled=calYear<=AXIS_START.getFullYear();
+  document.getElementById('cal-next').disabled=calYear>=AXIS_END.getFullYear();
+  document.getElementById('cal-breadcrumb').innerHTML='<button type="button" data-cal-level="year">'+calYear+'年</button>'+(calLevel==='year'?'<strong>全年</strong>':' › <button type="button" data-cal-level="month">'+(calMonth+1)+'月</button>')+(['week','day'].includes(calLevel)?' › <button type="button" data-cal-level="week">第'+(calWeek+1)+'周</button>':'')+(calLevel==='day'?' › <strong>'+selectedDate.getDate()+'日</strong>':'');
+  document.getElementById('cal-quarters').innerHTML=Array.from({length:4},(_,q)=>{const l=calMonthStart(q*3,widths),r=calMonthStart(q*3+3,widths);return '<div class="cal-quarter" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">第'+(q+1)+'季度</div>';}).join('');
+  document.querySelectorAll('.cal-month-cell').forEach((el,m)=>{const l=calMonthStart(m,widths);calSetRange(el,l,l+widths[m]);el.classList.toggle('active',calLevel!=='year'&&m===calMonth);el.textContent=widths[m]<.045?String(m+1):(m+1)+'月';});
+  const sub=document.getElementById('cal-subaxis'),subLabel=document.getElementById('cal-sub-label');
+  if(calLevel==='year'){subLabel.textContent='按月总览';sub.innerHTML='<span style="padding:5px 8px;display:block;color:var(--tx3);font-size:10px">点击月份放大，产品跨月阶段保持连续</span>';}
+  else{
+    const weeks=calWeeks(calYear,calMonth);
+    subLabel.textContent=calLevel==='month'?'按周查看':calLevel==='week'?'按日查看':'当日计划';
+    sub.innerHTML=weeks.map(([a,b],i)=>{
+      const l=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,a);
+      const r=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,b+1);
+      return '<button type="button" class="cal-subcell'+(i===calWeek&&['week','day'].includes(calLevel)?' active':'')+'" data-cal-week="'+i+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">'+(i+1)+'周 '+a+'—'+b+'</button>';
+    }).join('');
+    if(calLevel==='week'||calLevel==='day'){
+      const[a,b]=weeks[calWeek]||weeks[0];
+      for(let d=a;d<=b;d++){
+        const l=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,d);
+        const r=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,d+1);
+        sub.innerHTML+='<button type="button" class="cal-subcell'+(calLevel==='day'&&selectedDate.getDate()===d?' active':'')+'" data-cal-day="'+d+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%;top:28px">'+d+'日</button>';
+      }
+    }
+  }
+  document.querySelector('.cal-subrow').style.minHeight=calLevel==='week'||calLevel==='day'?'56px':'28px';
+  document.querySelectorAll('.cal-market-row .cal-board-track,.cal-product-row .cal-board-track').forEach(track=>{
+    const band=track.querySelector('.cal-focus-band');
+    if(calLevel==='year')band.style.display='none';
+    else{band.style.display='block';calSetRange(band,calMonthStart(calMonth,widths),calMonthStart(calMonth,widths)+widths[calMonth]);}
+    track.querySelectorAll('.cal-gridline').forEach(line=>{line.style.left=(calMonthStart(Number(line.dataset.monthBoundary),widths)*100)+'%';});
+    const todayLine=track.querySelector('.cal-today-line');
+    todayLine.style.display=TODAY.getFullYear()===calYear?'block':'none';
+    if(TODAY.getFullYear()===calYear)todayLine.style.left=(calPosition(TODAY,widths)*100)+'%';
+  });
+  const events=calMarketEvents();
+  events.forEach((h,i)=>{
+    const el=document.querySelector('[data-cal-event="'+i+'"]');
+    if(!el)return;
+    if(h.d){
+      el.style.left=(calPosition(h.d,widths)*100)+'%';
+      const focus=calLevel!=='year'&&h.d.getMonth()===calMonth;
+      el.querySelector('.node-label').textContent=focus?h.l:'';
+      el.style.top=focus&&i%2?'24px':'7px';
+    }else{
+      const s=calPosition(h.dStart,widths),e=calPosition(addDays(h.dEnd,1),widths);
+      calSetRange(el,s,e);
+      el.title=h.l+' '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd);
+    }
+  });
+  fps.forEach(p=>{
+    const row=document.querySelector('[data-cal-product-row="'+p.id+'"]');
+    row.classList.toggle('active',p.id===calSelectedProductId);
+    calStages(p).forEach(([key,label,s,e],i)=>{
+      const bar=row.querySelector('[data-cal-stage="'+i+'"]');
+      const l=calPosition(s,widths),r=calPosition(e,widths);
+      bar.style.display=r>l?'block':'none';
+      calSetRange(bar,l,r);
+      bar.textContent=(r-l)>.055?label:'';
+    });
+  });
+  renderCalContext(fps);
+  const detail=document.getElementById('cal-detail');
+  detail.style.display=calLevel==='day'?'block':'none';
+  if(calLevel==='day')renderDetail();
 }
 
 function renderDetail(){
@@ -840,18 +1042,39 @@ function renderMiniGantt(n,refDate){
   return '<div class="mini-gantt"><div class="mg-track">'+bars+lines+'</div><div class="mg-axis"><span>'+fmt(start)+'</span><span>发货窗口'+fmt(c.shipEarliest)+'~'+fmt(c.ship)+'</span><span>'+fmt(end)+'</span></div></div>';
 }
 
-document.getElementById('cal-grid').addEventListener('click',e=>{
-  const cell=e.target.closest('.cal-cell:not(.empty)');
-  if(!cell)return;
-  const[y,m,d]=cell.dataset.date.split('-').map(Number);
-  selectedDate=new Date(y,m,d);
-  document.querySelectorAll('.cal-cell').forEach(c=>c.classList.remove('selected'));
-  cell.classList.add('selected');
-  renderDetail();
+document.getElementById('cal-board').addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  if(button.dataset.calMonth!==undefined){
+    calMonth=Number(button.dataset.calMonth);calWeek=0;calLevel='month';
+  }else if(button.dataset.calWeek!==undefined){
+    calWeek=Number(button.dataset.calWeek);calLevel='week';
+  }else if(button.dataset.calDay!==undefined){
+    selectedDate=new Date(calYear,calMonth,Number(button.dataset.calDay));calLevel='day';
+  }else if(button.dataset.calProduct!==undefined){
+    calSelectedProductId=Number(button.dataset.calProduct);
+  }else if(button.dataset.calEvent!==undefined){
+    const h=calMarketEvents()[Number(button.dataset.calEvent)];
+    if(!h?.d)return;
+    calMonth=h.d.getMonth();selectedDate=new Date(h.d);
+    calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>h.d.getDate()>=a&&h.d.getDate()<=b);
+    calLevel='day';
+  }else return;
+  renderCal();
 });
-document.getElementById('cal-prev').onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCal();};
-document.getElementById('cal-next').onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCal();};
-document.getElementById('cal-today').onclick=()=>{calYear=TODAY.getFullYear();calMonth=TODAY.getMonth();selectedDate=new Date(TODAY);renderCal();};
+document.getElementById('cal-breadcrumb').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-cal-level]');
+  if(!button)return;
+  calLevel=button.dataset.calLevel;
+  renderCal();
+});
+document.getElementById('cal-prev').onclick=()=>{if(calYear<=AXIS_START.getFullYear())return;calYear--;calMonth=0;calWeek=0;calLevel='year';renderCal();};
+document.getElementById('cal-next').onclick=()=>{if(calYear>=AXIS_END.getFullYear())return;calYear++;calMonth=0;calWeek=0;calLevel='year';renderCal();};
+document.getElementById('cal-today').onclick=()=>{
+  selectedDate=new Date(TODAY);calYear=TODAY.getFullYear();calMonth=TODAY.getMonth();
+  calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>TODAY.getDate()>=a&&TODAY.getDate()<=b);
+  calLevel='day';renderCal();
+};
 
 function genMonthLabels(){
   const arr=[];let cy=AXIS_START.getFullYear(),cm=AXIS_START.getMonth();
@@ -1561,8 +1784,11 @@ function syncTime(force=false){
   if(!force&&sameDay(TODAY,oldMarket)&&sameDay(WORK_TODAY,oldWork))return;
   if(sameDay(selectedDate,oldMarket)){
     selectedDate=new Date(TODAY);
-    calYear=TODAY.getFullYear();
-    calMonth=TODAY.getMonth();
+    if(calLevel==='day'){
+      calYear=TODAY.getFullYear();
+      calMonth=TODAY.getMonth();
+      calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>TODAY.getDate()>=a&&TODAY.getDate()<=b);
+    }
   }
   renderCal();
   renderGantt();
