@@ -81,29 +81,46 @@
   .cal-board-row{display:grid;grid-template-columns:188px minmax(0,1fr);border-bottom:1px solid var(--bd);min-height:42px;}
   .cal-board-row:last-child{border-bottom:0;}
   .cal-board-label{background:var(--bg2);border-right:1px solid var(--bd);padding:7px 10px;font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:5px;min-width:0;}
-  .cal-board-label b{font-weight:500;color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-board-label b{font-weight:500;font-size:12px;color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cal-board-label .product-type{flex-shrink:0;}
   .cal-board-label small{font-size:10px;color:var(--tx3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cal-board-label .label-stack{min-width:0;}
   .cal-board-label button{border:0;background:none;text-align:left;font:inherit;padding:0;cursor:pointer;min-width:0;}
-  .cal-board-label button:focus-visible,.cal-month-cell:focus-visible,.cal-subcell:focus-visible,.cal-market-node:focus-visible{outline:2px solid #185FA5;outline-offset:-2px;}
+  .cal-board-label button:focus-visible,.cal-quarter:focus-visible,.cal-month-cell:focus-visible,.cal-subcell:focus-visible,.cal-market-node:focus-visible{outline:2px solid #185FA5;outline-offset:-2px;}
   .cal-board-track{position:relative;min-width:0;overflow:hidden;}
-  .cal-quarter-row{min-height:23px;background:var(--bg2);}
-  .cal-quarter{position:absolute;top:0;bottom:0;border-right:1px solid var(--bd);padding:3px 5px;color:var(--tx3);font-size:10px;transition:left .28s,width .28s;overflow:hidden;white-space:nowrap;}
+  .cal-quarter-row{min-height:30px;background:var(--bg2);}
+  .cal-quarter-row .cal-board-label{font-size:12px;font-weight:500;color:var(--tx1);}
+  .cal-quarter{position:absolute;top:0;bottom:0;border:0;border-right:1px solid var(--bd);background:transparent;padding:4px 5px;text-align:left;color:var(--tx2);font:inherit;font-size:11px;font-weight:500;transition:left .28s,width .28s,background .28s;overflow:hidden;white-space:nowrap;cursor:pointer;}
+  .cal-quarter:hover{background:#E6F1FB;}
+  .cal-quarter.active{background:#D6E8F5;color:#0C447C;}
   .cal-month-row{min-height:32px;}
   .cal-month-cell,.cal-subcell{position:absolute;top:0;height:100%;border:0;border-right:1px solid var(--bd);background:var(--bg);color:var(--tx2);font:inherit;font-size:11px;white-space:nowrap;overflow:hidden;text-align:center;cursor:pointer;transition:left .28s,width .28s,background .28s;}
   .cal-month-cell.active{background:#B5D4F4;color:#042C53;font-weight:500;}
+  .cal-month-cell.in-quarter{background:#F0F6FC;color:#0C447C;}
   .cal-subrow{min-height:28px;transition:min-height .28s;}
   .cal-subcell{height:28px;background:var(--bg2);font-size:10px;}
   .cal-subcell.active{background:#E6F1FB;color:#0C447C;font-weight:500;}
-  .cal-market-row{min-height:57px;}
-  .cal-market-node{position:absolute;top:7px;width:7px;height:10px;border:0;border-radius:2px;padding:0;cursor:pointer;transition:left .28s;z-index:2;}
-  .cal-market-node .node-label{position:absolute;top:12px;left:0;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2);font-size:10px;text-align:left;}
+  .cal-market-row{min-height:100px;}
+  .cal-market-row.year{min-height:58px;}
+  .cal-market-node,.cal-season-bar{position:absolute;height:16px;border-radius:2px;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:500;transition:left .28s,width .28s;z-index:2;}
+  .cal-market-node{top:58px;min-width:0;padding:0;text-align:left;cursor:pointer;}
+  .cal-market-node .node-label{display:block;padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-market-node.holiday,.cal-event-label.holiday{background:#E6F1FB;color:#185FA5;border-left:3px solid #185FA5;}
+  .cal-market-node.retail,.cal-event-label.retail{background:#FCEBEB;color:#A32D2D;border-left:3px solid #E24B4A;}
+  .cal-market-node.platform,.cal-event-label.platform{background:#FAEEDA;color:#854F0B;border-left:3px solid #BA7517;}
+  .cal-market-node.season,.cal-event-label.season,.cal-season-bar{background:#EAF3DE;color:#3B6D11;border-left:3px solid #6B9E25;}
+  .cal-market-node.tiny{padding:0;border-left:0;}
+  .cal-market-node.tiny.holiday{background:#185FA5;}.cal-market-node.tiny.retail{background:#E24B4A;}.cal-market-node.tiny.platform{background:#BA7517;}
+  .cal-event-label{position:absolute;display:none;transform:translateX(-50%);padding:2px 5px;white-space:nowrap;border-radius:3px;font-size:10px;font-weight:500;z-index:3;pointer-events:none;}
+  .cal-event-label::after{content:"";position:absolute;left:50%;top:100%;height:8px;width:1px;background:currentColor;}
+  .cal-season-bar{top:80px;padding:0 4px;line-height:16px;}
   .cal-product-row{min-height:44px;}
   .cal-product-row.active .cal-board-label{background:#E6F1FB;}
   .cal-product-row .cal-board-track{background-image:linear-gradient(to bottom,transparent 49%,var(--bd) 50%,transparent 51%);}
   .cal-stage-bar{position:absolute;top:13px;height:18px;border-radius:3px;font-size:9px;line-height:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:left .28s,width .28s;}
-  .cal-focus-band{position:absolute;top:0;bottom:0;background:rgba(55,138,221,.09);border-left:1px dashed #85B7EB;border-right:1px dashed #85B7EB;pointer-events:none;transition:left .28s,width .28s;}
+  .cal-focus-band{position:absolute;top:0;bottom:0;background:rgba(55,138,221,.07);border-left:1px dashed #85B7EB;border-right:1px dashed #85B7EB;pointer-events:none;transition:left .28s,width .28s;}
+  .cal-product-row .cal-focus-band{z-index:3;border-left:1px solid #378ADD;border-right:1px solid #378ADD;}
+  .cal-product-row .cal-focus-band.day{background:rgba(55,138,221,.24);border-left-width:2px;border-right-width:2px;}
   .cal-gridline{position:absolute;top:0;bottom:0;width:1px;background:var(--bd);pointer-events:none;transition:left .28s;}
   .cal-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--red);pointer-events:none;transition:left .28s;z-index:4;}
   .cal-board-empty{padding:14px;color:var(--tx3);font-size:12px;}
@@ -122,7 +139,7 @@
   .cal-flow-steps i{font-style:normal;color:var(--tx3);font-size:10px;}
   .cal-flow-note{color:var(--tx3);font-size:11px;margin-top:7px;}
   @media(max-width:760px){.cal-board-row{grid-template-columns:125px minmax(0,1fr)}.cal-board-label{padding:5px;font-size:10px}.cal-context .milestone-list{grid-template-columns:1fr}}
-  @media(prefers-reduced-motion:reduce){.cal-quarter,.cal-month-cell,.cal-subcell,.cal-market-node,.cal-stage-bar,.cal-focus-band,.cal-gridline,.cal-today-line,.cal-subrow{transition:none}}
+  @media(prefers-reduced-motion:reduce){.cal-quarter,.cal-month-cell,.cal-subcell,.cal-market-node,.cal-season-bar,.cal-stage-bar,.cal-focus-band,.cal-gridline,.cal-today-line,.cal-subrow{transition:none}}
   /* 详情 + mini甘特 */
   .cal-detail{margin-top:14px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;}
   .cal-detail .dh{font-size:14px;font-weight:500;margin-bottom:10px;}
@@ -450,7 +467,7 @@
       <span><i class="lg" style="background:#FAEEDA;border-color:#854F0B"></i>平台活动</span>
       <span><i class="lg" style="background:#EAF3DE;border-color:#3B6D11"></i>季节需求窗口</span>
     </div>
-    <div class="cal-zoom-hint">点击月份、周、日期沿同一时间轴逐级展开。产品阶段来自右侧时间轴的同一份排期；高亮表示计划所在时间段，不代表实际完成。</div>
+    <div class="cal-zoom-hint">点击季度、月份、周、日期沿同一时间轴逐级展开。市场色条按实际日期占位；产品区仅高亮当前所选时间段。高亮表示计划，不代表实际完成。</div>
     <div class="cal-board" id="cal-board"></div>
     <div class="cal-context" id="cal-context"></div>
     <div class="cal-flow" id="cal-flow"></div>
@@ -782,7 +799,7 @@ function onCatsChange(){
 
 let calYear=TODAY.getFullYear()===AXIS_START.getFullYear()?TODAY.getFullYear()+1:TODAY.getFullYear();
 let calMonth=TODAY.getFullYear()===calYear?TODAY.getMonth():0;
-let calWeek=0,calLevel='year',calSelectedProductId=null,calStructureKey='';
+let calQuarter=Math.floor(calMonth/3),calWeek=0,calLevel='year',calSelectedProductId=null,calStructureKey='';
 let selectedDate=new Date(TODAY);
 
 function calWeeks(y,m){
@@ -795,6 +812,7 @@ function calWeeks(y,m){
 }
 function calWidths(){
   if(calLevel==='year')return Array(12).fill(1/12);
+  if(calLevel==='quarter')return Array.from({length:12},(_,m)=>Math.floor(m/3)===calQuarter?.65/3:.35/9);
   const selected=calLevel==='month'?.48:calLevel==='week'?.58:.66;
   return Array.from({length:12},(_,m)=>m===calMonth?selected:(1-selected)/11);
 }
@@ -803,7 +821,7 @@ function calDayFraction(m,day){
   const last=new Date(calYear,m+1,0).getDate();
   if(day<=1)return 0;
   if(day>last)return 1;
-  if(m!==calMonth||calLevel==='year'||calLevel==='month')return(day-1)/last;
+  if(m!==calMonth||calLevel==='year'||calLevel==='quarter'||calLevel==='month')return(day-1)/last;
   const weeks=calWeeks(calYear,m),index=weeks.findIndex(([a,b])=>day>=a&&day<=b);
   if(index<0)return(day-1)/last;
   const selected=Math.min(calWeek,weeks.length-1);
@@ -828,6 +846,18 @@ function calSetRange(el,left,right){
   el.style.left=(left*100)+'%';
   el.style.width=(Math.max(0,right-left)*100)+'%';
 }
+function calSelectedRange(widths){
+  if(calLevel==='year')return null;
+  if(calLevel==='quarter')return[calMonthStart(calQuarter*3,widths),calMonthStart(calQuarter*3+3,widths)];
+  if(calLevel==='month')return[calMonthStart(calMonth,widths),calMonthStart(calMonth,widths)+widths[calMonth]];
+  const[a,b]=calWeeks(calYear,calMonth)[calWeek]||calWeeks(calYear,calMonth)[0];
+  const start=calLevel==='day'?selectedDate.getDate():a;
+  const end=calLevel==='day'?selectedDate.getDate()+1:b+1;
+  return[
+    calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,start),
+    calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,end),
+  ];
+}
 function calStages(p){
   const c=p.calc;
   return[
@@ -845,13 +875,13 @@ function calDecor(){
 function calMarketEvents(){return holidays.filter(h=>(h.d&&h.d.getFullYear()===calYear)||(h.dStart&&h.dStart.getFullYear()<=calYear&&h.dEnd.getFullYear()>=calYear));}
 function buildCalStructure(fps){
   const events=calMarketEvents();
-  let html='<div class="cal-board-row cal-quarter-row"><div class="cal-board-label">'+calYear+' 年度规划</div><div class="cal-board-track" id="cal-quarters"></div></div>';
+  let html='<div class="cal-board-row cal-quarter-row"><div class="cal-board-label">'+calYear+'年</div><div class="cal-board-track" id="cal-quarters"></div></div>';
   html+='<div class="cal-board-row cal-month-row"><div class="cal-board-label">时间</div><div class="cal-board-track" id="cal-months">'+Array.from({length:12},(_,m)=>'<button type="button" class="cal-month-cell" data-cal-month="'+m+'">'+(m+1)+'月</button>').join('')+'</div></div>';
   html+='<div class="cal-board-row cal-subrow"><div class="cal-board-label" id="cal-sub-label">按月总览</div><div class="cal-board-track" id="cal-subaxis"></div></div>';
   html+='<div class="cal-board-row cal-market-row"><div class="cal-board-label">市场节点<small>四类排期依据</small></div><div class="cal-board-track">'+calDecor();
   events.forEach((h,i)=>{
-    if(h.d)html+='<button type="button" class="cal-market-node" data-cal-event="'+i+'" style="background:'+catColor[h.cat]+'" aria-label="'+h.l+' '+fmtFull(h.d)+'"><span class="node-label"></span></button>';
-    else html+='<div class="cal-season-bar" data-cal-event="'+i+'" style="position:absolute;top:42px;height:7px;background:'+catColor[h.cat]+';opacity:.7;border-radius:2px;transition:left .28s,width .28s"></div>';
+    if(h.d)html+='<button type="button" class="cal-market-node '+h.cat+'" data-cal-event="'+i+'" aria-label="'+h.l+' '+fmtFull(h.d)+'" title="'+h.l+' · '+fmtFull(h.d)+'"><span class="node-label"></span></button><span class="cal-event-label '+h.cat+'" data-cal-event-label="'+i+'">'+h.l+'</span>';
+    else html+='<div class="cal-season-bar" data-cal-event="'+i+'" title="'+h.l+' · '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd)+'">'+h.l+' · '+fmt(h.dStart)+'—'+fmt(h.dEnd)+'</div>';
   });
   html+='</div></div>';
   if(!fps.length)html+='<div class="cal-board-empty">当前筛选下无产品排期。可在顶部选择类目或产品类型。</div>';
@@ -865,6 +895,7 @@ function buildCalStructure(fps){
 }
 function calPeriod(){
   if(calLevel==='year')return[new Date(calYear,0,1),new Date(calYear,11,31)];
+  if(calLevel==='quarter')return[new Date(calYear,calQuarter*3,1),new Date(calYear,calQuarter*3+3,0)];
   if(calLevel==='month')return[new Date(calYear,calMonth,1),new Date(calYear,calMonth+1,0)];
   if(calLevel==='week'){
     const[a,b]=calWeeks(calYear,calMonth)[calWeek]||calWeeks(calYear,calMonth)[0];
@@ -876,8 +907,8 @@ function renderCalContext(fps){
   const[start,end]=calPeriod();
   const nodes=filteredNodes().filter(n=>n.date>=start&&n.date<=end).sort((a,b)=>a.date-b.date||a.pname.localeCompare(b.pname));
   const events=calMarketEvents().filter(h=>h.d?h.d>=start&&h.d<=end:h.dStart<=end&&h.dEnd>=start);
-  const period=calLevel==='year'?calYear+'年':calLevel==='month'?calYear+'年'+(calMonth+1)+'月':calLevel==='week'?fmtFull(start)+'—'+fmtFull(end):fmtFull(start);
-  let html='<h3>'+period+' · 规划与节点</h3><div class="summary">'+fps.length+' 款产品 · '+nodes.length+' 个产品计划节点 · '+events.length+' 个市场节点/窗口。'+(calLevel==='year'?'点月份，在同一时间轴展开周与日。':calLevel==='month'?'点周段查看该周的交接与节点。':calLevel==='week'?'点日期查看当天的产品详情。':'以下是计划日期，需核实实际进度。')+(TODAY.getFullYear()!==calYear?' 市场今天 '+fmtFull(TODAY)+' 在所选年度'+(TODAY.getFullYear()<calYear?'之前':'之后')+'。':'')+'</div>';
+  const period=calLevel==='year'?calYear+'年':calLevel==='quarter'?calYear+'年第'+(calQuarter+1)+'季度':calLevel==='month'?calYear+'年'+(calMonth+1)+'月':calLevel==='week'?fmtFull(start)+'—'+fmtFull(end):fmtFull(start);
+  let html='<h3>'+period+' · 规划与节点</h3><div class="summary">'+fps.length+' 款产品 · '+nodes.length+' 个产品计划节点 · '+events.length+' 个市场节点/窗口。'+(calLevel==='year'?'点季度或月份，沿同一时间轴展开。':calLevel==='quarter'?'点季度内的月份查看各周。':calLevel==='month'?'点周段查看该周的交接与节点。':calLevel==='week'?'点日期查看当天的产品详情。':'以下是计划日期，需核实实际进度。')+(TODAY.getFullYear()!==calYear?' 市场今天 '+fmtFull(TODAY)+' 在所选年度'+(TODAY.getFullYear()<calYear?'之前':'之后')+'。':'')+'</div>';
   if(calLevel!=='year'){
     const shown=nodes.slice(0,12);
     if(shown.length)html+='<div class="milestone-list">'+shown.map(n=>'<div class="milestone"><i style="background:'+n.color+'"></i><span>'+fmt(n.date)+' · '+n.pname+' · '+n.stage+'</span></div>').join('')+'</div>'+(nodes.length>shown.length?'<div class="cal-flow-note">另有 '+(nodes.length-shown.length)+' 个产品计划节点，点具体日期查看。</div>':'');
@@ -898,21 +929,26 @@ function renderCal(){
   const key=calYear+'|'+fps.map(p=>p.id).join(',')+'|'+scheduleRevision;
   if(key!==calStructureKey){buildCalStructure(fps);calStructureKey=key;}
   const widths=calWidths();
-  document.getElementById('cal-title').textContent=calYear+'年 · '+({year:'全年',month:(calMonth+1)+'月',week:(calMonth+1)+'月第'+(calWeek+1)+'周',day:(calMonth+1)+'月'+selectedDate.getDate()+'日'}[calLevel]);
+  document.getElementById('cal-title').textContent=calYear+'年 · '+({year:'全年',quarter:'第'+(calQuarter+1)+'季度',month:(calMonth+1)+'月',week:(calMonth+1)+'月第'+(calWeek+1)+'周',day:(calMonth+1)+'月'+selectedDate.getDate()+'日'}[calLevel]);
   document.getElementById('cal-prev').disabled=calYear<=AXIS_START.getFullYear();
   document.getElementById('cal-next').disabled=calYear>=AXIS_END.getFullYear();
-  document.getElementById('cal-breadcrumb').innerHTML='<button type="button" data-cal-level="year">'+calYear+'年</button>'+(calLevel==='year'?'<strong>全年</strong>':' › <button type="button" data-cal-level="month">'+(calMonth+1)+'月</button>')+(['week','day'].includes(calLevel)?' › <button type="button" data-cal-level="week">第'+(calWeek+1)+'周</button>':'')+(calLevel==='day'?' › <strong>'+selectedDate.getDate()+'日</strong>':'');
-  document.getElementById('cal-quarters').innerHTML=Array.from({length:4},(_,q)=>{const l=calMonthStart(q*3,widths),r=calMonthStart(q*3+3,widths);return '<div class="cal-quarter" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">第'+(q+1)+'季度</div>';}).join('');
-  document.querySelectorAll('.cal-month-cell').forEach((el,m)=>{const l=calMonthStart(m,widths);calSetRange(el,l,l+widths[m]);el.classList.toggle('active',calLevel!=='year'&&m===calMonth);el.textContent=widths[m]<.045?String(m+1):(m+1)+'月';});
+  document.getElementById('cal-breadcrumb').innerHTML='<button type="button" data-cal-level="year">'+calYear+'年</button>'+(calLevel==='year'?'<strong>全年</strong>':' › <button type="button" data-cal-level="quarter">第'+(calQuarter+1)+'季度</button>')+(['month','week','day'].includes(calLevel)?' › <button type="button" data-cal-level="month">'+(calMonth+1)+'月</button>':'')+(['week','day'].includes(calLevel)?' › <button type="button" data-cal-level="week">第'+(calWeek+1)+'周</button>':'')+(calLevel==='day'?' › <strong>'+selectedDate.getDate()+'日</strong>':'');
+  document.getElementById('cal-quarters').innerHTML=Array.from({length:4},(_,q)=>{const l=calMonthStart(q*3,widths),r=calMonthStart(q*3+3,widths);return '<button type="button" class="cal-quarter'+(calLevel!=='year'&&q===calQuarter?' active':'')+'" data-cal-quarter="'+q+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">第'+(q+1)+'季度</button>';}).join('');
+  document.querySelectorAll('.cal-month-cell').forEach((el,m)=>{const l=calMonthStart(m,widths);calSetRange(el,l,l+widths[m]);el.classList.toggle('active',['month','week','day'].includes(calLevel)&&m===calMonth);el.classList.toggle('in-quarter',calLevel==='quarter'&&Math.floor(m/3)===calQuarter);el.textContent=widths[m]<.045?String(m+1):(m+1)+'月';});
   const sub=document.getElementById('cal-subaxis'),subLabel=document.getElementById('cal-sub-label');
-  if(calLevel==='year'){subLabel.textContent='按月总览';sub.innerHTML='<span style="padding:5px 8px;display:block;color:var(--tx3);font-size:10px">点击月份放大，产品跨月阶段保持连续</span>';}
+  if(calLevel==='year'||calLevel==='quarter'){
+    subLabel.textContent=calLevel==='year'?'按月总览':'季度聚焦';
+    sub.innerHTML='<span style="padding:5px 8px;display:block;color:var(--tx3);font-size:10px">'+(calLevel==='year'?'点击季度或月份，产品跨月阶段保持连续':'点击季度内的月份查看周与日')+'</span>';
+  }
   else{
     const weeks=calWeeks(calYear,calMonth);
     subLabel.textContent=calLevel==='month'?'按周查看':calLevel==='week'?'按日查看':'当日计划';
     sub.innerHTML=weeks.map(([a,b],i)=>{
       const l=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,a);
       const r=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,b+1);
-      return '<button type="button" class="cal-subcell'+(i===calWeek&&['week','day'].includes(calLevel)?' active':'')+'" data-cal-week="'+i+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">'+(i+1)+'周 '+a+'—'+b+'</button>';
+      const full=(i+1)+'周 '+a+'—'+b+'日';
+      const short=((r-l)*sub.clientWidth<29?String(i+1):(i+1)+'周');
+      return '<button type="button" class="cal-subcell'+(i===calWeek&&['week','day'].includes(calLevel)?' active':'')+'" data-cal-week="'+i+'" aria-label="'+full+'" title="'+full+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">'+(calLevel==='month'?full:short)+'</button>';
     }).join('');
     if(calLevel==='week'||calLevel==='day'){
       const[a,b]=weeks[calWeek]||weeks[0];
@@ -926,26 +962,39 @@ function renderCal(){
   document.querySelector('.cal-subrow').style.minHeight=calLevel==='week'||calLevel==='day'?'56px':'28px';
   document.querySelectorAll('.cal-market-row .cal-board-track,.cal-product-row .cal-board-track').forEach(track=>{
     const band=track.querySelector('.cal-focus-band');
-    if(calLevel==='year')band.style.display='none';
-    else{band.style.display='block';calSetRange(band,calMonthStart(calMonth,widths),calMonthStart(calMonth,widths)+widths[calMonth]);}
+    const isMarket=!!track.closest('.cal-market-row');
+    const selectedRange=calSelectedRange(widths);
+    const range=isMarket&&['week','day'].includes(calLevel)?[calMonthStart(calMonth,widths),calMonthStart(calMonth,widths)+widths[calMonth]]:selectedRange;
+    band.classList.toggle('day',!isMarket&&calLevel==='day');
+    if(!range)band.style.display='none';
+    else{band.style.display='block';calSetRange(band,range[0],range[1]);}
     track.querySelectorAll('.cal-gridline').forEach(line=>{line.style.left=(calMonthStart(Number(line.dataset.monthBoundary),widths)*100)+'%';});
     const todayLine=track.querySelector('.cal-today-line');
     todayLine.style.display=TODAY.getFullYear()===calYear?'block':'none';
     if(TODAY.getFullYear()===calYear)todayLine.style.left=(calPosition(TODAY,widths)*100)+'%';
   });
   const events=calMarketEvents();
+  document.querySelector('.cal-market-row').classList.toggle('year',calLevel==='year');
+  const marketWidth=document.querySelector('.cal-market-row .cal-board-track').clientWidth||800;
   events.forEach((h,i)=>{
     const el=document.querySelector('[data-cal-event="'+i+'"]');
     if(!el)return;
     if(h.d){
-      el.style.left=(calPosition(h.d,widths)*100)+'%';
-      const focus=calLevel!=='year'&&h.d.getMonth()===calMonth;
-      el.querySelector('.node-label').textContent=focus?h.l:'';
-      el.style.top=focus&&i%2?'24px':'7px';
+      const left=calPosition(h.d,widths),right=calPosition(addDays(h.d,1),widths);
+      calSetRange(el,left,right);
+      const focus=calLevel==='quarter'?Math.floor(h.d.getMonth()/3)===calQuarter:calLevel!=='year'&&h.d.getMonth()===calMonth;
+      const inside=focus&&(right-left)*marketWidth>=Math.max(54,h.l.length*11+12);
+      el.style.top=calLevel==='year'?'13px':'58px';
+      el.classList.toggle('tiny',(right-left)*marketWidth<12);
+      el.querySelector('.node-label').textContent=inside?h.l:'';
+      const label=document.querySelector('[data-cal-event-label="'+i+'"]');
+      label.style.display=focus&&!inside?'block':'none';
+      label.style.left=((left+right)*50)+'%';
+      label.style.top=(4+(i%3)*18)+'px';
     }else{
       const s=calPosition(h.dStart,widths),e=calPosition(addDays(h.dEnd,1),widths);
       calSetRange(el,s,e);
-      el.title=h.l+' '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd);
+      el.style.top=calLevel==='year'?'37px':'80px';
     }
   });
   fps.forEach(p=>{
@@ -1045,8 +1094,10 @@ function renderMiniGantt(n,refDate){
 document.getElementById('cal-board').addEventListener('click',e=>{
   const button=e.target.closest('button');
   if(!button)return;
-  if(button.dataset.calMonth!==undefined){
-    calMonth=Number(button.dataset.calMonth);calWeek=0;calLevel='month';
+  if(button.dataset.calQuarter!==undefined){
+    calQuarter=Number(button.dataset.calQuarter);calMonth=calQuarter*3;calWeek=0;calLevel='quarter';
+  }else if(button.dataset.calMonth!==undefined){
+    calMonth=Number(button.dataset.calMonth);calQuarter=Math.floor(calMonth/3);calWeek=0;calLevel='month';
   }else if(button.dataset.calWeek!==undefined){
     calWeek=Number(button.dataset.calWeek);calLevel='week';
   }else if(button.dataset.calDay!==undefined){
@@ -1056,7 +1107,7 @@ document.getElementById('cal-board').addEventListener('click',e=>{
   }else if(button.dataset.calEvent!==undefined){
     const h=calMarketEvents()[Number(button.dataset.calEvent)];
     if(!h?.d)return;
-    calMonth=h.d.getMonth();selectedDate=new Date(h.d);
+    calMonth=h.d.getMonth();calQuarter=Math.floor(calMonth/3);selectedDate=new Date(h.d);
     calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>h.d.getDate()>=a&&h.d.getDate()<=b);
     calLevel='day';
   }else return;
@@ -1068,10 +1119,11 @@ document.getElementById('cal-breadcrumb').addEventListener('click',e=>{
   calLevel=button.dataset.calLevel;
   renderCal();
 });
-document.getElementById('cal-prev').onclick=()=>{if(calYear<=AXIS_START.getFullYear())return;calYear--;calMonth=0;calWeek=0;calLevel='year';renderCal();};
-document.getElementById('cal-next').onclick=()=>{if(calYear>=AXIS_END.getFullYear())return;calYear++;calMonth=0;calWeek=0;calLevel='year';renderCal();};
+document.getElementById('cal-prev').onclick=()=>{if(calYear<=AXIS_START.getFullYear())return;calYear--;calMonth=0;calQuarter=0;calWeek=0;calLevel='year';renderCal();};
+document.getElementById('cal-next').onclick=()=>{if(calYear>=AXIS_END.getFullYear())return;calYear++;calMonth=0;calQuarter=0;calWeek=0;calLevel='year';renderCal();};
 document.getElementById('cal-today').onclick=()=>{
   selectedDate=new Date(TODAY);calYear=TODAY.getFullYear();calMonth=TODAY.getMonth();
+  calQuarter=Math.floor(calMonth/3);
   calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>TODAY.getDate()>=a&&TODAY.getDate()<=b);
   calLevel='day';renderCal();
 };
@@ -1787,6 +1839,7 @@ function syncTime(force=false){
     if(calLevel==='day'){
       calYear=TODAY.getFullYear();
       calMonth=TODAY.getMonth();
+      calQuarter=Math.floor(calMonth/3);
       calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>TODAY.getDate()>=a&&TODAY.getDate()<=b);
     }
   }
