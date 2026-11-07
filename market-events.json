@@ -1,0 +1,9 @@
+{
+  "revision": 0,
+  "updatedAt": "2026-11-06",
+  "events": [],
+  "pending": [
+    { "year": 2027, "name": "Prime会员日", "type": "platform" },
+    { "year": 2027, "name": "Prime会员大促日", "type": "platform" }
+  ]
+}

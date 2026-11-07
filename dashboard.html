@@ -13,29 +13,29 @@
     --red:#E24B4A; --red50:#FCEBEB;
   }
   *{box-sizing:border-box;}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg3);color:var(--tx1);font-size:13px;line-height:1.6;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg3);color:var(--tx1);font-size:15px;line-height:1.6;}
   .wrap{max-width:1200px;margin:0 auto;padding:20px;}
   .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
-  .topbar h1{font-size:17px;font-weight:500;margin:0;}
-  .topbar .sub{font-size:11px;color:var(--tx3);margin-top:2px;}
+  .topbar h1{font-size:19px;font-weight:500;margin:0;}
+  .topbar .sub{font-size:13px;color:var(--tx3);margin-top:2px;}
   .filters{display:flex;gap:6px;flex-wrap:wrap;}
-  .chip{border:1px solid var(--bd2);border-radius:6px;padding:5px 11px;font-size:12px;color:var(--tx2);background:var(--bg);cursor:pointer;white-space:nowrap;user-select:none;}
+  .chip{border:1px solid var(--bd2);border-radius:6px;padding:5px 11px;font-size:14px;color:var(--tx2);background:var(--bg);cursor:pointer;white-space:nowrap;user-select:none;}
   .chip.active{background:#2c2c2a;color:#fff;border-color:#2c2c2a;}
   .chip:hover{border-color:#888780;}
   /* 类目筛选 */
   .cat-filter{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;background:var(--bg);padding:10px 12px;border-radius:var(--r);border:1px solid var(--bd);}
-  .cat-filter .lbl{font-size:11px;color:var(--tx3);margin-right:4px;flex-shrink:0;}
-  .timebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:var(--bg);padding:8px 12px;border-radius:var(--r);border:1px solid var(--bd);font-size:11px;color:var(--tx2);}
+  .cat-filter .lbl{font-size:13px;color:var(--tx3);margin-right:4px;flex-shrink:0;}
+  .timebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:var(--bg);padding:8px 12px;border-radius:var(--r);border:1px solid var(--bd);font-size:13px;color:var(--tx2);}
   .timebar .clocks{display:flex;flex-wrap:wrap;gap:4px 14px;}
   .timebar .clocks b{font-weight:500;color:var(--tx1);}
   .timebar .market-zone{display:flex;align-items:center;gap:4px;}
   .timebar .zone-opt{border:1px solid var(--bd2);border-radius:4px;padding:3px 9px;background:var(--bg);color:var(--tx2);font:inherit;cursor:pointer;}
   .timebar .zone-opt.active{background:var(--tx1);border-color:var(--tx1);color:#fff;}
-  .cat-chip{border:1px solid var(--bd2);border-radius:16px;padding:4px 12px;font-size:12px;color:var(--tx2);background:var(--bg);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;user-select:none;}
+  .cat-chip{border:1px solid var(--bd2);border-radius:16px;padding:4px 12px;font-size:14px;color:var(--tx2);background:var(--bg);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;user-select:none;}
   .cat-chip .cdot{width:8px;height:8px;border-radius:50%;}
   .cat-chip.on{color:#fff;}
   .cat-chip.on .cdot{background:#fff !important;}
-  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--tx2);margin-bottom:10px;background:var(--bg);padding:10px 12px;border-radius:var(--r);border:1px solid var(--bd);}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--tx2);margin-bottom:10px;background:var(--bg);padding:10px 12px;border-radius:var(--r);border:1px solid var(--bd);}
   .legend span{display:flex;align-items:center;gap:4px;}
   .lg{width:11px;height:11px;border-radius:3px;border:0.5px solid;display:inline-block;}
   .lgdot{width:9px;height:9px;border-radius:50%;display:inline-block;}
@@ -43,12 +43,12 @@
   .lggrp:first-child{margin-left:0;}
   /* 月历 */
   .cal-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .cal-toolbar .nav,.cal-toolbar .today-btn{cursor:pointer;border:1px solid var(--bd2);border-radius:6px;padding:5px 12px;background:var(--bg);font-size:12px;color:var(--tx2);}
+  .cal-toolbar .nav,.cal-toolbar .today-btn{cursor:pointer;border:1px solid var(--bd2);border-radius:6px;padding:5px 12px;background:var(--bg);font-size:14px;color:var(--tx2);}
   .cal-toolbar .nav:hover,.cal-toolbar .today-btn:hover{border-color:#888780;}
   .cal-toolbar .today-btn{color:var(--red);font-weight:500;}
-  .cal-toolbar .title{font-size:15px;font-weight:500;flex:1;text-align:center;}
+  .cal-toolbar .title{font-size:17px;font-weight:500;flex:1;text-align:center;}
   .cal-head{display:grid;grid-template-columns:repeat(7,1fr);}
-  .cal-head div{text-align:center;padding:6px;font-size:11px;color:var(--tx2);background:var(--bg2);border:1px solid var(--bd);}
+  .cal-head div{text-align:center;padding:6px;font-size:13px;color:var(--tx2);background:var(--bg2);border:1px solid var(--bd);}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--bd);border-top:1px solid var(--bd);}
   .cal-cell{min-height:104px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:4px 5px;background:var(--bg);cursor:pointer;vertical-align:top;position:relative;}
   .cal-cell.empty{background:var(--bg3);cursor:default;}
@@ -58,138 +58,157 @@
   .cal-cell.cat-platform{background:#FAEEDA;}
   .cal-cell.today{box-shadow:inset 0 0 0 2px var(--red);}
   .cal-cell.selected{outline:2px solid #2c2c2a;outline-offset:-2px;z-index:2;}
-  .cal-cell .dnum{font-size:12px;font-weight:500;color:var(--tx1);}
+  .cal-cell .dnum{font-size:14px;font-weight:500;color:var(--tx1);}
   .cal-cell.cat-holiday .dnum{color:#185FA5;}
   .cal-cell.cat-retail .dnum{color:#A32D2D;}
   .cal-cell.cat-platform .dnum{color:#854F0B;}
-  .cal-cell .holi-name{font-size:9px;display:block;margin-top:1px;line-height:1.2;}
+  .cal-cell .holi-name{font-size:11px;display:block;margin-top:1px;line-height:1.2;}
   .cal-cell .nodes{margin-top:3px;}
-  .cal-cell .node{display:flex;align-items:center;gap:3px;font-size:9px;margin-top:2px;line-height:1.3;}
+  .cal-cell .node{display:flex;align-items:center;gap:3px;font-size:11px;margin-top:2px;line-height:1.3;}
   .cal-cell .ndot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
   .cal-cell .nicon{color:var(--tx2);}
   .cal-cell .nname{color:var(--tx2);overflow:hidden;white-space:nowrap;}
   /* 连续缩放月历：季度、月份、周日与产品阶段共用一条时间轴 */
   .cal-zoom-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
-  .cal-zoom-toolbar .title{font-size:15px;font-weight:500;flex:1;text-align:center;min-width:160px;}
+  .cal-zoom-toolbar .title{font-size:17px;font-weight:500;flex:1;text-align:center;min-width:160px;}
   .cal-zoom-toolbar button,.cal-crumb button{border:1px solid var(--bd2);border-radius:6px;background:var(--bg);color:var(--tx2);font:inherit;padding:5px 10px;cursor:pointer;}
   .cal-zoom-toolbar .today-btn{color:var(--red);}
-  .cal-crumb{display:flex;align-items:center;gap:5px;margin-bottom:9px;color:var(--tx3);font-size:12px;flex-wrap:wrap;}
+  .cal-range-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--bd2);border-radius:7px;background:var(--bg2);}
+  .cal-range-switch button{border:0;padding:4px 9px;background:transparent;font-size:13px;white-space:nowrap;}
+  .cal-range-switch button.active{background:#185FA5;color:#fff;}
+  .cal-crumb{display:flex;align-items:center;gap:5px;margin-bottom:9px;color:var(--tx3);font-size:14px;flex-wrap:wrap;}
   .cal-crumb button{border:0;color:#185FA5;padding:2px 4px;}
   .cal-crumb strong{color:var(--tx1);font-weight:500;}
-  .cal-zoom-hint{font-size:11px;color:var(--tx3);margin:0 0 8px;}
+  .cal-zoom-hint{font-size:13px;color:var(--tx3);margin:0 0 8px;}
+  .market-pending{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 9px;margin:0 0 8px;background:#FFF9EF;border:1px solid #F2D9AB;border-radius:6px;color:#854F0B;font-size:13px;}
+  .market-pending strong{font-weight:600;}
+  .market-pending .pending-item{display:inline-block;background:#FAEEDA;border:1px solid #E8C584;border-radius:10px;padding:2px 7px;white-space:nowrap;}
+  .market-pending .pending-note{color:var(--tx3);}
+  .market-pending:empty{display:none;}
+  .cal-market-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 8px;font-size:12px;color:var(--tx3);}
+  .cal-market-tools button{border:1px solid var(--bd2);background:var(--bg);border-radius:5px;padding:4px 8px;font:inherit;color:var(--tx2);cursor:pointer;}
+  .cal-market-tools #cal-open-market{color:#854F0B;border-color:#E8C584;background:#FFF9EF;}
   .cal-board{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
   .cal-board-row{display:grid;grid-template-columns:188px minmax(0,1fr);border-bottom:1px solid var(--bd);min-height:42px;}
   .cal-board-row:last-child{border-bottom:0;}
-  .cal-board-label{background:var(--bg2);border-right:1px solid var(--bd);padding:7px 10px;font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:5px;min-width:0;}
-  .cal-board-label b{font-weight:500;font-size:12px;color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-board-label{background:var(--bg2);border-right:1px solid var(--bd);padding:7px 10px;font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:5px;min-width:0;}
+  .cal-board-label b{font-weight:500;font-size:14px;color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cal-board-label .product-type{flex-shrink:0;}
-  .cal-board-label small{font-size:10px;color:var(--tx3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-board-label small{font-size:12px;color:var(--tx3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cal-board-label .label-stack{min-width:0;}
   .cal-product-row .cal-board-label .label-stack{flex:1;}
   .cal-product-row .cal-board-label b{display:block;}
   .cal-cat-dot{width:7px;height:7px;border-radius:50%;flex:none;}
-  .cal-category-tag{display:inline-block;border:1px solid;border-radius:8px;padding:0 5px;font-size:10px;line-height:15px;font-weight:500;white-space:nowrap;vertical-align:middle;}
+  .cal-category-tag{display:inline-block;border:1px solid;border-radius:8px;padding:0 5px;font-size:12px;line-height:15px;font-weight:500;white-space:nowrap;vertical-align:middle;}
   .cal-route{color:var(--tx3);white-space:nowrap;}
   .cal-board-label button{border:0;background:none;text-align:left;font:inherit;padding:0;cursor:pointer;min-width:0;}
   .cal-board-label button:focus-visible,.cal-quarter:focus-visible,.cal-month-cell:focus-visible,.cal-subcell:focus-visible,.cal-market-node:focus-visible,.cal-event-label:focus-visible{outline:2px solid #185FA5;outline-offset:-2px;}
   .cal-board-track{position:relative;min-width:0;overflow:hidden;}
   .cal-quarter-row{min-height:30px;background:var(--bg2);}
-  .cal-quarter-row .cal-board-label{font-size:12px;font-weight:500;color:var(--tx1);}
-  .cal-quarter{position:absolute;top:0;bottom:0;border:0;border-right:1px solid var(--bd);background:transparent;padding:4px 5px;text-align:left;color:var(--tx2);font:inherit;font-size:11px;font-weight:500;transition:left .28s,width .28s,background .28s;overflow:hidden;white-space:nowrap;cursor:pointer;}
+  .cal-year-row{min-height:25px;background:var(--bg2);}
+  .cal-year-segment{position:absolute;top:0;bottom:0;padding:4px 7px;font-size:13px;font-weight:600;color:var(--tx1);border-right:1px solid var(--bd);background:var(--bg2);}
+  .cal-quarter-row .cal-board-label{font-size:14px;font-weight:500;color:var(--tx1);}
+  .cal-quarter{position:absolute;top:0;bottom:0;border:0;border-right:1px solid var(--bd);background:transparent;padding:4px 5px;text-align:left;color:var(--tx2);font:inherit;font-size:13px;font-weight:500;transition:left .28s,width .28s,background .28s;overflow:hidden;white-space:nowrap;cursor:pointer;}
   .cal-quarter:hover{background:#E6F1FB;}
   .cal-quarter.active{background:#D6E8F5;color:#0C447C;}
   .cal-month-row{min-height:32px;}
-  .cal-month-cell,.cal-subcell{position:absolute;top:0;height:100%;border:0;border-right:1px solid var(--bd);background:var(--bg);color:var(--tx2);font:inherit;font-size:11px;white-space:nowrap;overflow:hidden;text-align:center;cursor:pointer;transition:left .28s,width .28s,background .28s;}
+  .cal-month-cell,.cal-subcell{position:absolute;top:0;height:100%;border:0;border-right:1px solid var(--bd);background:var(--bg);color:var(--tx2);font:inherit;font-size:13px;white-space:nowrap;overflow:hidden;text-align:center;cursor:pointer;transition:left .28s,width .28s,background .28s;}
   .cal-month-cell.active{background:#B5D4F4;color:#042C53;font-weight:500;}
   .cal-month-cell.in-quarter{background:#F0F6FC;color:#0C447C;}
   .cal-subrow{min-height:28px;transition:min-height .28s;}
-  .cal-subcell{height:28px;background:var(--bg2);font-size:10px;}
+  .cal-subcell{height:28px;background:var(--bg2);font-size:12px;}
   .cal-subcell.active{background:#E6F1FB;color:#0C447C;font-weight:500;}
   .cal-market-row,.cal-market-row.year{min-height:86px;}
   .cal-market-node,.cal-season-bar{position:absolute;height:27px;overflow:hidden;white-space:nowrap;transition:left .28s,width .28s;z-index:2;}
   .cal-market-node{top:9px;min-width:0;padding:0;border:0;border-left:4px solid;text-align:left;cursor:pointer;}
   .cal-market-node.holiday{border-color:#185FA5;background:#E6F1FB;box-shadow:inset 0 0 0 1px #B5D4F4;}.cal-market-node.retail{border-color:#E24B4A;background:#FCEBEB;box-shadow:inset 0 0 0 1px #F7C1C1;}.cal-market-node.platform{border-color:#BA7517;background:#FAEEDA;box-shadow:inset 0 0 0 1px #F2D9AB;}
-  .cal-event-label{position:absolute;top:9px;display:none;padding:2px 0;border:0;background:transparent;color:var(--tx1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;font-size:11px;font-weight:500;line-height:23px;text-align:left;z-index:3;cursor:pointer;transition:left .28s,width .28s;}
+  .cal-market-node.reference{border-left-style:dashed;opacity:.72;}
+  .cal-event-label.reference{color:#854F0B;font-weight:400;}
+  .cal-event-label{position:absolute;top:9px;display:none;padding:2px 0;border:0;background:transparent;color:var(--tx1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;font-size:13px;font-weight:500;line-height:23px;text-align:left;z-index:3;cursor:pointer;transition:left .28s,width .28s;}
   .cal-event-label:hover{text-decoration:underline;}
-  .cal-season-bar{top:45px;padding:0;background:#EAF3DE;border-left:4px solid #6B9E25;}
-  .cal-season-label{position:absolute;top:45px;height:27px;padding:2px 6px;border-left:4px solid #6B9E25;color:#3B6D11;font-size:11px;font-weight:500;line-height:23px;white-space:nowrap;z-index:3;pointer-events:none;transition:left .28s;}
+  .cal-season-bar{top:45px;padding:0;background:#EAF3DE;border:0;border-left:4px solid #6B9E25;cursor:pointer;}
+  .cal-season-label{position:absolute;top:45px;height:27px;padding:2px 6px;border:0;border-left:4px solid #6B9E25;background:transparent;color:#3B6D11;font-family:inherit;font-size:13px;font-weight:500;line-height:23px;white-space:nowrap;z-index:3;cursor:pointer;transition:left .28s;}
   .cal-season-label.expanded{border-left:0;}
+  .cal-season-bar.reference{border-left-style:dashed;background:#F1F6E9;opacity:.8;}
+  .cal-season-label.reference{border-left-style:dashed;font-weight:400;}
   .cal-product-row{min-height:44px;}
   .cal-product-row .cal-board-track{background-image:linear-gradient(to bottom,transparent 49%,var(--bd) 50%,transparent 51%);}
-  .cal-stage-bar{position:absolute;top:13px;height:18px;border-radius:3px;font-size:9px;line-height:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:left .28s,width .28s;}
+  .cal-stage-bar{position:absolute;top:13px;height:18px;border-radius:3px;font-size:11px;line-height:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:left .28s,width .28s;}
   .cal-focus-band{position:absolute;top:0;bottom:0;background:rgba(95,94,90,.06);border-left:1px dashed #888780;border-right:1px dashed #888780;pointer-events:none;transition:left .28s,width .28s;}
   .cal-product-row .cal-focus-band{z-index:3;border-left:1px solid #888780;border-right:1px solid #888780;}
   .cal-product-row .cal-focus-band.day{background:rgba(95,94,90,.14);border-left-width:2px;border-right-width:2px;}
   .cal-gridline{position:absolute;top:0;bottom:0;width:1px;background:var(--bd);pointer-events:none;transition:left .28s;}
   .cal-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--red);pointer-events:none;transition:left .28s;z-index:4;}
-  .cal-board-empty{padding:14px;color:var(--tx3);font-size:12px;}
-  .cal-context{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;font-size:12px;}
-  .cal-context h3{font-size:13px;font-weight:500;margin:0 0 6px;}
+  .cal-today-band{position:absolute;top:0;bottom:0;background:rgba(226,75,74,.13);border-left:1px solid var(--red);border-right:1px solid var(--red);pointer-events:none;z-index:3;}
+  .cal-subcell.market-today{color:#A32D2D;background:#FCEBEB;font-weight:600;}
+  .cal-board-empty{padding:14px;color:var(--tx3);font-size:14px;}
+  .cal-context{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;font-size:14px;}
+  .cal-context h3{font-size:15px;font-weight:500;margin:0 0 6px;}
   .cal-context .summary{color:var(--tx2);}
   .cal-context .cal-market-index{margin-top:6px;color:var(--tx2);line-height:1.6;}
   .cal-context .milestone-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-top:8px;}
   .cal-context .milestone{display:flex;gap:5px;align-items:center;min-width:0;color:var(--tx2);}
   .cal-context .milestone i{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
   .cal-context .milestone span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .cal-flow-note{color:var(--tx3);font-size:11px;margin-top:7px;}
-  @media(max-width:760px){.cal-board-row{grid-template-columns:125px minmax(0,1fr)}.cal-board-label{padding:5px;font-size:10px}.cal-context .milestone-list{grid-template-columns:1fr}}
+  .cal-flow-note{color:var(--tx3);font-size:13px;margin-top:7px;}
+  @media(max-width:760px){.cal-board-row{grid-template-columns:125px minmax(0,1fr)}.cal-board-label{padding:5px;font-size:12px}.cal-context .milestone-list{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){.cal-quarter,.cal-month-cell,.cal-subcell,.cal-market-node,.cal-event-label,.cal-season-bar,.cal-season-label,.cal-stage-bar,.cal-focus-band,.cal-gridline,.cal-today-line,.cal-subrow{transition:none}}
   /* 详情 + mini甘特 */
   .cal-detail{margin-top:14px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;}
-  .cal-detail .dh{font-size:14px;font-weight:500;margin-bottom:10px;}
-  .cal-detail .dh .today-tag{font-size:11px;color:var(--red);font-weight:400;margin-left:8px;}
-  .cal-detail .dempty{font-size:12px;color:var(--tx3);padding:8px 0;line-height:1.8;}
+  .cal-detail .dh{font-size:16px;font-weight:500;margin-bottom:10px;}
+  .cal-detail .dh .today-tag{font-size:13px;color:var(--red);font-weight:400;margin-left:8px;}
+  .cal-detail .dempty{font-size:14px;color:var(--tx3);padding:8px 0;line-height:1.8;}
   .di{padding:12px;background:var(--bg2);border-radius:var(--r);margin-bottom:12px;}
   .di:last-child{margin-bottom:0;}
-  .di .dih{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;margin-bottom:4px;flex-wrap:wrap;}
+  .di .dih{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;margin-bottom:4px;flex-wrap:wrap;}
   .di .didot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
   .di .distage{color:var(--tx2);font-weight:400;margin-left:4px;}
-  .di .didate{font-size:11px;color:var(--tx3);margin-left:auto;}
-  .di .anchor-note{font-size:11px;color:#993C1D;margin-bottom:6px;}
-  .di .link-note{font-size:11px;color:var(--tx3);margin-bottom:6px;}
+  .di .didate{font-size:13px;color:var(--tx3);margin-left:auto;}
+  .di .anchor-note{font-size:13px;color:#993C1D;margin-bottom:6px;}
+  .di .link-note{font-size:13px;color:var(--tx3);margin-bottom:6px;}
   .mini-gantt{position:relative;margin-top:6px;padding:10px 0 0;}
   .mg-track{position:relative;height:26px;border-radius:5px;background:var(--bg3);overflow:visible;}
-  .mg-bar{position:absolute;top:0;height:26px;font-size:9px;line-height:26px;text-align:center;overflow:hidden;white-space:nowrap;cursor:help;border-right:1px solid rgba(255,255,255,0.6);}
+  .mg-bar{position:absolute;top:0;height:26px;font-size:11px;line-height:26px;text-align:center;overflow:hidden;white-space:nowrap;cursor:help;border-right:1px solid rgba(255,255,255,0.6);}
   .mg-bar:hover{outline:1.5px solid var(--tx1);outline-offset:-1px;z-index:6;}
   .mg-win{position:absolute;top:-2px;height:30px;border-left:1.5px dashed #BA7517;border-right:1.5px dashed #BA7517;background:rgba(186,117,23,0.07);z-index:2;}
   .mg-today{position:absolute;top:-3px;height:32px;width:2px;background:var(--red);z-index:5;}
-  .mg-today::after{content:'今天';position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--red);white-space:nowrap;}
+  .mg-today::after{content:'今天';position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--red);white-space:nowrap;}
   .mg-anchor{position:absolute;top:-5px;height:36px;width:0;border-left:1.5px dashed #993C1D;z-index:4;}
-  .mg-anchor::after{content:attr(data-l);position:absolute;top:-13px;left:4px;font-size:9px;color:#993C1D;white-space:nowrap;}
-  .mg-axis{display:flex;justify-content:space-between;font-size:9px;color:var(--tx3);margin-top:4px;}
+  .mg-anchor::after{content:attr(data-l);position:absolute;top:-13px;left:4px;font-size:11px;color:#993C1D;white-space:nowrap;}
+  .mg-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-top:4px;}
   /* 甘特 */
   .card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
   .ghead{display:flex;height:50px;background:var(--bg2);border-bottom:1px solid var(--bd);}
-  .ghead .pcol{width:160px;font-size:11px;padding:0 10px;line-height:50px;color:var(--tx2);border-right:1px solid var(--bd);flex-shrink:0;}
+  .ghead .pcol{width:160px;font-size:13px;padding:0 10px;line-height:50px;color:var(--tx2);border-right:1px solid var(--bd);flex-shrink:0;}
   .ghead .tcol{flex:1;position:relative;}
   .ghead .tcol .months{position:absolute;inset:0;display:grid;}
-  .ghead .tcol .months div{border-right:1px solid var(--bd);text-align:center;line-height:32px;font-size:10px;color:var(--tx2);overflow:hidden;}
+  .ghead .tcol .months div{border-right:1px solid var(--bd);text-align:center;line-height:32px;font-size:12px;color:var(--tx2);overflow:hidden;}
   .ghead .tcol .months .year-label{line-height:18px;text-align:left;padding-left:5px;font-weight:500;border-bottom:1px solid var(--bd);}
   .holi{position:absolute;top:18px;width:0;height:32px;border-left:1px dashed #993C1D;z-index:3;}
-  .holi .lab{position:absolute;top:14px;left:4px;font-size:9px;color:#993C1D;white-space:nowrap;}
-  .cat-group-head{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--bg3);border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);width:160px;flex-shrink:0;font-size:11px;font-weight:500;}
+  .holi .lab{position:absolute;top:14px;left:4px;font-size:11px;color:#993C1D;white-space:nowrap;}
+  .cat-group-head{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--bg3);border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);width:160px;flex-shrink:0;font-size:13px;font-weight:500;}
   .cat-group-head .cdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
   .lane{display:flex;height:46px;border-bottom:1px solid var(--bd);}
   .lane:last-child{border-bottom:none;}
-  .lane .pcol{width:160px;font-size:11px;padding:7px 10px;border-right:1px solid var(--bd);flex-shrink:0;line-height:1.35;position:relative;overflow:hidden;}
+  .lane .pcol{width:160px;font-size:13px;padding:7px 10px;border-right:1px solid var(--bd);flex-shrink:0;line-height:1.35;position:relative;overflow:hidden;}
   .lane.has-badge .pcol{padding-bottom:18px;}
   .lane .pcol .pname-row{display:flex;align-items:center;gap:4px;white-space:nowrap;}
   .lane .pcol .pname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .product-type{display:inline-block;flex-shrink:0;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:500;line-height:1.3;vertical-align:middle;}
+  .product-type{display:inline-block;flex-shrink:0;padding:1px 5px;border-radius:3px;font-size:12px;font-weight:500;line-height:1.3;vertical-align:middle;}
   .product-type.new{background:#185FA5;color:#fff;}
   .product-type.old{background:#3B6D11;color:#fff;}
-  .lane .pcol .ptype{font-size:10px;color:var(--tx3);}
+  .lane .pcol .ptype{font-size:12px;color:var(--tx3);}
   .lane .tcol{flex:1;position:relative;}
   .grid-bg{position:absolute;inset:0;display:grid;}
   .grid-bg div{border-right:1px solid var(--bg3);}
-  .blk{position:absolute;top:10px;height:26px;border-radius:4px;font-size:9px;line-height:26px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 3px;cursor:help;}
+  .blk{position:absolute;top:10px;height:26px;border-radius:4px;font-size:11px;line-height:26px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 3px;cursor:help;}
   .today-line{position:absolute;top:0;bottom:0;width:1.5px;background:var(--red);z-index:5;}
   .ship-win{display:none;}
   .dl-line{position:absolute;top:4px;bottom:4px;width:0;z-index:6;pointer-events:none;}
   .dl-earliest{border-left:1.5px dashed #BA7517;opacity:.65;}
   .dl-latest{border-left:2px solid #854F0B;}
   .dl-launch{border-left:2px solid #E24B4A;}
-  .dl-flag{position:absolute;top:1px;left:3px;font-size:8px;white-space:nowrap;padding:1px 4px;border-radius:2px;line-height:1.4;font-weight:500;}
+  .dl-flag{position:absolute;top:1px;left:3px;font-size:10px;white-space:nowrap;padding:1px 4px;border-radius:2px;line-height:1.4;font-weight:500;}
   .dl-flag.fa{background:#FAEEDA;color:#854F0B;}
   .dl-flag.fr{background:#FCEBEB;color:#A32D2D;}
   .dl-mold-win{position:absolute;top:6px;bottom:6px;background:rgba(186,117,23,0.08);z-index:2;pointer-events:none;}
@@ -197,7 +216,7 @@
   .dl-mold-late{border-left:2px solid #854F0B;}
   .dl-flag.fm{background:#FAEEDA;color:#854F0B;}
   .reorder-start{position:absolute;top:4px;bottom:4px;border-left:2px solid #854F0B;z-index:6;pointer-events:none;}
-  .reorder-start span{position:absolute;top:1px;left:3px;font-size:8px;white-space:nowrap;padding:1px 4px;border-radius:2px;line-height:1.4;background:#FAEEDA;color:#854F0B;font-weight:500;}
+  .reorder-start span{position:absolute;top:1px;left:3px;font-size:10px;white-space:nowrap;padding:1px 4px;border-radius:2px;line-height:1.4;background:#FAEEDA;color:#854F0B;font-weight:500;}
   .lane{cursor:pointer;transition:opacity .2s;}
   .lane.dimmed{opacity:.4;}
   .lane.has-badge{height:54px;}
@@ -206,85 +225,88 @@
   .blk{transition:opacity .2s,outline .15s;}
   .blk.seg-out{opacity:.35;}
   .blk.seg-in{outline:2px solid #185FA5;outline-offset:-1px;z-index:4;font-weight:500;}
-  .month-focus-band{position:absolute;top:0;bottom:0;background:rgba(55,138,221,0.12);border-left:1px dashed #378ADD;border-right:1px dashed #378ADD;z-index:3;pointer-events:none;display:none;}
+  .month-focus-band{position:absolute;top:0;bottom:0;background:#FFF4DF;border-left:1px dashed #D38A25;border-right:1px dashed #D38A25;z-index:1;pointer-events:none;display:none;}
   .month-focus-band.show{display:block;}
-  .month-badge{position:absolute;bottom:3px;left:10px;font-size:9px;font-weight:500;padding:1px 5px;border-radius:2px;white-space:nowrap;}
-  .ghead .tcol .months div.month-active{background:#B5D4F4;color:#042C53;font-weight:500;}
+  .lane .blk,.lane .bar-alt{z-index:2;}
+  .month-badge{position:absolute;bottom:3px;left:10px;font-size:11px;font-weight:500;padding:1px 5px;border-radius:2px;white-space:nowrap;}
+  .ghead .tcol .months div.month-active{background:#FFF4DF;color:#7B4C0F;font-weight:500;box-shadow:inset 0 -3px #D38A25;}
   #view-gantt.focus #gd-left .market-row:not(.active),#view-gantt.focus #lanes .cat-group-row,#view-gantt.focus #lanes .lane:not(.selected){opacity:.38;}
   #view-gantt.focus #lanes .lane.selected{background:#E1F5EE;box-shadow:inset 3px 0 #1D9E75;opacity:1;}
   .trend-detail{padding:12px 14px 14px 160px;border-bottom:1px solid var(--bd);background:var(--bg);}
-  .trend-detail .trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:500;}
-  .trend-detail .trend-close{background:var(--bg2);border:1px solid var(--bd);border-radius:5px;padding:3px 8px;color:var(--tx2);font-size:11px;cursor:pointer;}
+  .trend-detail .trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:500;}
+  .trend-detail .trend-close{background:var(--bg2);border:1px solid var(--bd);border-radius:5px;padding:3px 8px;color:var(--tx2);font-size:13px;cursor:pointer;}
   .trend-detail .trend-actions{display:flex;align-items:center;gap:6px;}
-  .trend-detail .trend-replan{background:#EAF3DE;border:1px solid #C6DDB4;border-radius:5px;padding:3px 8px;color:#3B6D11;font-size:11px;cursor:pointer;white-space:nowrap;}
-  .trend-detail .trend-sub,.trend-detail .trend-legend{font-size:10px;color:var(--tx3);}
+  .trend-detail .trend-replan{background:#EAF3DE;border:1px solid #C6DDB4;border-radius:5px;padding:3px 8px;color:#3B6D11;font-size:13px;cursor:pointer;white-space:nowrap;}
+  .trend-detail .trend-sub,.trend-detail .trend-legend{font-size:12px;color:var(--tx3);}
   .trend-detail svg{display:block;width:100%;height:auto;max-height:210px;}
-  .trend-detail .trend-note{font-size:10px;color:var(--tx2);background:var(--bg2);padding:5px 8px;border-radius:4px;}
+  .trend-detail .trend-note{font-size:12px;color:var(--tx2);background:var(--bg2);padding:5px 8px;border-radius:4px;}
   .trend-detail .trend-note div{color:#3B6D11;margin-bottom:3px;}
   .lane .bar-alt{position:absolute;top:42px;left:0;right:0;height:18px;display:none;}
   .lane.expanded .bar-alt{display:block;}
   .lane.expanded .blk{top:8px;height:22px;line-height:22px;}
-  .alt-blk{position:absolute;top:0;height:18px;border-radius:3px;font-size:8px;line-height:18px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 2px;opacity:.85;}
-  .alt-label{position:absolute;left:3px;top:-12px;font-size:9px;color:var(--tx3);}
-  .lane .pcol .expand{margin-left:auto;flex-shrink:0;font-size:9px;color:var(--tx3);}
+  .alt-blk{position:absolute;top:0;height:18px;border-radius:3px;font-size:10px;line-height:18px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 2px;opacity:.85;}
+  .alt-label{position:absolute;left:3px;top:-12px;font-size:11px;color:var(--tx3);}
+  .lane .pcol .expand{margin-left:auto;flex-shrink:0;font-size:11px;color:var(--tx3);}
   /* 发货截止预警条 */
   .gd-alert{padding:10px 14px;margin-bottom:10px;}
   .pf-toggle{display:inline-flex;border:0.5px solid var(--bd2);border-radius:6px;overflow:hidden;}
-  .pf-opt{padding:4px 14px;font-size:11px;color:var(--tx3);cursor:pointer;border-right:0.5px solid var(--bd2);background:var(--bg2);user-select:none;}
+  .pf-opt{padding:4px 14px;font-size:13px;color:var(--tx3);cursor:pointer;border-right:0.5px solid var(--bd2);background:var(--bg2);user-select:none;}
   .pf-opt:last-child{border-right:none;}
   .pf-opt.active{background:#185FA5;color:#fff;font-weight:500;}
   .pf-opt:hover:not(.active){background:var(--bg3);}
-  .gd-alert .ga-title{font-size:12px;font-weight:500;color:var(--tx1);}
-  .gd-alert .ga-sub{font-size:10px;color:var(--tx3);margin:2px 0 8px;}
-  .ga-row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px;border-bottom:0.5px solid var(--bg3);}
+  .gd-alert .ga-title{font-size:14px;font-weight:500;color:var(--tx1);}
+  .gd-alert .ga-sub{font-size:12px;color:var(--tx3);margin:2px 0 8px;}
+  .ga-row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;border-bottom:0.5px solid var(--bg3);}
   .ga-row:last-child{border-bottom:none;}
   .ga-row .ga-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
   .ga-row .ga-name{min-width:160px;color:var(--tx1);}
   .ga-row .ga-dl{min-width:120px;color:var(--tx2);}
   .ga-row .ga-cnt{min-width:90px;}
-  .ga-badge{font-size:10px;padding:2px 8px;border-radius:8px;flex-shrink:0;}
+  .ga-badge{font-size:12px;padding:2px 8px;border-radius:8px;flex-shrink:0;}
   .ga-badge.over{background:#FCEBEB;color:#A32D2D;}
   .ga-badge.near{background:#FAEEDA;color:#854F0B;}
   .ga-badge.ok{background:#EAF3DE;color:#3B6D11;}
-  .ga-row .ga-act{margin-left:auto;color:var(--tx3);font-size:10px;}
+  .ga-row .ga-act{margin-left:auto;color:var(--tx3);font-size:12px;}
   /* 运营 */
   .ops-wrap{padding:16px;}
   .ops-canvas-wrap{position:relative;width:100%;height:300px;margin-bottom:8px;}
   .stage-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;}
   .sc{border-radius:var(--r);padding:10px;border:0.5px solid;}
-  .sc h4{margin:0 0 6px;font-size:12px;font-weight:500;}
-  .sc p{margin:3px 0;font-size:11px;}
-  .ops-note{font-size:11px;color:var(--tx3);margin-top:8px;}
+  .sc h4{margin:0 0 6px;font-size:14px;font-weight:500;}
+  .sc p{margin:3px 0;font-size:13px;}
+  .ops-note{font-size:13px;color:var(--tx3);margin-top:8px;}
   /* 复盘 */
   .review{margin-top:14px;padding:14px;}
-  .review h3{font-size:14px;font-weight:500;margin:0 0 10px;}
+  .review h3{font-size:16px;font-weight:500;margin:0 0 10px;}
   .review-item{padding:10px;background:var(--bg2);border-radius:var(--r);margin-bottom:8px;}
   .review-item:last-child{margin-bottom:0;}
-  .review-item .rh{display:flex;justify-content:space-between;font-size:12px;flex-wrap:wrap;gap:6px;}
+  .review-item .rh{display:flex;justify-content:space-between;font-size:14px;flex-wrap:wrap;gap:6px;}
   .review-item .rh b{font-weight:500;}
-  .review-item .rb{font-size:11px;color:var(--tx2);margin-top:4px;}
-  .section-title{font-size:14px;font-weight:500;margin:18px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-  .section-title .cnt{font-size:11px;color:var(--tx3);font-weight:400;}
-  .hint{font-size:11px;color:var(--tx3);padding:12px 0 0;line-height:1.7;}
+  .review-item .rb{font-size:13px;color:var(--tx2);margin-top:4px;}
+  .section-title{font-size:16px;font-weight:500;margin:18px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .section-title .cnt{font-size:13px;color:var(--tx3);font-weight:400;}
+  .hint{font-size:13px;color:var(--tx3);padding:12px 0 0;line-height:1.7;}
   /* 倒排甘特新版：左面板 + 抽屉 */
-  .gd-layout{display:flex;gap:12px;align-items:flex-start;}
+  .gd-layout{display:flex;gap:12px;align-items:stretch;}
   .gd-left{width:300px;flex-shrink:0;padding:10px;display:block;}
   .market-head,.market-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:stretch;}
   .market-head{margin-bottom:6px;}
   .market-head .gl-title{margin:0;}
-  .market-year{font-size:9px;color:var(--tx3);font-weight:500;margin:7px 0 2px;}
+  .market-year{font-size:11px;color:var(--tx3);font-weight:500;margin:7px 0 2px;}
   .market-row{margin-bottom:3px;}
   .market-row .gl-cal-cell{height:auto;min-height:27px;align-self:stretch;align-items:flex-start;padding-top:5px;}
-  .market-row .gl-cal-cell.active{background:#B5D4F4;color:#042C53;}
+  .market-row.active{background:#FFF4DF;box-shadow:inset 3px 0 #D38A25;border-radius:4px;}
+  .market-row.active .market-summary.direct,.market-row.active .market-node.direct{background:transparent!important;}
+  .market-row .gl-cal-cell.active{background:#FFE6B7;color:#734708;border-color:#D38A25;}
   .market-summary{min-width:0;min-height:27px;padding:3px 5px;border:0.5px solid var(--bd);border-radius:3px;cursor:pointer;}
   .market-summary:hover{background:var(--bg2);}
-  .market-summary .summary-count{font-size:9px;color:var(--tx3);line-height:11px;}
+  .market-summary .summary-count{font-size:11px;color:var(--tx3);line-height:11px;}
   .market-distribution{display:flex;gap:1px;height:7px;margin-top:3px;border-radius:2px;overflow:hidden;background:var(--bg3);}
   .market-distribution span{min-width:4px;height:100%;}
   .market-summary.open{max-height:320px;overflow-y:auto;padding:6px;background:var(--bg);cursor:default;}
   .market-summary.direct{border:0;padding:0;cursor:default;min-height:26px;}
   .market-summary.direct:hover{background:transparent;}
-  .market-summary.direct .empty-node{color:var(--tx3);font-size:10px;padding:5px 2px;}
+  .market-summary.direct .empty-node{color:var(--tx3);font-size:12px;padding:5px 2px;}
   .market-summary.direct.season-span{position:relative;padding-left:10px;}
   .market-summary.direct.season-span::before{content:"";position:absolute;left:2px;top:-4px;bottom:-4px;width:3px;background:#6B9E25;opacity:.75;}
   .market-summary.direct.season-first::before{top:8px;}
@@ -293,8 +315,8 @@
   .market-summary.direct.season-last::after{top:auto;bottom:5px;}
   .market-date-group{padding:4px 0;border-bottom:0.5px solid var(--bd);}
   .market-date-group:last-child{border-bottom:0;}
-  .market-date{font-size:9px;font-weight:500;color:var(--tx2);margin-bottom:2px;}
-  .market-node{padding:4px 5px;margin:2px 0;border-left:3px solid;border-radius:2px;cursor:pointer;font-size:10px;line-height:1.4;}
+  .market-date{font-size:11px;font-weight:500;color:var(--tx2);margin-bottom:2px;}
+  .market-node{padding:4px 5px;margin:2px 0;border-left:3px solid;border-radius:2px;cursor:pointer;font-size:12px;line-height:1.4;}
   .market-node.direct{padding:3px 5px;margin:0 0 3px;background:var(--bg)!important;border-radius:0;}
   .market-node.direct .node-main{display:flex;align-items:baseline;gap:4px;min-width:0;}
   .market-node.direct .node-date{font-weight:500;flex:none;}
@@ -304,120 +326,153 @@
   .market-node.direct.season-start,.market-node.direct.season-end{border-left:0;padding-left:4px;}
   .market-node.direct.season-start .node-title,.market-node.direct.season-end .node-title{color:#3B6D11;font-weight:500;}
   .market-node:hover{filter:brightness(.97);}
-  .market-node .basis{font-size:9px;margin-right:4px;white-space:nowrap;}
-  .market-node .node-days{display:block;color:var(--tx3);font-size:9px;}
+  .market-node .basis{font-size:11px;margin-right:4px;white-space:nowrap;}
+  .market-node .node-days{display:block;color:var(--tx3);font-size:11px;}
   .market-node .node-toggle{float:right;cursor:pointer;}
   .market-related{display:none;padding:2px 0 2px 6px;}
   .market-related.open{display:block;}
-  .market-related .prow{padding:3px 2px;font-size:9px;}
+  .market-related .prow{padding:3px 2px;font-size:11px;}
   .market-bases{display:flex;flex-wrap:wrap;gap:3px;margin:5px 0 6px;}
-  .market-basis{border:0.5px solid;border-radius:3px;background:var(--bg);padding:2px 4px;font-size:9px;cursor:pointer;}
+  .market-basis{border:0.5px solid;border-radius:3px;background:var(--bg);padding:2px 4px;font-size:11px;cursor:pointer;}
   .market-basis.off{opacity:.4;}
+  .market-reference-toggle{display:block;margin:2px 0 7px;padding:4px 7px;border:1px solid #E8BD72;border-radius:5px;background:#FFF9EF;color:#854F0B;font:inherit;font-size:12px;cursor:pointer;}
+  .market-node.direct.reference{margin:2px 0 4px;border-left-style:dashed;background:#F8F7F3!important;}
+  .market-node.direct.reference .node-date{font-size:11px;white-space:nowrap;}
+  .market-node.direct.reference .node-days{color:#7B7368;}
   .gl-cal{width:48px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;padding:2px;}
-  .gl-cal-title{font-size:9px;color:var(--tx3);text-align:center;margin-bottom:2px;font-weight:500;}
-  .gl-year-label{font-size:9px;color:var(--tx3);text-align:center;font-weight:500;margin-top:3px;}
-  .gl-cal-cell{height:24px;border-radius:3px;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:2px;border:0.5px solid var(--bd);cursor:pointer;color:var(--tx1);position:relative;}
+  .gl-cal-title{font-size:11px;color:var(--tx3);text-align:center;margin-bottom:2px;font-weight:500;}
+  .gl-year-label{font-size:11px;color:var(--tx3);text-align:center;font-weight:500;margin-top:3px;}
+  .gl-cal-cell{height:24px;border-radius:3px;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:2px;border:0.5px solid var(--bd);cursor:pointer;color:var(--tx1);position:relative;}
   .gl-cal-cell:hover{outline:1.5px solid var(--bd2);}
   .gl-cal-cell.active{outline:2px solid #185FA5;outline-offset:1px;}
-  .gl-cal-cell .gl-mark{color:#993C1D;font-size:8px;position:absolute;right:2px;top:1px;}
+  .gl-cal-cell .gl-mark{color:#993C1D;font-size:10px;position:absolute;right:2px;top:1px;}
   .gl-tree{flex:1;min-width:0;}
-  .gd-left .gl-title{font-size:12px;font-weight:500;color:var(--tx1);margin-bottom:4px;}
-  .gd-left .gl-hint{font-size:10px;color:var(--tx3);margin-bottom:10px;}
+  .gd-left .gl-title{font-size:14px;font-weight:500;color:var(--tx1);margin-bottom:4px;}
+  .gd-left .gl-hint{font-size:12px;color:var(--tx3);margin-bottom:10px;}
   .gd-left .gl-hint.filtered{color:#854F0B;cursor:pointer;font-weight:500;background:#FAEEDA;padding:3px 6px;border-radius:3px;}
-  .gd-right{flex:1;min-width:0;}
-  .gd-right > .card{overflow-x:auto;}
+  .gd-right{flex:1;min-width:0;display:flex;}
+  .gd-right > .card{overflow-x:auto;flex:1;display:flex;flex-direction:column;}
+  #lanes{flex:1;display:flex;flex-direction:column;}
+  .cat-group-track{flex:1;position:relative;overflow:hidden;border-bottom:1px solid var(--bd);background:var(--bg2);}
+  .gantt-filler{display:flex;flex:1;min-height:0;border-top:1px solid var(--bd);}
+  .gantt-filler .pcol{width:205px;flex-shrink:0;border-right:1px solid var(--bd);padding:10px;color:var(--tx3);font-size:12px;}
+  .gantt-filler .tcol{flex:1;position:relative;min-height:0;}
   .hgrp{border-radius:6px;margin-bottom:8px;overflow:hidden;}
-  .hgrp-head{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:12px;font-weight:500;cursor:pointer;user-select:none;}
+  .hgrp-head{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:14px;font-weight:500;cursor:pointer;user-select:none;}
   .hgrp-head .bar{width:3px;height:16px;border-radius:2px;flex-shrink:0;}
-  .hgrp-head .tri{margin-left:auto;font-size:9px;opacity:.7;}
-  .hgrp-head .cnt{font-size:10px;font-weight:400;opacity:.8;}
+  .hgrp-head .tri{margin-left:auto;font-size:11px;opacity:.7;}
+  .hgrp-head .cnt{font-size:12px;font-weight:400;opacity:.8;}
   .hgrp-body{padding:4px 0 6px;}
   .hgrp.collapsed .hgrp-body{display:none;}
-  .hrow{padding:5px 10px 5px 20px;font-size:11px;color:var(--tx1);cursor:pointer;border-radius:4px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;}
+  .hrow{padding:5px 10px 5px 20px;font-size:13px;color:var(--tx1);cursor:pointer;border-radius:4px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;}
   .hrow:hover{background:var(--bg2);}
-  .hrow .hdate{margin-left:auto;color:var(--tx3);font-size:10px;white-space:nowrap;}
+  .hrow .hdate{margin-left:auto;color:var(--tx3);font-size:12px;white-space:nowrap;}
   .hrow .hdate b{font-weight:500;color:#854F0B;}
   .hrow .hdate b.past{color:var(--tx3);}
   .hrow .hdate b.today{color:var(--red);}
-  .hrow .hdiamond{color:#993C1D;font-size:9px;}
-  .prow{padding:3px 10px 3px 30px;font-size:11px;color:var(--tx2);cursor:pointer;border-radius:4px;display:flex;align-items:center;gap:6px;}
+  .hrow .hdiamond{color:#993C1D;font-size:11px;}
+  .prow{padding:3px 10px 3px 30px;font-size:13px;color:var(--tx2);cursor:pointer;border-radius:4px;display:flex;align-items:center;gap:6px;}
   .prow:hover{background:var(--bg2);}
   .prow .pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-  .hrow-empty{padding:3px 10px 3px 30px;font-size:10px;color:var(--tx3);}
-  .opportunity-card{margin-top:12px;padding:10px 12px;background:var(--bg2);border-left:3px solid #BA7517;border-radius:6px;font-size:11px;color:var(--tx2);line-height:1.6;}
+  .hrow-empty{padding:3px 10px 3px 30px;font-size:12px;color:var(--tx3);}
+  .opportunity-card{margin-top:12px;padding:10px 12px;background:var(--bg2);border-left:3px solid #BA7517;border-radius:6px;font-size:13px;color:var(--tx2);line-height:1.6;}
   .opportunity-card strong{font-weight:500;color:var(--tx1);}
-  .opportunity-card .status{display:inline-block;margin-left:6px;padding:1px 5px;background:#FAEEDA;color:#854F0B;border-radius:3px;font-size:10px;}
+  .opportunity-card .status{display:inline-block;margin-left:6px;padding:1px 5px;background:#FAEEDA;color:#854F0B;border-radius:3px;font-size:12px;}
   .opportunity-card p{margin:4px 0 0;}
   .prow-group.collapsed{display:none;}
-  .hrow-toggle{margin-left:6px;font-size:9px;color:var(--tx3);cursor:pointer;user-select:none;}
+  .hrow-toggle{margin-left:6px;font-size:11px;color:var(--tx3);cursor:pointer;user-select:none;}
   .gd-backdrop{position:fixed;inset:0;background:rgba(44,44,42,0.18);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s;}
   .gd-backdrop.show{opacity:1;pointer-events:auto;}
   .gd-drawer{position:fixed;top:0;right:0;width:420px;max-width:92vw;height:100vh;background:var(--bg);box-shadow:-4px 0 24px rgba(0,0,0,0.12);z-index:41;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;border-left:3px solid var(--bd2);}
   .gd-drawer.open{transform:translateX(0);}
   .gd-drawer .dd-head{padding:16px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;}
-  .gd-drawer .dd-head .dd-title{font-size:15px;font-weight:500;flex:1;}
-  .gd-drawer .dd-head .dd-close{cursor:pointer;font-size:20px;color:var(--tx3);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0;}
+  .gd-drawer .dd-head .dd-title{font-size:17px;font-weight:500;flex:1;}
+  .gd-drawer .dd-head .dd-close{cursor:pointer;font-size:22px;color:var(--tx3);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0;}
   .gd-drawer .dd-head .dd-close:hover{background:rgba(0,0,0,0.05);}
   .gd-drawer .dd-body{flex:1;overflow-y:auto;padding:14px 18px;}
-  .gd-drawer .dd-anchor{font-size:11px;color:var(--tx3);margin-bottom:6px;}
-  .gd-drawer .dd-sec{font-size:12px;font-weight:500;color:var(--tx1);margin:12px 0 6px;padding-bottom:6px;border-bottom:0.5px solid var(--bd);}
+  .gd-drawer .dd-anchor{font-size:13px;color:var(--tx3);margin-bottom:6px;}
+  .gd-drawer .dd-sec{font-size:14px;font-weight:500;color:var(--tx1);margin:12px 0 6px;padding-bottom:6px;border-bottom:0.5px solid var(--bd);}
   .gd-drawer .dd-prod{padding:8px 0;}
-  .gd-drawer .dd-prod-h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;margin-bottom:8px;}
+  .gd-drawer .dd-prod-h{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;margin-bottom:8px;}
   .gd-drawer .dd-prod-h .pdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
-  .gd-drawer .dd-prod-h .pmeta{margin-left:auto;font-size:10px;color:var(--tx3);font-weight:400;text-align:right;}
+  .gd-drawer .dd-prod-h .pmeta{margin-left:auto;font-size:12px;color:var(--tx3);font-weight:400;text-align:right;}
   .schedule-overlay{position:fixed;inset:0;z-index:60;background:rgba(44,44,42,.3);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;}
   .schedule-overlay.show{display:flex;}
   .schedule-dialog{width:min(920px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.18);}
   .schedule-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px;background:#EAF3DE;border-bottom:1px solid var(--bd);}
-  .schedule-head strong{font-size:14px;color:#3B6D11;font-weight:500;}
-  .schedule-head small{display:block;margin-top:3px;font-size:10px;color:var(--tx3);}
-  .schedule-head button{border:0;background:transparent;font-size:20px;color:var(--tx2);cursor:pointer;}
+  .schedule-head strong{font-size:16px;color:#3B6D11;font-weight:500;}
+  .schedule-head small{display:block;margin-top:3px;font-size:12px;color:var(--tx3);}
+  .schedule-head button{border:0;background:transparent;font-size:22px;color:var(--tx2);cursor:pointer;}
   .schedule-body{display:grid;grid-template-columns:245px minmax(0,1fr);gap:14px;padding:14px 16px;}
   .schedule-fields{display:flex;flex-direction:column;gap:8px;}
-  .schedule-field{display:block;background:var(--bg2);border-radius:5px;padding:8px;font-size:11px;color:var(--tx2);}
+  .schedule-field{display:block;background:var(--bg2);border-radius:5px;padding:8px;font-size:13px;color:var(--tx2);}
   .schedule-field>span{display:block;font-weight:500;color:var(--tx1);margin-bottom:4px;}
-  .schedule-field input[type=date],.schedule-field input[type=number]{box-sizing:border-box;border:1px solid var(--bd2);border-radius:4px;background:var(--bg);color:var(--tx1);font:inherit;font-size:11px;padding:4px 5px;}
+  .schedule-field input[type=date],.schedule-field input[type=number]{box-sizing:border-box;border:1px solid var(--bd2);border-radius:4px;background:var(--bg);color:var(--tx1);font:inherit;font-size:13px;padding:4px 5px;}
   .schedule-field input[type=date]{width:100%;}
   .schedule-field input[type=number]{width:68px;}
   .schedule-field input:disabled{opacity:.48;}
   .schedule-field label{display:block;margin:4px 0;}
   .schedule-field label strong{font-weight:500;color:var(--tx1);}
   .schedule-field .schedule-pair{display:flex;gap:6px;}
-  .schedule-field .schedule-pair label{flex:1;min-width:0;font-size:10px;}
+  .schedule-field .schedule-pair label{flex:1;min-width:0;font-size:12px;}
   .schedule-field .schedule-pair input{width:100%;}
-  .schedule-field small{display:block;font-size:10px;color:var(--tx3);margin-top:3px;}
-  .schedule-select-all{align-self:flex-start;border:1px solid var(--bd2);background:var(--bg2);border-radius:4px;color:var(--tx2);padding:5px 8px;font-size:11px;cursor:pointer;}
-  .schedule-result h3{font-size:12px;font-weight:500;margin:0 0 6px;}
-  .schedule-result h3 span{font-size:10px;font-weight:400;color:var(--tx3);}
-  .schedule-axis{position:relative;margin-left:58px;height:16px;font-size:9px;color:var(--tx3);}
+  .schedule-field small{display:block;font-size:12px;color:var(--tx3);margin-top:3px;}
+  .schedule-select-all{align-self:flex-start;border:1px solid var(--bd2);background:var(--bg2);border-radius:4px;color:var(--tx2);padding:5px 8px;font-size:13px;cursor:pointer;}
+  .schedule-result h3{font-size:14px;font-weight:500;margin:0 0 6px;}
+  .schedule-result h3 span{font-size:12px;font-weight:400;color:var(--tx3);}
+  .schedule-axis{position:relative;margin-left:58px;height:16px;font-size:11px;color:var(--tx3);}
   .schedule-axis span{position:absolute;white-space:nowrap;}
   .schedule-row{display:flex;align-items:center;gap:6px;margin:5px 0;}
-  .schedule-row-label{width:52px;flex-shrink:0;font-size:10px;color:var(--tx2);}
+  .schedule-row-label{width:52px;flex-shrink:0;font-size:12px;color:var(--tx2);}
   .schedule-track{height:49px;flex:1;position:relative;background:repeating-linear-gradient(to right,var(--bg) 0,var(--bg) calc(20% - 1px),var(--bd) calc(20% - 1px),var(--bd) 20%);border-bottom:1px solid var(--bd);}
-  .schedule-segment{position:absolute;top:8px;height:18px;line-height:18px;border-radius:3px;font-size:9px;text-align:center;overflow:hidden;white-space:nowrap;color:#0C447C;background:#B5D4F4;}
+  .schedule-segment{position:absolute;top:8px;height:18px;line-height:18px;border-radius:3px;font-size:11px;text-align:center;overflow:hidden;white-space:nowrap;color:#0C447C;background:#B5D4F4;}
   .schedule-segment.mold{background:#85B7EB;}
   .schedule-segment.ship{background:#378ADD;color:#fff;}
   .schedule-segment.arrive{background:#E1F5EE;color:#085041;}
   .schedule-segment.peak{background:#F0997B;color:#4A1B0C;}
-  .schedule-segment.alt{top:33px;height:10px;line-height:10px;opacity:.65;font-size:8px;}
+  .schedule-segment.alt{top:33px;height:10px;line-height:10px;opacity:.65;font-size:10px;}
   .schedule-row.original .schedule-segment{opacity:.45;}
   .schedule-range{position:absolute;top:2px;height:4px;border-radius:2px;background:#BA7517;}
   .schedule-range.ship-range{top:29px;background:#639922;}
   .schedule-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px;}
-  .schedule-milestones div{background:var(--bg2);border-radius:4px;padding:5px;font-size:10px;color:var(--tx3);}
+  .schedule-milestones div{background:var(--bg2);border-radius:4px;padding:5px;font-size:12px;color:var(--tx3);}
   .schedule-milestones b{display:block;color:var(--tx1);font-weight:500;}
   .schedule-milestones em{color:#185FA5;font-style:normal;}
-  .schedule-error{min-height:16px;margin-top:7px;font-size:10px;color:#3B6D11;}
+  .schedule-error{min-height:16px;margin-top:7px;font-size:12px;color:#3B6D11;}
   .schedule-error.bad{color:#A32D2D;}
-  .schedule-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:9px 16px;font-size:10px;color:var(--tx3);}
-  .schedule-foot button{border:1px solid var(--bd2);background:var(--bg2);border-radius:4px;padding:5px 9px;font-size:11px;color:var(--tx2);cursor:pointer;}
+  .schedule-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:9px 16px;font-size:12px;color:var(--tx3);}
+  .schedule-foot button{border:1px solid var(--bd2);background:var(--bg2);border-radius:4px;padding:5px 9px;font-size:13px;color:var(--tx2);cursor:pointer;}
   .schedule-foot button.primary{background:#185FA5;color:#fff;border-color:#185FA5;}
+  .market-editor-overlay{position:fixed;inset:0;z-index:65;background:rgba(44,44,42,.34);display:none;align-items:center;justify-content:center;padding:16px;}
+  .market-editor-overlay.show{display:flex;}
+  .market-editor{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.18);}
+  .market-editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px;background:#FAEEDA;border-bottom:1px solid var(--bd);}
+  .market-editor-head strong{font-size:16px;font-weight:500;color:#854F0B;}
+  .market-editor-head small{display:block;color:var(--tx3);font-size:12px;}
+  .market-editor-head button{border:0;background:transparent;font-size:22px;color:var(--tx2);cursor:pointer;}
+  .market-editor-body{padding:12px 16px;}
+  .market-editor-list{display:grid;gap:5px;margin:8px 0 14px;}
+  .market-editor-item{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 8px;background:var(--bg2);border-radius:5px;font-size:13px;}
+  .market-editor-item span:first-child{flex:1;min-width:180px;}
+  .market-editor-item small{color:var(--tx3);font-size:12px;}
+  .market-editor button{font:inherit;cursor:pointer;}
+  .market-editor-item button,.market-editor-actions button{border:1px solid var(--bd2);background:var(--bg);color:var(--tx2);border-radius:4px;padding:4px 8px;}
+  .market-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .market-editor-fields label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--tx2);}
+  .market-editor-fields input,.market-editor-fields select{width:100%;border:1px solid var(--bd2);border-radius:4px;padding:6px;background:var(--bg);color:var(--tx1);font:inherit;font-size:13px;}
+  .market-editor-fields .wide{grid-column:1/-1;}
+  .market-editor-fields [hidden]{display:none;}
+  .market-editor-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;}
+  .market-editor-actions button.primary{background:#854F0B;border-color:#854F0B;color:#fff;}
+  .market-editor-status{font-size:12px;color:var(--tx3);}
+  .market-editor-status.bad{color:#A32D2D;}
+  @media(max-width:560px){.market-editor-fields{grid-template-columns:1fr;}.market-editor-fields .wide{grid-column:auto;}}
   .schedule-foot button:disabled{opacity:.45;cursor:default;}
   @media(max-width:720px){.schedule-body{grid-template-columns:1fr;}.schedule-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.schedule-milestones{grid-template-columns:repeat(2,minmax(0,1fr));}}
   @media(max-width:460px){.schedule-fields,.schedule-milestones{grid-template-columns:1fr;}.schedule-foot{flex-wrap:wrap;}}
   .ac-chain{position:relative;padding-left:16px;}
   .ac-chain::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--bd);}
-  .ac-node{position:relative;padding:5px 0 5px 14px;font-size:11px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+  .ac-node{position:relative;padding:5px 0 5px 14px;font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
   .ac-node .ac-dot{position:absolute;left:-12px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--bd2);box-sizing:border-box;}
   .ac-node.done .ac-dot{background:#1D9E75;border-color:#1D9E75;}
   .ac-node.current .ac-dot{background:var(--red);border-color:var(--red);width:11px;height:11px;left:-13px;box-shadow:0 0 0 3px rgba(226,75,74,0.18);}
@@ -427,12 +482,59 @@
   .ac-node.upcoming .ac-stage{color:var(--tx2);}
   .ac-node.current .ac-stage{font-weight:500;}
   .ac-node .ac-date{color:var(--tx3);}
-  .ac-node .ac-status{margin-left:auto;font-size:10px;}
+  .ac-node .ac-status{margin-left:auto;font-size:12px;}
   .ac-node.done .ac-status{color:#3B6D11;}
   .ac-node.current .ac-status{color:var(--red);font-weight:500;}
   .ac-node.upcoming .ac-status{color:var(--tx3);}
   .ac-node.anchor .ac-stage,.ac-node.anchor .ac-status{color:#993C1D;font-weight:500;}
-  .dd-tip{margin-top:8px;padding:8px 11px;background:#FAEEDA;border-radius:6px;font-size:11px;color:#412402;border-left:3px solid #BA7517;line-height:1.6;}
+  .dd-tip{margin-top:8px;padding:8px 11px;background:#FAEEDA;border-radius:6px;font-size:13px;color:#412402;border-left:3px solid #BA7517;line-height:1.6;}
+  /* 产品行内缩放：按钮占顶部一层，节点标注与进度条各占一层。 */
+  .wrap{max-width:1600px;}
+  .gd-left{width:340px;}
+  .ghead .pcol,.cat-group-head,.lane .pcol{width:205px;}
+  .trend-detail{padding-left:205px;}
+  .ghead .tcol .months{display:block;}
+  .ghead .tcol .months .year-label,.ghead .tcol .months .month-cell{position:absolute;white-space:nowrap;}
+  .ghead .tcol .months .year-label{top:0;height:19px;}
+  .ghead .tcol .months .month-cell{top:19px;height:34px;}
+  .ghead{height:53px;}
+  .ghead .pcol{line-height:53px;}
+  .holi{top:19px;height:34px;}
+  .grid-bg{display:block;}
+  .grid-bg div{position:absolute;top:0;bottom:0;}
+  .lane{height:56px;}
+  .lane.has-badge{height:64px;}
+  .lane.expanded,.lane.has-badge.expanded{height:155px;}
+  .lane.expanded .blk{top:78px;height:30px;line-height:28px;font-weight:500;}
+  .lane.expanded .blk.seg-out{opacity:.72;}
+  .lane.expanded .bar-alt{top:125px;height:22px;}
+  .lane.expanded .alt-blk{height:22px;line-height:20px;}
+  .lane.expanded .alt-label{top:-17px;}
+  .lane.expanded .dl-line,.lane.expanded .reorder-start{top:38px;}
+  .lane.expanded .dl-launch .dl-flag{top:18px;}
+  .lane.expanded .dl-order .dl-flag{top:18px;}
+  .dl-order{border-left:2px solid #0F8D70;}
+  .dl-order .dl-flag{background:#E1F5EE;color:#075B48;}
+  .lane.expanded .dl-mold-win{top:76px;bottom:45px;}
+  .gantt-zoom{position:absolute;z-index:12;right:8px;top:6px;display:flex;gap:3px;padding:3px;background:rgba(255,255,255,.96);border:1px solid var(--bd2);border-radius:6px;box-shadow:0 1px 3px #00000016;}
+  .gantt-zoom button{font:inherit;color:var(--tx2);padding:3px 8px;border:1px solid transparent;border-radius:4px;background:transparent;cursor:pointer;white-space:nowrap;}
+  .gantt-zoom button[aria-pressed="true"]{background:var(--tx1);color:#fff;border-color:var(--tx1);}
+  .gantt-zoom button:hover:not([aria-pressed="true"]){background:var(--bg3);}
+  .supply-chip{flex-shrink:0;border:1px solid;border-radius:3px;padding:0 4px;font-size:11px;line-height:1.45;}
+  .supply-chip.stock{background:#E1F5EE;border-color:#8DD5BC;color:#076B55;}
+  .supply-chip.mold{background:#FAEEDA;border-color:#E8BD72;color:#854F0B;}
+  .supply-route-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding:8px 9px;background:var(--bg2);border:1px solid var(--bd);border-radius:6px;font-size:12px;}
+  .supply-route-bar strong{font-weight:600;}
+  .supply-route-bar button{border:1px solid var(--bd2);border-radius:4px;background:#fff;color:var(--tx2);font:inherit;padding:3px 8px;cursor:pointer;}
+  .supply-route-bar button.stock[aria-pressed="true"]{background:#0F8D70;border-color:#0F8D70;color:#fff;}
+  .supply-route-bar button.mold[aria-pressed="true"]{background:#BA7517;border-color:#BA7517;color:#fff;}
+  .supply-route-bar span{color:var(--tx3);}
+  .supply-route-bar .route-status{color:#A32D2D;font-style:normal;}
+  .lane.expanded .dl-flag,.lane.expanded .reorder-start span{font-size:13px;}
+  .lane.expanded .alt-blk{font-size:13px;}
+  .lane.expanded .blk.compact,.lane.expanded .alt-blk.compact{font-size:9px;padding:0 1px;letter-spacing:-.3px;}
+  .trend-detail svg text{font-size:14px;}
+  @media(max-width:950px){.gd-layout{flex-direction:column;}.gd-left{width:100%;}.gd-right{width:100%;}}
 </style>
 </head>
 <body>
@@ -443,8 +545,8 @@
       <div class="sub">美国站 · 倒推排期 + 滚动排期 + 运营动作 · 多类目</div>
     </div>
     <div class="filters">
-      <span class="chip active" data-view="cal">排期日历</span>
-      <span class="chip" data-view="gantt">产品时间轴</span>
+      <span class="chip active" data-view="gantt">产品时间轴</span>
+      <span class="chip" data-view="cal">排期日历</span>
       <span class="chip" data-view="ops">运营动作</span>
       <span class="chip" data-view="weather">天气参考</span>
     </div>
@@ -461,11 +563,12 @@
     </div>
   </div>
 
-  <div id="view-cal">
+  <div id="view-cal" style="display:none;">
     <div class="cal-zoom-toolbar">
-      <button type="button" id="cal-prev">‹ 上一年</button>
+      <div class="cal-range-switch" id="cal-range-switch"><button type="button" data-cal-range="rolling6">未来 6 个月</button><button type="button" data-cal-range="rolling12">未来 12 个月</button><button type="button" data-cal-range="calendar">自然年</button></div>
+      <button type="button" id="cal-prev">‹ 上一段</button>
       <span class="title" id="cal-title"></span>
-      <button type="button" id="cal-next">下一年 ›</button>
+      <button type="button" id="cal-next">下一段 ›</button>
       <button type="button" class="today-btn" id="cal-today">市场今天</button>
     </div>
     <div class="cal-crumb" id="cal-breadcrumb"></div>
@@ -475,16 +578,18 @@
       <span class="lggrp">市场节点（排期依据）</span>
       <span><i class="lg" style="background:#E6F1FB;border-color:#185FA5"></i>节日与纪念日</span>
       <span><i class="lg" style="background:#FCEBEB;border-color:#A32D2D"></i>购物大促</span>
-      <span><i class="lg" style="background:#FAEEDA;border-color:#854F0B"></i>平台活动</span>
-      <span><i class="lg" style="background:#EAF3DE;border-color:#3B6D11"></i>季节需求窗口</span>
+      <span><i class="lg" style="background:#FAEEDA;border-color:#854F0B"></i>平台活动（以官方公布日期为准）</span>
+      <span><i class="lg" style="background:#EAF3DE;border-color:#3B6D11"></i>季节需求窗口（预设，待验证）</span>
     </div>
     <div class="cal-zoom-hint">点击季度、月份、周、日期沿同一时间轴逐级展开。产品行展示全局排期；具体产品分析与调整请切换到「产品时间轴」。高亮表示计划，不代表实际完成。</div>
+    <div class="cal-market-tools"><button type="button" id="cal-toggle-references" aria-pressed="true">隐藏参考／候选节点</button><button type="button" id="cal-open-market">维护市场节点</button><span>实色＝已确认／固定日期；虚线＝历史参考或待验证窗口</span></div>
+    <div class="market-pending" id="cal-pending"></div>
     <div class="cal-board" id="cal-board"></div>
     <div class="cal-context" id="cal-context"></div>
     <div class="cal-detail" id="cal-detail" style="display:none"></div>
   </div>
 
-  <div id="view-gantt" style="display:none;">
+  <div id="view-gantt">
     <div class="section-title">产品时间轴 <span class="cnt">左侧市场节点用于排期评估 · 点节点查看关联产品和新品评估 · 新品展示开发链，老品纯返单从补货确认开始 · 点产品行展开双排期与趋势 · 红线=美国市场今天</span></div>
     <div class="card gd-alert" id="gd-alert"></div>
     <div class="gd-layout">
@@ -550,6 +655,28 @@
     </div>
   </div>
 
+  <div class="market-editor-overlay" id="market-editor-overlay">
+    <div class="market-editor" role="dialog" aria-modal="true" aria-labelledby="market-editor-title">
+      <div class="market-editor-head"><div><strong id="market-editor-title">维护市场节点</strong><small>平台日期公布后录入官方日期和来源；保存后同事页面约 30 秒同步</small></div><button type="button" id="market-editor-close" aria-label="关闭维护市场节点">×</button></div>
+      <div class="market-editor-body">
+        <div class="market-editor-list" id="market-editor-list"></div>
+        <form id="market-editor-form">
+          <div class="market-editor-fields">
+            <label>活动名称<input id="market-edit-name" type="text" maxlength="32" required placeholder="例如 Prime会员日"></label>
+            <label>状态<select id="market-edit-status"><option value="pending">待官方确认</option><option value="confirmed">已确认</option></select></label>
+            <label id="market-edit-year-wrap">预计年份<input id="market-edit-year" type="number" min="2020" max="2100"></label>
+            <label id="market-edit-type-wrap">节点类型<select id="market-edit-type"><option value="platform">平台活动</option><option value="season">季节需求窗口</option></select></label>
+            <label id="market-edit-date-wrap">官方单日日期<input id="market-edit-date" type="date"></label>
+            <label id="market-edit-start-wrap">窗口开始<input id="market-edit-start" type="date"></label>
+            <label id="market-edit-end-wrap">窗口结束<input id="market-edit-end" type="date"></label>
+            <label class="wide" id="market-edit-source-wrap">来源链接（HTTPS）<input id="market-edit-source" type="url" placeholder="https://... 官方公告或已核实来源"></label>
+          </div>
+          <div class="market-editor-actions"><button type="submit" class="primary" id="market-editor-save">保存节点</button><button type="button" id="market-editor-reset">取消编辑</button><span class="market-editor-status" id="market-editor-status" role="status"></span></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="card review" style="margin-top:18px;">
     <h3>产品复盘 · 生命周期结束后的经验沉淀</h3>
     <div class="review-item">
@@ -567,7 +694,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-const STAGE={dev:14,sample:21,mold:60,moldMax:90,production:30,arriveToLaunch:15,warmup:21};
+const STAGE={research:7,dev:14,sample:7,mold:60,moldMax:90,production:30,arriveToLaunch:15,warmup:21};
 const SHIP_DAYS={west:35,east:45};
 const SHIP_WINDOW=20;
 const TIME_ZONES={china:'Asia/Shanghai',east:'America/New_York',west:'America/Los_Angeles'};
@@ -611,7 +738,7 @@ const categories=[
 const catMap={};categories.forEach(c=>catMap[c.id]=c);
 
 const products=[
-  {id:1,catId:'snorkel',name:'干式呼吸管套装',type:'A',moldType:'new',shipMode:'west',anchor:'阵亡将士纪念日',targetLaunch:'2027-04-25',peakStart:'2027-05-31',peakEnd:'2027-09-05'},
+  {id:1,catId:'snorkel',name:'干式呼吸管套装',type:'A',moldType:'new',supplyRoute:'stock',shipMode:'west',anchor:'阵亡将士纪念日',targetLaunch:'2027-04-25',peakStart:'2027-05-31',peakEnd:'2027-09-05'},
   {id:2,catId:'snorkel',name:'浮潜脚蹼专业款',type:'A',moldType:'new',shipMode:'east',anchor:'独立日',targetLaunch:'2027-05-30',peakStart:'2027-06-25',peakEnd:'2027-08-15'},
   {id:3,catId:'snorkel',name:'基础面镜',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-02-10',peakStart:'2027-02-10',peakEnd:'2027-03-20'},
   {id:4,catId:'snorkel',name:'浮潜排水管',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-04-05',peakStart:'2027-04-05',peakEnd:'2027-05-20'},
@@ -630,6 +757,7 @@ const linkCount={12:2};
 function getScheduleOptions(p,override=p.scheduleOverride){
   return{
     targetLaunch:override?.targetLaunch||p.targetLaunch,
+    supplyRoute:p.moldType==='new'?(override?.supplyRoute||p.supplyRoute||'mold'):'reorder',
     moldMin:override?.moldMin??STAGE.mold,
     moldMax:override?.moldMax??STAGE.moldMax,
     shipWindow:override?.shipWindow??SHIP_WINDOW,
@@ -649,47 +777,211 @@ function calcBackward(p,override=p.scheduleOverride){
   const isNew=p.moldType==='new';
   const moldStart=isNew?subDays(prodRealStart,opts.moldMin):null;
   const moldEarliest=isNew?subDays(prodRealStart,opts.moldMax):null;
-  const sampleStart=isNew?subDays(moldStart,STAGE.sample):null;
-  const devStart=isNew?subDays(sampleStart,STAGE.dev):null;
-  const scheduleStart=devStart||prodRealStart;
+  const moldSampleStart=isNew?subDays(moldStart,STAGE.sample):null;
+  const devStart=isNew?subDays(moldSampleStart,STAGE.dev):null;
+  const researchStart=isNew?subDays(devStart,STAGE.research):null;
+  const researchEnd=devStart;
+  const sampleStart=isNew&&opts.supplyRoute==='stock'?subDays(prodRealStart,STAGE.sample):moldSampleStart;
+  const scheduleStart=researchStart||prodRealStart;
   const peakStart=parsePlanDate(opts.salesStart);
   const peakEnd=parsePlanDate(opts.salesEnd);
   const altProdStart=subDays(shipEarliest,STAGE.production);
   const altArrive=addDays(shipEarliest,sd);
-  return{scheduleStart,devStart,sampleStart,moldStart,moldEarliest,prodRealStart,ship,shipEarliest,arrive,launch,peakStart,peakEnd,altProdStart,altArrive,shipDays:sd,shipMode:p.shipMode,shipWindow:opts.shipWindow,arrivalBuffer:opts.arrivalBuffer,moldMin:opts.moldMin,moldMax:opts.moldMax};
+  return{scheduleStart,researchStart,researchEnd,devStart,sampleStart,moldSampleStart,moldStart,moldEarliest,prodRealStart,ship,shipEarliest,arrive,launch,peakStart,peakEnd,altProdStart,altArrive,shipDays:sd,shipMode:p.shipMode,shipWindow:opts.shipWindow,arrivalBuffer:opts.arrivalBuffer,moldMin:opts.moldMin,moldMax:opts.moldMax,supplyRoute:opts.supplyRoute};
 }
 products.forEach(p=>{p.calc=calcBackward(p);});
+function preShipStages(p,c=p.calc){
+  if(p.moldType!=='new')return[{key:'prod',label:'补货确认·生产',s:c.prodRealStart,e:c.ship}];
+  const common={key:'research',label:'市场调研',s:c.researchStart,e:c.researchEnd};
+  if(c.supplyRoute==='stock')return[
+    common,
+    {key:'wait',label:'观察/临近复核',s:c.researchEnd,e:c.sampleStart},
+    {key:'sample',label:'样品确认',s:c.sampleStart,e:c.prodRealStart},
+    {key:'stock',label:'下单至可发货',s:c.prodRealStart,e:c.ship},
+  ];
+  return[
+    common,
+    {key:'dev',label:'ID设计',s:c.devStart,e:c.moldSampleStart},
+    {key:'sample',label:'首版确认',s:c.moldSampleStart,e:c.moldStart},
+    {key:'mold',label:'开模/试模',s:c.moldStart,e:c.prodRealStart},
+    {key:'prod',label:'生产/验货',s:c.prodRealStart,e:c.ship},
+  ];
+}
+function preShipNodes(p,c=p.calc){
+  return preShipStages(p,c).filter(s=>s.key!=='wait').map(s=>({date:s.s,stage:s.label+'启动',icon:'▲'}));
+}
 
-const holidays=[
-  {d:new Date(2026,9,31),l:'万圣节',cat:'holiday'},
-  {d:new Date(2026,10,26),l:'感恩节',cat:'holiday'},
-  {d:new Date(2026,10,27),l:'黑五',cat:'retail'},
-  {d:new Date(2026,10,30),l:'网一',cat:'retail'},
-  {d:new Date(2026,11,25),l:'圣诞',cat:'holiday'},
-  {d:new Date(2027,0,1),l:'元旦',cat:'holiday'},
-  {d:new Date(2027,1,14),l:'情人节',cat:'holiday'},
-  {d:new Date(2027,4,31),l:'阵亡将士纪念日',cat:'holiday'},
-  {d:new Date(2027,5,20),l:'父亲节',cat:'holiday'},
-  {d:new Date(2027,6,4),l:'独立日',cat:'holiday'},
-  {d:new Date(2027,6,15),l:'Prime会员日',cat:'platform'},
-  {d:new Date(2027,8,6),l:'劳工节',cat:'holiday'},
-  {d:new Date(2027,9,31),l:'万圣节',cat:'holiday'},
-  {d:new Date(2027,10,25),l:'感恩节',cat:'holiday'},
-  {d:new Date(2027,10,26),l:'黑五',cat:'retail'},
-  {d:new Date(2027,10,29),l:'网一',cat:'retail'},
-  {d:new Date(2027,11,25),l:'圣诞',cat:'holiday'},
-  {dStart:new Date(2027,4,1),dEnd:new Date(2027,7,31),l:'暑期海滩季',cat:'season'},
-];
+function nthWeekday(y,m,weekday,n){const first=new Date(y,m,1).getDay();return new Date(y,m,1+(weekday-first+7)%7+(n-1)*7);}
+function lastWeekday(y,m,weekday){const last=new Date(y,m+1,0);return new Date(y,m,last.getDate()-(last.getDay()-weekday+7)%7);}
+function easterSunday(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k+7*7)%7,m=Math.floor((a+11*h+22*l)/451);
+  return new Date(y,Math.floor((h+l-7*m+114)/31)-1,(h+l-7*m+114)%31+1);
+}
+function annualMarketEvents(y){
+  const thanksgiving=nthWeekday(y,10,4,4);
+  return [
+    {d:new Date(y,0,1),l:'元旦',cat:'holiday'},
+    {d:nthWeekday(y,0,1,3),l:'马丁·路德·金纪念日',cat:'holiday'},
+    {d:new Date(y,1,14),l:'情人节',cat:'holiday'},
+    {d:nthWeekday(y,1,1,3),l:'总统日',cat:'holiday'},
+    {d:new Date(y,2,17),l:'圣帕特里克节',cat:'holiday'},
+    {d:easterSunday(y),l:'复活节',cat:'holiday'},
+    {d:nthWeekday(y,4,0,2),l:'母亲节',cat:'holiday'},
+    {d:lastWeekday(y,4,1),l:'阵亡将士纪念日',cat:'holiday'},
+    {d:new Date(y,5,19),l:'六月节',cat:'holiday'},
+    {d:nthWeekday(y,5,0,3),l:'父亲节',cat:'holiday'},
+    {d:new Date(y,6,4),l:'独立日',cat:'holiday'},
+    {d:nthWeekday(y,8,1,1),l:'劳工节',cat:'holiday'},
+    {d:new Date(y,9,31),l:'万圣节',cat:'holiday'},
+    {d:new Date(y,10,11),l:'退伍军人节',cat:'holiday'},
+    {d:thanksgiving,l:'感恩节',cat:'holiday'},
+    {d:addDays(thanksgiving,1),l:'黑五',cat:'retail'},
+    {d:addDays(thanksgiving,4),l:'网一',cat:'retail'},
+    {d:new Date(y,11,25),l:'圣诞',cat:'holiday'},
+    {d:new Date(y,11,31),l:'跨年夜',cat:'holiday'},
+    {dStart:new Date(y,4,1),dEnd:new Date(y,7,31),l:'暑期海滩季',cat:'season',status:'示意窗口'},
+  ];
+}
+const fixedMarketEvents=Array.from({length:8},(_,i)=>annualMarketEvents(2025+i)).flat();
+let holidays=fixedMarketEvents.slice().sort((a,b)=>(a.d||a.dStart)-(b.d||b.dStart));
+let showMarketReferences=true;
+const marketReferences=Array.from({length:8},(_,i)=>2025+i).flatMap(y=>[
+  {dStart:new Date(y,2,1),dEnd:new Date(y,3,15),l:'春假出游需求',cat:'season',scope:['snorkel','swim'],when:'3—4月',reference:true,detail:'候选 · 需按产品搜索与销量验证'},
+  {dStart:new Date(y,2,20),dEnd:new Date(y,2,31),l:'春季大促参考',cat:'platform',when:'3月下旬',reference:true,detail:'历史月份参考 · 待官方确认'},
+  {dStart:new Date(y,5,20),dEnd:new Date(y,6,15),l:'Prime会员日参考窗口',cat:'platform',when:'6—7月',reference:true,detail:'历史月份参考 · 待官方确认'},
+  {dStart:new Date(y,6,15),dEnd:new Date(y,8,5),l:'返校季',cat:'season',scope:['vacuum'],when:'7—9月',reference:true,detail:'候选 · 收纳场景需产品数据验证'},
+  {dStart:new Date(y,9,1),dEnd:new Date(y,9,15),l:'Prime会员大促日参考',cat:'platform',when:'10月上旬',reference:true,detail:'历史月份参考 · 待官方确认'},
+]);
+function leftMarketEvents(){
+  if(!showMarketReferences)return holidays;
+  return [...holidays,...marketReferences.filter(h=>h.dEnd>=TODAY&&!referenceConfirmed(h))];
+}
+function referenceConfirmed(h){
+  const name=h.l.replace('参考窗口','').replace('参考','');
+  return holidays.some(real=>real.status==='官方确认'&&real.l===name&&(real.d||real.dStart).getFullYear()===h.dStart.getFullYear());
+}
+let marketRevision=0,marketEventsSignature='',marketPending=[],marketStore={revision:0,events:[],pending:[]};
+function pendingMarketEvents(years){return marketPending.filter(p=>years.has(p.year)&&!holidays.some(h=>h.status==='官方确认'&&h.l===p.name&&(h.d||h.dStart).getFullYear()===p.year));}
+function pendingMarketMarkup(items){return items.length?'<strong>待官方确认</strong>'+items.map(p=>'<span class="pending-item">'+p.year+'年 '+p.name+' · 日期未公布</span>').join('')+'<span class="pending-note">确认后才进入时间轴与倒排依据</span>':'';}
+function validMarketDate(value){if(typeof value!=='string'||!/^20\d\d-\d\d-\d\d$/.test(value))return null;const d=parsePlanDate(value);return planDateString(d)===value?d:null;}
+async function loadMarketEvents(){
+  try{
+    const response=await fetch('/api/market-events',{cache:'no-store'});if(!response.ok)return;
+    const data=await response.json(),signature=JSON.stringify(data);if(signature===marketEventsSignature)return;
+    marketStore=data;
+    const supplied=Array.isArray(data.events)?data.events:[];
+    marketPending=(Array.isArray(data.pending)?data.pending:[]).filter(e=>e&&Number.isInteger(e.year)&&e.year>=2020&&e.year<=2100&&e.type==='platform'&&typeof e.name==='string'&&e.name.length<=32&&!/[<>&"']/.test(e.name)).map(e=>({year:e.year,name:e.name}));
+    const extra=supplied.filter(e=>e&&e.status==='confirmed'&&['holiday','retail','platform','season'].includes(e.type)&&typeof e.name==='string'&&e.name.length<=32&&!/[<>&"']/.test(e.name)&&typeof e.source==='string'&&/^https:\/\//.test(e.source)).map(e=>{
+      const d=validMarketDate(e.date),dStart=validMarketDate(e.start),dEnd=validMarketDate(e.end);
+      return d?{d,l:e.name,cat:e.type,source:e.source,status:'官方确认'}:dStart&&dEnd&&dEnd>=dStart?{dStart,dEnd,l:e.name,cat:e.type,source:e.source,status:'官方确认'}:null;
+    }).filter(Boolean);
+    holidays=[...fixedMarketEvents,...extra].sort((a,b)=>(a.d||a.dStart)-(b.d||b.dStart));
+    marketEventsSignature=signature;marketRevision++;renderCal();renderGantt();
+  }catch(error){console.warn('市场活动数据暂不可用',error);}
+}
+const marketEditorOverlay=document.getElementById('market-editor-overlay');
+const marketEditorForm=document.getElementById('market-editor-form');
+let marketEditKind=null,marketEditIndex=-1,marketEditorBase={revision:0,events:[],pending:[]};
+function snapshotMarketEditor(){marketEditorBase=JSON.parse(JSON.stringify({revision:marketStore.revision||0,events:marketStore.events||[],pending:marketStore.pending||[]}));}
+function marketEditorMessage(message,bad=false){const el=document.getElementById('market-editor-status');el.textContent=message;el.classList.toggle('bad',bad);}
+function marketEditorEscape(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function marketEditorFields(){
+  const pending=document.getElementById('market-edit-status').value==='pending';
+  document.getElementById('market-edit-year-wrap').hidden=!pending;
+  ['type','date','start','end','source'].forEach(key=>document.getElementById('market-edit-'+key+'-wrap').hidden=pending);
+  document.getElementById('market-edit-year').required=pending;
+  document.getElementById('market-edit-source').required=!pending;
+}
+function resetMarketEditorForm(updateBase=true){
+  if(updateBase)snapshotMarketEditor();
+  marketEditKind=null;marketEditIndex=-1;marketEditorForm.reset();
+  document.getElementById('market-edit-year').value=TODAY.getFullYear()+1;
+  document.getElementById('market-edit-status').value='pending';
+  document.getElementById('market-editor-save').textContent='保存节点';
+  marketEditorFields();marketEditorMessage('');
+}
+function renderMarketEditorList(){
+  const events=marketEditorBase.events,pending=marketEditorBase.pending;
+  let html='<strong>待官方确认（'+pending.length+'）· 已确认（'+events.length+'）</strong>';
+  pending.forEach((item,i)=>{html+='<div class="market-editor-item"><span>'+item.year+'年 · '+marketEditorEscape(item.name)+'</span><small>待官方确认</small><button type="button" data-market-edit="pending" data-index="'+i+'">编辑／确认</button><button type="button" data-market-remove="pending" data-index="'+i+'">删除</button></div>';});
+  events.forEach((item,i)=>{const dates=item.date||item.start+'—'+item.end;html+='<div class="market-editor-item"><span>'+marketEditorEscape(item.name)+' · '+marketEditorEscape(dates)+'</span><small>已确认 · '+(item.type==='season'?'季节窗口':'平台活动')+'</small><button type="button" data-market-edit="events" data-index="'+i+'">编辑</button><button type="button" data-market-remove="events" data-index="'+i+'">删除</button></div>';});
+  if(!pending.length&&!events.length)html+='<div class="market-editor-item">暂无人工维护节点。固定节日会按年份自动计算。</div>';
+  document.getElementById('market-editor-list').innerHTML=html;
+}
+async function openMarketEditor(){
+  await loadMarketEvents();resetMarketEditorForm();renderMarketEditorList();
+  marketEditorOverlay.classList.add('show');document.getElementById('market-edit-name').focus();
+}
+function closeMarketEditor(){marketEditorOverlay.classList.remove('show');}
+async function commitMarketEditor(events,pending){
+  const button=document.getElementById('market-editor-save');button.disabled=true;marketEditorMessage('正在保存…');
+  try{
+    const response=await fetch('/api/market-events',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseRevision:marketEditorBase.revision,events,pending})});
+    const data=await response.json();
+    if(response.status===409){marketStore=data;marketEventsSignature='';await loadMarketEvents();resetMarketEditorForm();renderMarketEditorList();marketEditorMessage('其他同事已更新节点。请检查最新列表后重试。',true);return false;}
+    if(!response.ok)throw Error(data.error||'保存失败');
+    marketStore=data;marketEventsSignature='';await loadMarketEvents();resetMarketEditorForm();renderMarketEditorList();marketEditorMessage('已保存，其他同事页面约 30 秒同步。');return true;
+  }catch(error){marketEditorMessage(error.message||'保存失败，请稍后重试。',true);return false;}
+  finally{button.disabled=false;}
+}
+document.getElementById('cal-open-market').onclick=openMarketEditor;
+document.getElementById('market-editor-close').onclick=closeMarketEditor;
+marketEditorOverlay.onclick=e=>{if(e.target===marketEditorOverlay)closeMarketEditor();};
+document.getElementById('market-editor-reset').onclick=()=>{resetMarketEditorForm();renderMarketEditorList();};
+document.getElementById('market-edit-status').onchange=marketEditorFields;
+document.getElementById('market-edit-date').oninput=e=>{if(e.target.value){document.getElementById('market-edit-start').value='';document.getElementById('market-edit-end').value='';}};
+['start','end'].forEach(key=>document.getElementById('market-edit-'+key).oninput=e=>{if(e.target.value)document.getElementById('market-edit-date').value='';});
+document.getElementById('market-editor-list').onclick=async e=>{
+  const edit=e.target.closest('[data-market-edit]'),remove=e.target.closest('[data-market-remove]');
+  if(!edit&&!remove)return;
+  const action=edit||remove,kind=edit?edit.dataset.marketEdit:remove.dataset.marketRemove,index=Number(action.dataset.index);
+  const item=marketEditorBase[kind]?.[index];if(!item)return;
+  if(remove){
+    if(!confirm('删除“'+item.name+'”这个人工维护节点？'))return;
+    const events=[...marketEditorBase.events],pending=[...marketEditorBase.pending];
+    (kind==='pending'?pending:events).splice(index,1);
+    await commitMarketEditor(events,pending);return;
+  }
+  resetMarketEditorForm(false);marketEditKind=kind;marketEditIndex=index;
+  document.getElementById('market-edit-name').value=item.name;
+  document.getElementById('market-edit-status').value=kind==='pending'?'pending':'confirmed';
+  document.getElementById('market-edit-year').value=item.year||Number((item.date||item.start).slice(0,4));
+  document.getElementById('market-edit-type').value=item.type||'platform';
+  document.getElementById('market-edit-date').value=item.date||'';
+  document.getElementById('market-edit-start').value=item.start||'';
+  document.getElementById('market-edit-end').value=item.end||'';
+  document.getElementById('market-edit-source').value=item.source||'';
+  document.getElementById('market-editor-save').textContent='保存修改';marketEditorFields();
+};
+marketEditorForm.onsubmit=async e=>{
+  e.preventDefault();
+  const name=document.getElementById('market-edit-name').value.trim(),status=document.getElementById('market-edit-status').value;
+  const events=[...marketEditorBase.events],pending=[...marketEditorBase.pending];
+  if(marketEditKind)(marketEditKind==='pending'?pending:events).splice(marketEditIndex,1);
+  if(status==='pending'){
+    const year=Number(document.getElementById('market-edit-year').value);
+    if(!Number.isInteger(year)||year<2020||year>2100){marketEditorMessage('请填写有效年份。',true);return;}
+    pending.push({year,name,type:'platform'});
+  }else{
+    const type=document.getElementById('market-edit-type').value,date=document.getElementById('market-edit-date').value,start=document.getElementById('market-edit-start').value,end=document.getElementById('market-edit-end').value,source=document.getElementById('market-edit-source').value.trim();
+    if(!date&&(!start||!end)||date&&(start||end)){marketEditorMessage('单日日期或起止日期二选一。',true);return;}
+    if(start&&end&&(start>end||start.slice(0,4)!==end.slice(0,4))){marketEditorMessage('窗口起止日期需在同一年，且结束不早于开始。',true);return;}
+    if(marketEditKind==='pending'&&Number((date||start).slice(0,4))!==marketEditorBase.pending[marketEditIndex].year){marketEditorMessage('确认日期应与待确认活动的年份一致；跨年请新增节点。',true);return;}
+    if(!/^https:\/\/[^\s]+$/.test(source)){marketEditorMessage('请填写 HTTPS 来源链接。',true);return;}
+    events.push({name,type,status:'confirmed',source,...(date?{date}:{start,end})});
+  }
+  await commitMarketEditor(events,pending);
+};
 const catColor={holiday:'#185FA5',retail:'#A32D2D',platform:'#854F0B',season:'#3B6D11'};
 
 function getHoli(d){return holidays.find(h=>h.d&&sameDay(h.d,d));}
-function inSeason(d){return holidays.some(h=>h.dStart&&d>=h.dStart&&d<=h.dEnd);}
+function inSeason(d){return holidays.some(h=>h.cat==='season'&&h.dStart&&d>=h.dStart&&d<=h.dEnd);}
 
 function getProductNodes(p){
   const c=p.calc;
   const base=[
-    ...(p.moldType==='new'?[{date:c.devStart,stage:'开发启动',icon:'▲'},{date:c.sampleStart,stage:'打样启动',icon:'▲'},{date:c.moldStart,stage:'开模启动',icon:'▲'}]:[]),
-    {date:c.prodRealStart,stage:p.moldType==='new'?'生产启动':'补货确认·生产启动',icon:'▲'},
+    ...preShipNodes(p,c),
     {date:c.ship,stage:'最晚发船',icon:'⚓'},
     {date:c.arrive,stage:'到港',icon:'▲'},
     {date:c.launch,stage:p.type==='B'?(c.peakStart>c.launch?'上架·常态销售':'上架·销售窗口开始'):'上架',icon:'★'},
@@ -704,8 +996,7 @@ function getProductPosition(p,date){
   const c=p.calc;
   if(date<c.scheduleStart||date>c.peakEnd)return null;
   const segs=[
-    ...(p.moldType==='new'?[['开发',c.devStart,c.sampleStart],['打样',c.sampleStart,c.moldStart],['开模',c.moldStart,c.prodRealStart]]:[]),
-    ['生产',c.prodRealStart,c.ship],
+    ...preShipStages(p,c).map(s=>[s.label,s.s,s.e]),
     ['海运',c.ship,c.arrive],
     ['到港上架',c.arrive,c.launch],
     ...(p.type==='A'?[['蓄势',c.launch,c.peakStart]]:c.peakStart>c.launch?[['常态销售',c.launch,c.peakStart]]:[]),
@@ -723,8 +1014,7 @@ function getProductPosition(p,date){
 function getNodeOnDate(p,date){
   const c=p.calc;
   const ns=[
-    ...(p.moldType==='new'?[{date:c.devStart,stage:'开发启动',icon:'▲'},{date:c.sampleStart,stage:'打样启动',icon:'▲'},{date:c.moldStart,stage:'开模启动',icon:'▲'}]:[]),
-    {date:c.prodRealStart,stage:p.moldType==='new'?'生产启动':'补货确认·生产启动',icon:'▲'},
+    ...preShipNodes(p,c),
     {date:c.ship,stage:'最晚发船',icon:'⚓'},
     {date:c.arrive,stage:'到港',icon:'▲'},
     {date:c.launch,stage:p.type==='B'?(c.peakStart>c.launch?'上架·常态销售':'上架·销售窗口开始'):'上架',icon:'★'},
@@ -750,8 +1040,7 @@ function getStageInMonth(p){
   const ms=new Date(monthFilter.y,monthFilter.m,1);
   const me=new Date(monthFilter.y,monthFilter.m+1,0,23,59,59);
   const segs=[
-    ...(p.moldType==='new'?[{key:'dev',s:c.devStart,e:c.sampleStart},{key:'sample',s:c.sampleStart,e:c.moldStart},{key:'mold',s:c.moldStart,e:c.prodRealStart}]:[]),
-    {key:'prod',s:c.prodRealStart,e:c.ship},
+    ...preShipStages(p,c),
     {key:'ship',s:c.ship,e:c.arrive},
     {key:'arrive',s:c.arrive,e:c.launch},
     ...(p.type==='A'||c.peakStart>c.launch?[{key:'warm',s:c.launch,e:c.peakStart}]:[]),
@@ -807,10 +1096,19 @@ function onCatsChange(){
   if(document.getElementById('view-weather').style.display!=='none')renderWeather();
 }
 
-let calYear=TODAY.getFullYear()===AXIS_START.getFullYear()?TODAY.getFullYear()+1:TODAY.getFullYear();
-let calMonth=TODAY.getFullYear()===calYear?TODAY.getMonth():0;
+let calYear=TODAY.getFullYear(),calMonth=TODAY.getMonth();
 let calQuarter=Math.floor(calMonth/3),calWeek=0,calLevel='year',calStructureKey='';
+let calRange='rolling12',calStart=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+let calFollowingToday=true;
 let selectedDate=new Date(TODAY);
+function calCount(){return calRange==='rolling6'?6:12;}
+function calMonths(){return Array.from({length:calCount()},(_,i)=>new Date(calStart.getFullYear(),calStart.getMonth()+i,1));}
+function calEnd(){return new Date(calStart.getFullYear(),calStart.getMonth()+calCount(),1);}
+function calSelectedIndex(){return calMonths().findIndex(d=>d.getFullYear()===calYear&&d.getMonth()===calMonth);}
+function calQuarterGroups(){
+  const out=[];calMonths().forEach((d,i)=>{const q=Math.floor(d.getMonth()/3),prev=out[out.length-1];if(prev&&prev.year===d.getFullYear()&&prev.quarter===q)prev.end=i+1;else out.push({year:d.getFullYear(),quarter:q,start:i,end:i+1});});return out;
+}
+function calVisible(date){return date>=calStart&&date<calEnd();}
 
 function calWeeks(y,m){
   const last=new Date(y,m+1,0).getDate(),out=[];
@@ -821,18 +1119,24 @@ function calWeeks(y,m){
   return out;
 }
 function calWidths(){
-  if(calLevel==='year')return Array(12).fill(1/12);
-  if(calLevel==='quarter')return Array.from({length:12},(_,m)=>Math.floor(m/3)===calQuarter?.65/3:.35/9);
+  const months=calMonths(),count=months.length,selectedIndex=calSelectedIndex();
+  if(calLevel==='year'||selectedIndex<0)return Array(count).fill(1/count);
+  if(calLevel==='quarter'){
+    const focused=months.filter(d=>d.getFullYear()===calYear&&Math.floor(d.getMonth()/3)===calQuarter).length;
+    if(focused===count)return Array(count).fill(1/count);
+    return months.map(d=>d.getFullYear()===calYear&&Math.floor(d.getMonth()/3)===calQuarter?.65/focused:.35/(count-focused));
+  }
   const selected=calLevel==='month'?.48:calLevel==='week'?.58:.66;
-  return Array.from({length:12},(_,m)=>m===calMonth?selected:(1-selected)/11);
+  return Array.from({length:count},(_,i)=>i===selectedIndex?selected:(1-selected)/(count-1));
 }
 function calMonthStart(m,widths){return widths.slice(0,m).reduce((sum,w)=>sum+w,0);}
 function calDayFraction(m,day){
-  const last=new Date(calYear,m+1,0).getDate();
+  const month=calMonths()[m];if(!month)return 0;
+  const y=month.getFullYear(),actualMonth=month.getMonth(),last=new Date(y,actualMonth+1,0).getDate();
   if(day<=1)return 0;
   if(day>last)return 1;
-  if(m!==calMonth||calLevel==='year'||calLevel==='quarter'||calLevel==='month')return(day-1)/last;
-  const weeks=calWeeks(calYear,m),index=weeks.findIndex(([a,b])=>day>=a&&day<=b);
+  if(m!==calSelectedIndex()||calLevel==='year'||calLevel==='quarter'||calLevel==='month')return(day-1)/last;
+  const weeks=calWeeks(y,actualMonth),index=weeks.findIndex(([a,b])=>day>=a&&day<=b);
   if(index<0)return(day-1)/last;
   const selected=Math.min(calWeek,weeks.length-1);
   const focusWeight=calLevel==='day'?.70:.55;
@@ -847,9 +1151,9 @@ function calDayFraction(m,day){
   return weekStart+weekWeight*inner;
 }
 function calPosition(date,widths){
-  if(date.getFullYear()<calYear)return 0;
-  if(date.getFullYear()>calYear)return 1;
-  const m=date.getMonth();
+  if(date<=calStart)return 0;
+  if(date>=calEnd())return 1;
+  const m=(date.getFullYear()-calStart.getFullYear())*12+date.getMonth()-calStart.getMonth();
   return calMonthStart(m,widths)+widths[m]*calDayFraction(m,date.getDate());
 }
 function calSetRange(el,left,right){
@@ -858,21 +1162,21 @@ function calSetRange(el,left,right){
 }
 function calSelectedRange(widths){
   if(calLevel==='year')return null;
-  if(calLevel==='quarter')return[calMonthStart(calQuarter*3,widths),calMonthStart(calQuarter*3+3,widths)];
-  if(calLevel==='month')return[calMonthStart(calMonth,widths),calMonthStart(calMonth,widths)+widths[calMonth]];
+  if(calLevel==='quarter'){const group=calQuarterGroups().find(g=>g.year===calYear&&g.quarter===calQuarter);return group?[calMonthStart(group.start,widths),calMonthStart(group.end,widths)]:null;}
+  const index=calSelectedIndex();if(index<0)return null;
+  if(calLevel==='month')return[calMonthStart(index,widths),calMonthStart(index,widths)+widths[index]];
   const[a,b]=calWeeks(calYear,calMonth)[calWeek]||calWeeks(calYear,calMonth)[0];
   const start=calLevel==='day'?selectedDate.getDate():a;
   const end=calLevel==='day'?selectedDate.getDate()+1:b+1;
   return[
-    calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,start),
-    calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,end),
+    calMonthStart(index,widths)+widths[index]*calDayFraction(index,start),
+    calMonthStart(index,widths)+widths[index]*calDayFraction(index,end),
   ];
 }
 function calStages(p){
   const c=p.calc;
   return[
-    ...(p.moldType==='new'?[['dev','开发',c.devStart,c.sampleStart],['sample','打样',c.sampleStart,c.moldStart],['mold','开模',c.moldStart,c.prodRealStart]]:[]),
-    ['prod',p.moldType==='new'?'生产':'补货确认·生产',c.prodRealStart,c.ship],
+    ...preShipStages(p,c).map(s=>[s.key,s.label,s.s,s.e]),
     ['ship','海运',c.ship,c.arrive],
     ['arrive','到港上架',c.arrive,c.launch],
     ...(p.type==='A'?[['warm','蓄势',c.launch,c.peakStart]]:c.peakStart>c.launch?[['warm','常态销售',c.launch,c.peakStart]]:[]),
@@ -880,20 +1184,25 @@ function calStages(p){
   ];
 }
 function calDecor(){
-  return '<div class="cal-focus-band"></div>'+Array.from({length:11},(_,m)=>'<div class="cal-gridline" data-month-boundary="'+(m+1)+'"></div>').join('')+'<div class="cal-today-line"></div>';
+  return '<div class="cal-focus-band"></div>'+Array.from({length:calCount()-1},(_,m)=>'<div class="cal-gridline" data-month-boundary="'+(m+1)+'"></div>').join('')+'<div class="cal-today-band"></div><div class="cal-today-line"></div>';
 }
-function calMarketEvents(){return holidays.filter(h=>(h.d&&h.d.getFullYear()===calYear)||(h.dStart&&h.dStart.getFullYear()<=calYear&&h.dEnd.getFullYear()>=calYear));}
+function calMarketEvents(){
+  const end=calEnd();
+  const refs=showMarketReferences?marketReferences.filter(h=>(!h.scope||h.scope.some(id=>selectedCats.has(id)))&&!referenceConfirmed(h)):[];
+  return [...holidays,...refs].filter(h=>h.d?h.d>=calStart&&h.d<end:h.dStart<end&&h.dEnd>=calStart).sort((a,b)=>(a.d||a.dStart)-(b.d||b.dStart));
+}
 function calLabelWidth(text){return [...text].reduce((width,ch)=>width+(ch.charCodeAt(0)>255?11:7),0)+8;}
 function calShortEventName(name){return{'阵亡将士纪念日':'阵亡将士','Prime会员日':'Prime','感恩节':'感恩','万圣节':'万圣','独立日':'独立'}[name]||name;}
 function buildCalStructure(fps){
   const events=calMarketEvents();
-  let html='<div class="cal-board-row cal-quarter-row"><div class="cal-board-label">'+calYear+'年</div><div class="cal-board-track" id="cal-quarters"></div></div>';
-  html+='<div class="cal-board-row cal-month-row"><div class="cal-board-label">时间</div><div class="cal-board-track" id="cal-months">'+Array.from({length:12},(_,m)=>'<button type="button" class="cal-month-cell" data-cal-month="'+m+'">'+(m+1)+'月</button>').join('')+'</div></div>';
+  let html='<div class="cal-board-row cal-year-row"><div class="cal-board-label">年份</div><div class="cal-board-track" id="cal-years"></div></div>';
+  html+='<div class="cal-board-row cal-quarter-row"><div class="cal-board-label">季度</div><div class="cal-board-track" id="cal-quarters"></div></div>';
+  html+='<div class="cal-board-row cal-month-row"><div class="cal-board-label">时间</div><div class="cal-board-track" id="cal-months">'+calMonths().map(d=>'<button type="button" class="cal-month-cell" data-cal-month="'+d.getMonth()+'" data-cal-year="'+d.getFullYear()+'">'+(d.getMonth()+1)+'月</button>').join('')+'</div></div>';
   html+='<div class="cal-board-row cal-subrow"><div class="cal-board-label" id="cal-sub-label">按月总览</div><div class="cal-board-track" id="cal-subaxis"></div></div>';
   html+='<div class="cal-board-row cal-market-row"><div class="cal-board-label">市场节点<small>四类排期依据</small></div><div class="cal-board-track">'+calDecor();
   events.forEach((h,i)=>{
-    if(h.d)html+='<button type="button" class="cal-market-node '+h.cat+'" data-cal-event="'+i+'" aria-label="'+h.l+' '+fmtFull(h.d)+'" title="'+h.l+' · '+fmtFull(h.d)+'"></button><button type="button" class="cal-event-label" data-cal-event-label="'+i+'" data-cal-event="'+i+'" title="'+h.l+' · '+fmtFull(h.d)+'">'+h.l+'</button>';
-    else html+='<div class="cal-season-bar" data-cal-season-bar="'+i+'" title="'+h.l+' · '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd)+'"></div><span class="cal-season-label" data-cal-season-label="'+i+'">'+h.l+'</span>';
+    if(h.d||h.cat!=='season'){const start=h.d||h.dStart,end=h.dEnd?fmtFull(h.dEnd):'',status=h.reference?' · '+h.detail:h.status?' · '+h.status:'';html+='<button type="button" class="cal-market-node '+h.cat+(h.reference?' reference':'')+'" data-cal-event="'+i+'" aria-label="'+h.l+' '+fmtFull(start)+status+'" title="'+h.l+' · '+fmtFull(start)+(end?'—'+end:'')+status+'"></button><button type="button" class="cal-event-label'+(h.reference?' reference':'')+'" data-cal-event-label="'+i+'" data-cal-event="'+i+'" title="'+h.l+' · '+fmtFull(start)+(end?'—'+end:'')+status+'">'+h.l+'</button>';}
+    else html+='<button type="button" class="cal-season-bar'+(h.reference?' reference':'')+'" data-cal-season-bar="'+i+'" data-cal-event="'+i+'" title="'+h.l+' · '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd)+(h.reference?' · '+h.detail:'')+'"></button><button type="button" class="cal-season-label'+(h.reference?' reference':'')+'" data-cal-season-label="'+i+'" data-cal-event="'+i+'">'+h.l+'</button>';
   });
   html+='</div></div>';
   if(!fps.length)html+='<div class="cal-board-empty">当前筛选下无产品排期。可在顶部选择类目或产品类型。</div>';
@@ -906,8 +1215,8 @@ function buildCalStructure(fps){
   document.getElementById('cal-board').innerHTML=html;
 }
 function calPeriod(){
-  if(calLevel==='year')return[new Date(calYear,0,1),new Date(calYear,11,31)];
-  if(calLevel==='quarter')return[new Date(calYear,calQuarter*3,1),new Date(calYear,calQuarter*3+3,0)];
+  if(calLevel==='year')return[calStart,subDays(calEnd(),1)];
+  if(calLevel==='quarter')return[new Date(Math.max(new Date(calYear,calQuarter*3,1).getTime(),calStart.getTime())),new Date(Math.min(new Date(calYear,calQuarter*3+3,0).getTime(),subDays(calEnd(),1).getTime()))];
   if(calLevel==='month')return[new Date(calYear,calMonth,1),new Date(calYear,calMonth+1,0)];
   if(calLevel==='week'){
     const[a,b]=calWeeks(calYear,calMonth)[calWeek]||calWeeks(calYear,calMonth)[0];
@@ -919,8 +1228,8 @@ function renderCalContext(fps){
   const[start,end]=calPeriod();
   const nodes=filteredNodes().filter(n=>n.date>=start&&n.date<=end).sort((a,b)=>a.date-b.date||a.pname.localeCompare(b.pname));
   const events=calMarketEvents().filter(h=>h.d?h.d>=start&&h.d<=end:h.dStart<=end&&h.dEnd>=start);
-  const period=calLevel==='year'?calYear+'年':calLevel==='quarter'?calYear+'年第'+(calQuarter+1)+'季度':calLevel==='month'?calYear+'年'+(calMonth+1)+'月':calLevel==='week'?fmtFull(start)+'—'+fmtFull(end):fmtFull(start);
-  let html='<h3>'+period+' · 规划与节点</h3><div class="summary">'+fps.length+' 款产品 · '+nodes.length+' 个产品计划节点 · '+events.length+' 个市场节点/窗口。'+(calLevel==='year'?'点季度或月份，沿同一时间轴展开。':calLevel==='quarter'?'点季度内的月份查看各周。':calLevel==='month'?'点周段查看该周的交接与节点。':calLevel==='week'?'点日期查看当天的产品详情。':'以下是计划日期，需核实实际进度。')+(TODAY.getFullYear()!==calYear?' 市场今天 '+fmtFull(TODAY)+' 在所选年度'+(TODAY.getFullYear()<calYear?'之前':'之后')+'。':'')+'</div>';
+  const period=calLevel==='year'?fmtFull(start)+'—'+fmtFull(end):calLevel==='quarter'?calYear+'年第'+(calQuarter+1)+'季度':calLevel==='month'?calYear+'年'+(calMonth+1)+'月':calLevel==='week'?fmtFull(start)+'—'+fmtFull(end):fmtFull(start);
+  let html='<h3>'+period+' · 规划与节点</h3><div class="summary">'+fps.length+' 款产品 · '+nodes.length+' 个产品计划节点 · '+events.length+' 个市场节点/窗口。'+(calLevel==='year'?'点季度或月份，沿同一时间轴展开。':calLevel==='quarter'?'点季度内的月份查看各周。':calLevel==='month'?'点周段查看该周的交接与节点。':calLevel==='week'?'点日期查看当天的产品详情。':'以下是计划日期，需核实实际进度。')+(!calVisible(TODAY)?' 市场今天 '+fmtFull(TODAY)+' 不在当前视图内。':'')+'</div>';
   if(events.length&&calLevel!=='day')html+='<div class="cal-market-index">市场依据：'+events.map(h=>h.d?fmt(h.d)+' '+h.l:h.l+(['month','week'].includes(calLevel)?' '+fmt(h.dStart)+'—'+fmt(h.dEnd):'')).join(' · ')+'</div>';
   if(calLevel!=='year'){
     const shown=nodes.slice(0,12);
@@ -931,15 +1240,22 @@ function renderCalContext(fps){
 }
 function renderCal(){
   const fps=filteredProducts();
-  const key=calYear+'|'+fps.map(p=>p.id).join(',')+'|'+scheduleRevision;
+  const key=planDateString(calStart)+'|'+calRange+'|'+fps.map(p=>p.id).join(',')+'|'+scheduleRevision+'|'+marketRevision+'|'+showMarketReferences;
   if(key!==calStructureKey){buildCalStructure(fps);calStructureKey=key;}
   const widths=calWidths();
-  document.getElementById('cal-title').textContent=calYear+'年 · '+({year:'全年',quarter:'第'+(calQuarter+1)+'季度',month:(calMonth+1)+'月',week:(calMonth+1)+'月第'+(calWeek+1)+'周',day:(calMonth+1)+'月'+selectedDate.getDate()+'日'}[calLevel]);
-  document.getElementById('cal-prev').disabled=calYear<=AXIS_START.getFullYear();
-  document.getElementById('cal-next').disabled=calYear>=AXIS_END.getFullYear();
-  document.getElementById('cal-breadcrumb').innerHTML='<button type="button" data-cal-level="year">'+calYear+'年</button>'+(calLevel==='year'?'<strong>全年</strong>':' › <button type="button" data-cal-level="quarter">第'+(calQuarter+1)+'季度</button>')+(['month','week','day'].includes(calLevel)?' › <button type="button" data-cal-level="month">'+(calMonth+1)+'月</button>':'')+(['week','day'].includes(calLevel)?' › <button type="button" data-cal-level="week">第'+(calWeek+1)+'周</button>':'')+(calLevel==='day'?' › <strong>'+selectedDate.getDate()+'日</strong>':'');
-  document.getElementById('cal-quarters').innerHTML=Array.from({length:4},(_,q)=>{const l=calMonthStart(q*3,widths),r=calMonthStart(q*3+3,widths);return '<button type="button" class="cal-quarter'+(calLevel!=='year'&&q===calQuarter?' active':'')+'" data-cal-quarter="'+q+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">第'+(q+1)+'季度</button>';}).join('');
-  document.querySelectorAll('.cal-month-cell').forEach((el,m)=>{const l=calMonthStart(m,widths);calSetRange(el,l,l+widths[m]);el.classList.toggle('active',['month','week','day'].includes(calLevel)&&m===calMonth);el.classList.toggle('in-quarter',calLevel==='quarter'&&Math.floor(m/3)===calQuarter);el.textContent=widths[m]<.045?String(m+1):(m+1)+'月';});
+  document.getElementById('cal-toggle-references').textContent=showMarketReferences?'隐藏参考／候选节点':'显示参考／候选节点';
+  document.getElementById('cal-toggle-references').setAttribute('aria-pressed',String(showMarketReferences));
+  document.getElementById('cal-pending').textContent=showMarketReferences?'虚线节点为历史月份参考或候选需求窗口；平台日期待官方确认，均不直接作为产品倒排锚点。':'';
+  const end=subDays(calEnd(),1),label=calStart.getFullYear()===end.getFullYear()?calStart.getFullYear()+'年'+(calStart.getMonth()+1)+'月—'+(end.getMonth()+1)+'月':calStart.getFullYear()+'年'+(calStart.getMonth()+1)+'月—'+end.getFullYear()+'年'+(end.getMonth()+1)+'月';
+  document.getElementById('cal-title').textContent=label+' · '+({year:'总览',quarter:'第'+(calQuarter+1)+'季度',month:(calMonth+1)+'月',week:(calMonth+1)+'月第'+(calWeek+1)+'周',day:(calMonth+1)+'月'+selectedDate.getDate()+'日'}[calLevel]);
+  document.querySelectorAll('[data-cal-range]').forEach(button=>{button.classList.toggle('active',button.dataset.calRange===calRange);button.setAttribute('aria-pressed',String(button.dataset.calRange===calRange));});
+  document.getElementById('cal-prev').textContent=calRange==='calendar'?'‹ 上一年':'‹ 上一段';
+  document.getElementById('cal-next').textContent=calRange==='calendar'?'下一年 ›':'下一段 ›';
+  document.getElementById('cal-breadcrumb').innerHTML='<button type="button" data-cal-level="year">'+(calRange==='calendar'?calStart.getFullYear()+'年':calRange==='rolling6'?'6 个月':'12 个月')+'</button>'+(calLevel==='year'?'<strong>总览</strong>':' › <button type="button" data-cal-level="quarter">'+calYear+'年第'+(calQuarter+1)+'季度</button>')+(['month','week','day'].includes(calLevel)?' › <button type="button" data-cal-level="month">'+(calMonth+1)+'月</button>':'')+(['week','day'].includes(calLevel)?' › <button type="button" data-cal-level="week">第'+(calWeek+1)+'周</button>':'')+(calLevel==='day'?' › <strong>'+selectedDate.getDate()+'日</strong>':'');
+  const months=calMonths(),years=[];months.forEach((d,i)=>{const last=years[years.length-1];if(last&&last.year===d.getFullYear())last.end=i+1;else years.push({year:d.getFullYear(),start:i,end:i+1});});
+  document.getElementById('cal-years').innerHTML=years.map(g=>{const l=calMonthStart(g.start,widths),r=calMonthStart(g.end,widths);return '<span class="cal-year-segment" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">'+g.year+'年</span>';}).join('');
+  document.getElementById('cal-quarters').innerHTML=calQuarterGroups().map(g=>{const l=calMonthStart(g.start,widths),r=calMonthStart(g.end,widths);return '<button type="button" class="cal-quarter'+(calLevel!=='year'&&g.year===calYear&&g.quarter===calQuarter?' active':'')+'" data-cal-quarter="'+g.quarter+'" data-cal-year="'+g.year+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">第'+(g.quarter+1)+'季度</button>';}).join('');
+  document.querySelectorAll('.cal-month-cell').forEach((el,m)=>{const d=months[m],l=calMonthStart(m,widths);calSetRange(el,l,l+widths[m]);el.classList.toggle('active',['month','week','day'].includes(calLevel)&&d.getMonth()===calMonth&&d.getFullYear()===calYear);el.classList.toggle('in-quarter',calLevel==='quarter'&&d.getFullYear()===calYear&&Math.floor(d.getMonth()/3)===calQuarter);el.textContent=widths[m]<.045?String(d.getMonth()+1):(d.getMonth()+1)+'月';});
   const sub=document.getElementById('cal-subaxis'),subLabel=document.getElementById('cal-sub-label');
   if(calLevel==='year'||calLevel==='quarter'){
     subLabel.textContent=calLevel==='year'?'按月总览':'季度聚焦';
@@ -947,10 +1263,11 @@ function renderCal(){
   }
   else{
     const weeks=calWeeks(calYear,calMonth);
+    const monthIndex=calSelectedIndex();
     subLabel.textContent=calLevel==='month'?'按周查看':calLevel==='week'?'按日查看':'当日计划';
     sub.innerHTML=weeks.map(([a,b],i)=>{
-      const l=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,a);
-      const r=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,b+1);
+      const l=calMonthStart(monthIndex,widths)+widths[monthIndex]*calDayFraction(monthIndex,a);
+      const r=calMonthStart(monthIndex,widths)+widths[monthIndex]*calDayFraction(monthIndex,b+1);
       const full=(i+1)+'周 '+a+'—'+b+'日';
       const short=((r-l)*sub.clientWidth<29?String(i+1):(i+1)+'周');
       return '<button type="button" class="cal-subcell'+(i===calWeek&&['week','day'].includes(calLevel)?' active':'')+'" data-cal-week="'+i+'" aria-label="'+full+'" title="'+full+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%">'+(calLevel==='month'?full:short)+'</button>';
@@ -958,9 +1275,9 @@ function renderCal(){
     if(calLevel==='week'||calLevel==='day'){
       const[a,b]=weeks[calWeek]||weeks[0];
       for(let d=a;d<=b;d++){
-        const l=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,d);
-        const r=calMonthStart(calMonth,widths)+widths[calMonth]*calDayFraction(calMonth,d+1);
-        sub.innerHTML+='<button type="button" class="cal-subcell'+(calLevel==='day'&&selectedDate.getDate()===d?' active':'')+'" data-cal-day="'+d+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%;top:28px">'+d+'日</button>';
+        const l=calMonthStart(monthIndex,widths)+widths[monthIndex]*calDayFraction(monthIndex,d);
+        const r=calMonthStart(monthIndex,widths)+widths[monthIndex]*calDayFraction(monthIndex,d+1);
+        sub.innerHTML+='<button type="button" class="cal-subcell'+(calLevel==='day'&&selectedDate.getDate()===d?' active':'')+(calLevel==='day'&&sameDay(new Date(calYear,calMonth,d),TODAY)?' market-today':'')+'" data-cal-day="'+d+'" style="left:'+(l*100)+'%;width:'+((r-l)*100)+'%;top:28px">'+d+'日</button>';
       }
     }
   }
@@ -969,14 +1286,17 @@ function renderCal(){
     const band=track.querySelector('.cal-focus-band');
     const isMarket=!!track.closest('.cal-market-row');
     const selectedRange=calSelectedRange(widths);
-    const range=isMarket&&['week','day'].includes(calLevel)?[calMonthStart(calMonth,widths),calMonthStart(calMonth,widths)+widths[calMonth]]:selectedRange;
+    const index=calSelectedIndex();
+    const range=isMarket&&['week','day'].includes(calLevel)&&index>=0?[calMonthStart(index,widths),calMonthStart(index,widths)+widths[index]]:selectedRange;
     band.classList.toggle('day',!isMarket&&calLevel==='day');
     if(!range)band.style.display='none';
     else{band.style.display='block';calSetRange(band,range[0],range[1]);}
     track.querySelectorAll('.cal-gridline').forEach(line=>{line.style.left=(calMonthStart(Number(line.dataset.monthBoundary),widths)*100)+'%';});
     const todayLine=track.querySelector('.cal-today-line');
-    todayLine.style.display=TODAY.getFullYear()===calYear?'block':'none';
-    if(TODAY.getFullYear()===calYear)todayLine.style.left=(calPosition(TODAY,widths)*100)+'%';
+    const todayBand=track.querySelector('.cal-today-band'),todayVisible=calVisible(TODAY),showBand=todayVisible&&calLevel==='day'&&sameDay(selectedDate,TODAY);
+    todayLine.style.display=todayVisible&&!showBand?'block':'none';
+    todayBand.style.display=showBand?'block':'none';
+    if(todayVisible){todayLine.style.left=(calPosition(TODAY,widths)*100)+'%';if(showBand)calSetRange(todayBand,calPosition(TODAY,widths),calPosition(addDays(TODAY,1),widths));}
   });
   const events=calMarketEvents();
   document.querySelector('.cal-market-row').classList.toggle('year',calLevel==='year');
@@ -984,10 +1304,10 @@ function renderCal(){
   const laneEnds=[];
   const laneStep=31;
   events.forEach((h,i)=>{
-    if(h.d){
+    if(h.d||h.cat!=='season'){
       const el=document.querySelector('.cal-market-node[data-cal-event="'+i+'"]');
       const label=document.querySelector('[data-cal-event-label="'+i+'"]');
-      const left=calPosition(h.d,widths),right=calPosition(addDays(h.d,1),widths);
+      const left=calPosition(h.d||h.dStart,widths),right=calPosition(addDays(h.dEnd||h.d,1),widths);
       calSetRange(el,left,right);
       const x=left*marketWidth,fullWidth=calLabelWidth(h.l),short=calShortEventName(h.l),shortWidth=calLabelWidth(short);
       const choices=[
@@ -999,7 +1319,7 @@ function renderCal(){
       let placement;
       for(let lane=0;lane<=laneEnds.length&&!placement;lane++){
         placement=choices.find(c=>c.start>=(laneEnds[lane]??-Infinity)+5);
-        if(placement){placement={...placement,lane};laneEnds[lane]=placement.end;}
+        if(placement){placement={...placement,lane};laneEnds[lane]=Math.max(placement.end,right*marketWidth);}
       }
       if(!placement){placement={text:'',start:x+6,end:x+6,lane:0,side:'right'};}
       const top=9+placement.lane*laneStep;
@@ -1011,19 +1331,30 @@ function renderCal(){
     }
   });
   const seasonTop=9+Math.max(1,laneEnds.length)*laneStep;
-  document.querySelector('.cal-market-row').style.minHeight=(seasonTop+(events.some(h=>h.dStart)?36:2))+'px';
+  const seasonLaneEnds=[];
+  const seasonLanes={};
   events.forEach((h,i)=>{
-    if(!h.dStart)return;
+    if(h.cat!=='season')return;
+    const s=calPosition(h.dStart,widths)*marketWidth,e=calPosition(addDays(h.dEnd,1),widths)*marketWidth;
+    const labelEnd=s+calLabelWidth(h.l)+12;
+    let lane=seasonLaneEnds.findIndex(last=>s>=last+6);
+    if(lane<0){lane=seasonLaneEnds.length;seasonLaneEnds.push(0);}
+    seasonLaneEnds[lane]=Math.max(e,labelEnd);
+    seasonLanes[i]=lane;
+  });
+  document.querySelector('.cal-market-row').style.minHeight=(seasonTop+Math.max(1,seasonLaneEnds.length)*laneStep+5)+'px';
+  events.forEach((h,i)=>{
+    if(h.cat!=='season')return;
     const el=document.querySelector('[data-cal-season-bar="'+i+'"]');
     const label=document.querySelector('[data-cal-season-label="'+i+'"]');
     const s=calPosition(h.dStart,widths),e=calPosition(addDays(h.dEnd,1),widths);
     calSetRange(el,s,e);
     const expanded=['month','week','day'].includes(calLevel)&&new Date(calYear,calMonth+1,0)>=h.dStart&&new Date(calYear,calMonth,1)<=h.dEnd;
     el.style.display=expanded?'block':'none';
-    el.style.top=label.style.top=seasonTop+'px';
+    el.style.top=label.style.top=(seasonTop+seasonLanes[i]*laneStep)+'px';
     label.classList.toggle('expanded',expanded);
     label.textContent=expanded?h.l+' · '+fmt(h.dStart)+'—'+fmt(h.dEnd):h.l;
-    label.style.left='calc('+((expanded?calMonthStart(calMonth,widths):s)*100)+'% + 4px)';
+    label.style.left='calc('+((expanded?calMonthStart(calSelectedIndex(),widths):s)*100)+'% + 4px)';
   });
   fps.forEach(p=>{
     const row=document.querySelector('[data-cal-product-row="'+p.id+'"]');
@@ -1076,16 +1407,19 @@ function renderDetail(){
 }
 
 const stageStyles={
+  research:{bg:'#EDECE8',bd:'#B4B2A9',tx:'#565550'},
+  wait:{bg:'#FAF9F5',bd:'#C5C2B8',tx:'#77766F'},
   dev:{bg:'#E6F1FB',bd:'#85B7EB',tx:'#0C447C'},
   sample:{bg:'#B5D4F4',bd:'#378ADD',tx:'#0C447C'},
   mold:{bg:'#85B7EB',bd:'#185FA5',tx:'#fff'},
   prod:{bg:'#D6E8F5',bd:'#5B9BD5',tx:'#0C447C'},
+  stock:{bg:'#B5D4F4',bd:'#378ADD',tx:'#0C447C'},
   ship:{bg:'#378ADD',bd:'#185FA5',tx:'#fff'},
   arrive:{bg:'#E1F5EE',bd:'#5DCAA5',tx:'#085041'},
   warm:{bg:'#9FE1CB',bd:'#1D9E75',tx:'#04342C'},
   peak:{bg:'#F0997B',bd:'#993C1D',tx:'#4A1B0C'},
 };
-const stageLabels={dev:'开发',sample:'打样',mold:'开模',prod:'生产',ship:'海运',arrive:'到港上架',warm:'蓄势',peak:'旺季'};
+const stageLabels={research:'调研',wait:'观察',dev:'ID设计',sample:'确认',mold:'开模',prod:'生产',stock:'备货',ship:'海运',arrive:'到港上架',warm:'蓄势',peak:'旺季'};
 
 function renderMiniGantt(n,refDate){
   const c=n.calc;
@@ -1093,8 +1427,7 @@ function renderMiniGantt(n,refDate){
   const span=daysBetween(start,end);
   function lp(d){return Math.max(0,Math.min(100,daysBetween(start,d)/span*100));}
   const items=[
-    ...(n.moldType==='new'?[['开发',c.devStart,c.sampleStart,'dev'],['打样',c.sampleStart,c.moldStart,'sample'],['开模',c.moldStart,c.prodRealStart,'mold']]:[]),
-    ['生产',c.prodRealStart,c.ship,'prod'],
+    ...preShipStages(n,c).map(s=>[s.label,s.s,s.e,s.key]),
     ['海运',c.ship,c.arrive,'ship'],
     ['到港上架',c.arrive,c.launch,'arrive'],
     ...(n.type==='A'?[['蓄势',c.launch,c.peakStart,'warm']]:c.peakStart>c.launch?[['常态销售',c.launch,c.peakStart,'warm']]:[]),
@@ -1122,19 +1455,20 @@ document.getElementById('cal-board').addEventListener('click',e=>{
   const button=e.target.closest('button');
   if(!button)return;
   if(button.dataset.calQuarter!==undefined){
-    calQuarter=Number(button.dataset.calQuarter);calMonth=calQuarter*3;calWeek=0;calLevel='quarter';
+    calYear=Number(button.dataset.calYear);calQuarter=Number(button.dataset.calQuarter);const group=calQuarterGroups().find(g=>g.year===calYear&&g.quarter===calQuarter);calMonth=calMonths()[group.start].getMonth();calWeek=0;calLevel='quarter';
   }else if(button.dataset.calMonth!==undefined){
-    calMonth=Number(button.dataset.calMonth);calQuarter=Math.floor(calMonth/3);calWeek=0;calLevel='month';
+    calYear=Number(button.dataset.calYear);calMonth=Number(button.dataset.calMonth);calQuarter=Math.floor(calMonth/3);calWeek=0;calLevel='month';
   }else if(button.dataset.calWeek!==undefined){
     calWeek=Number(button.dataset.calWeek);calLevel='week';
   }else if(button.dataset.calDay!==undefined){
     selectedDate=new Date(calYear,calMonth,Number(button.dataset.calDay));calLevel='day';
   }else if(button.dataset.calEvent!==undefined){
     const h=calMarketEvents()[Number(button.dataset.calEvent)];
-    if(!h?.d)return;
-    calMonth=h.d.getMonth();calQuarter=Math.floor(calMonth/3);selectedDate=new Date(h.d);
-    calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>h.d.getDate()>=a&&h.d.getDate()<=b);
-    calLevel='day';
+    if(!h)return;
+    const eventDate=h.d||h.dStart;
+    calYear=eventDate.getFullYear();calMonth=eventDate.getMonth();calQuarter=Math.floor(calMonth/3);selectedDate=new Date(eventDate);
+    calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>eventDate.getDate()>=a&&eventDate.getDate()<=b);
+    calLevel=h.dEnd?'month':'day';
   }else return;
   renderCal();
 });
@@ -1144,9 +1478,14 @@ document.getElementById('cal-breadcrumb').addEventListener('click',e=>{
   calLevel=button.dataset.calLevel;
   renderCal();
 });
-document.getElementById('cal-prev').onclick=()=>{if(calYear<=AXIS_START.getFullYear())return;calYear--;calMonth=0;calQuarter=0;calWeek=0;calLevel='year';renderCal();};
-document.getElementById('cal-next').onclick=()=>{if(calYear>=AXIS_END.getFullYear())return;calYear++;calMonth=0;calQuarter=0;calWeek=0;calLevel='year';renderCal();};
+document.querySelectorAll('[data-cal-range]').forEach(button=>{button.onclick=()=>{calRange=button.dataset.calRange;calFollowingToday=true;calStart=calRange==='calendar'?new Date(TODAY.getFullYear(),0,1):new Date(TODAY.getFullYear(),TODAY.getMonth(),1);calYear=calStart.getFullYear();calMonth=calStart.getMonth();calQuarter=Math.floor(calMonth/3);calWeek=0;calLevel='year';renderCal();};});
+document.getElementById('cal-toggle-references').onclick=()=>{showMarketReferences=!showMarketReferences;renderCal();renderGanttLeft();};
+function calMove(direction){calFollowingToday=false;calStart=new Date(calStart.getFullYear(),calStart.getMonth()+(calRange==='calendar'?12:calCount())*direction,1);calYear=calStart.getFullYear();calMonth=calStart.getMonth();calQuarter=Math.floor(calMonth/3);calWeek=0;calLevel='year';renderCal();}
+document.getElementById('cal-prev').onclick=()=>calMove(-1);
+document.getElementById('cal-next').onclick=()=>calMove(1);
 document.getElementById('cal-today').onclick=()=>{
+  calFollowingToday=true;
+  if(!calVisible(TODAY))calStart=calRange==='calendar'?new Date(TODAY.getFullYear(),0,1):new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
   selectedDate=new Date(TODAY);calYear=TODAY.getFullYear();calMonth=TODAY.getMonth();
   calQuarter=Math.floor(calMonth/3);
   calWeek=calWeeks(calYear,calMonth).findIndex(([a,b])=>TODAY.getDate()>=a&&TODAY.getDate()<=b);
@@ -1164,36 +1503,71 @@ function genMonthLabels(){
 const monthList=genMonthLabels();
 const monthCount=monthList.length;
 let focusedProductId=null;
+const ganttZoomModes={};
+let ganttAxisStart=AXIS_START,ganttAxisEnd=addDays(AXIS_END,1),ganttFocusedId=null;
+function ganttPct(d){return Math.max(0,Math.min(100,(d-ganttAxisStart)/(ganttAxisEnd-ganttAxisStart)*100));}
+function ganttVisible(d){return d>=ganttAxisStart&&d<ganttAxisEnd;}
+function ganttAxisFor(p){
+  if(!p)return{start:AXIS_START,end:addDays(AXIS_END,1)};
+  const c=p.calc,mode=ganttZoomModes[p.id]||'all';
+  const first=new Date(Math.min(c.scheduleStart,c.moldEarliest||c.scheduleStart,c.altProdStart));
+  const from=mode==='sales'?subDays(c.launch,7):subDays(first,7);
+  const to=mode==='supply'?addDays(c.launch,14):addDays(c.peakEnd,7);
+  return{start:new Date(from.getFullYear(),from.getMonth(),1),end:new Date(to.getFullYear(),to.getMonth()+1,1)};
+}
+function ganttMonthCells(){
+  const cells=[];
+  for(let d=new Date(ganttAxisStart);d<ganttAxisEnd;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
+    const next=new Date(d.getFullYear(),d.getMonth()+1,1);
+    cells.push({d,end:next,left:ganttPct(d),right:ganttPct(next)});
+  }
+  return cells;
+}
+function ganttZoomButtons(p){
+  const active=ganttZoomModes[p.id]||'all';
+  return '<div class="gantt-zoom" role="group" aria-label="'+p.name+'时间轴范围">'+[['all','全流程'],['supply','发货前'],['sales','销售期']].map(([mode,label])=>'<button type="button" data-gantt-zoom="'+mode+'" data-pid="'+p.id+'" aria-pressed="'+(active===mode)+'">'+label+'</button>').join('')+'</div>';
+}
+function ganttMonthFocusBand(){
+  if(!monthFilter)return '';
+  const start=new Date(monthFilter.y,monthFilter.m,1),end=new Date(monthFilter.y,monthFilter.m+1,1);
+  if(end<=ganttAxisStart||start>=ganttAxisEnd)return '';
+  const left=ganttPct(start),right=ganttPct(end);
+  return '<div class="month-focus-band show" style="left:'+left+'%;width:'+(right-left)+'%"></div>';
+}
 
 function renderGantt(){
   renderGanttLeft();
   renderShipAlert();
   const fps=filteredProducts();
   if(focusedProductId!==null&&!fps.some(p=>p.id===focusedProductId))focusedProductId=null;
+  const focused=fps.find(p=>p.id===focusedProductId)||null;
+  ganttFocusedId=focused?.id||null;
+  ({start:ganttAxisStart,end:ganttAxisEnd}=ganttAxisFor(focused));
+  const axisMonths=ganttMonthCells();
   document.getElementById('view-gantt').classList.toggle('focus',focusedProductId!==null);
-  let mh='<div class="months" style="grid-template-columns:repeat('+monthCount+',1fr);grid-template-rows:18px 32px">';
-  for(let i=0;i<monthCount;){
+  let mh='<div class="months">';
+  for(let i=0;i<axisMonths.length;){
     let j=i+1;
-    while(j<monthCount&&monthList[j].d.getFullYear()===monthList[i].d.getFullYear())j++;
-    mh+='<div class="year-label" style="grid-column:'+(i+1)+' / '+(j+1)+';grid-row:1">'+monthList[i].d.getFullYear()+'年</div>';
+    while(j<axisMonths.length&&axisMonths[j].d.getFullYear()===axisMonths[i].d.getFullYear())j++;
+    mh+='<div class="year-label" style="left:'+axisMonths[i].left+'%;width:'+(axisMonths[j-1].right-axisMonths[i].left)+'%">'+axisMonths[i].d.getFullYear()+'年</div>';
     i=j;
   }
-  monthList.forEach((mo,i)=>{
+  axisMonths.forEach(mo=>{
     const isAct=monthFilter&&mo.d.getFullYear()===monthFilter.y&&mo.d.getMonth()===monthFilter.m;
-    mh+='<div class="month-cell '+(isAct?'month-active':'')+'" style="grid-column:'+(i+1)+';grid-row:2">'+mo.label+'</div>';
+    mh+='<div class="month-cell '+(isAct?'month-active':'')+'" style="left:'+mo.left+'%;width:'+(mo.right-mo.left)+'%">'+(mo.d.getMonth()+1)+'月</div>';
   });
-  const holiG=holidays.filter(h=>h.d&&h.d>=AXIS_START&&h.d<=AXIS_END).filter((h,idx,arr)=>arr.findIndex(x=>x.l===h.l&&sameDay(x.d,h.d))===idx);
-  holiG.forEach(h=>{const x=pct(h.d);mh+='<div class="holi" style="left:'+x+'%"><div class="lab">'+h.l+'</div></div>';});
+  const holiG=holidays.filter(h=>h.d&&h.l!=='圣帕特里克节'&&ganttVisible(h.d)).filter((h,idx,arr)=>arr.findIndex(x=>x.l===h.l&&sameDay(x.d,h.d))===idx);
+  holiG.forEach(h=>{const x=ganttPct(h.d);mh+='<div class="holi" style="left:'+x+'%"><div class="lab">'+h.l+'</div></div>';});
   mh+='</div>';
   document.getElementById('ghead-months').innerHTML=mh;
 
-  const todayX=pct(TODAY);
+  const todayX=ganttPct(TODAY);
   const catsShown=categories.filter(c=>selectedCats.has(c.id));
   let html='';
   catsShown.forEach(cat=>{
     const cps=fps.filter(p=>p.catId===cat.id);
     if(!cps.length)return;
-    html+='<div class="cat-group-row" style="display:flex;"><div class="cat-group-head"><span class="cdot" style="background:'+cat.color+'"></span>'+cat.name+'<span style="color:var(--tx3);font-weight:400">'+cat.peak+'</span></div><div style="flex:1;border-bottom:1px solid var(--bd);background:var(--bg2);"></div></div>';
+    html+='<div class="cat-group-row" style="display:flex;"><div class="cat-group-head"><span class="cdot" style="background:'+cat.color+'"></span>'+cat.name+'<span style="color:var(--tx3);font-weight:400">'+cat.peak+'</span></div><div class="cat-group-track">'+ganttMonthFocusBand()+'</div></div>';
     cps.forEach(p=>{
       const c=p.calc;
       const productMeta=p.moldType==='new'?'节日倒排 · '+p.anchor+' · '+(p.shipMode==='west'?'美西':'美东'):'最晚上架 '+fmt(c.launch)+' · '+(p.shipMode==='west'?'美西':'美东');
@@ -1205,48 +1579,62 @@ function renderGantt(){
         else{badge='<span class="month-badge" style="background:#f1efe8;color:#888780">'+(monthFilter.m+1)+'月·无排期</span>';}
       }
       let blks='';
-      if(monthFilter){
-        const ms=new Date(monthFilter.y,monthFilter.m,1);
-        const me=new Date(monthFilter.y,monthFilter.m+1,0,23,59,59);
-        const l=pct(ms),r=pct(me);
-        blks+='<div class="month-focus-band show" style="left:'+l+'%;width:'+(r-l)+'%"></div>';
-      }
-      blks+='<div class="dl-line dl-earliest" style="left:'+pct(c.shipEarliest)+'%" title="最早发货 '+fmt(c.shipEarliest)+'"></div>';
-      blks+='<div class="dl-line dl-latest" style="left:'+pct(c.ship)+'%"><span class="dl-flag fa">最晚发货 '+fmt(c.ship)+'</span></div>';
-      blks+='<div class="dl-line dl-launch" style="left:'+pct(c.launch)+'%"><span class="dl-flag fr">最晚上架 '+fmt(c.launch)+'</span></div>';
-      if(p.moldType==='new'){
-        blks+=gBlk('dev',c.devStart,c.sampleStart);
-        blks+=gBlk('sample',c.sampleStart,c.moldStart);
-        blks+='<div class="dl-mold-win" style="left:'+pct(c.moldEarliest)+'%;width:'+(pct(c.moldStart)-pct(c.moldEarliest))+'%" title="开模窗口 '+fmt(c.moldEarliest)+'~'+fmt(c.moldStart)+' · '+(c.moldMax-c.moldMin)+'天"></div>';
-        blks+='<div class="dl-line dl-mold-early" style="left:'+pct(c.moldEarliest)+'%" title="最早开模 '+fmt(c.moldEarliest)+'"></div>';
-        blks+='<div class="dl-line dl-mold-late" style="left:'+pct(c.moldStart)+'%"><span class="dl-flag fm">最晚开模 '+fmt(c.moldStart)+'</span></div>';
-        blks+=gBlk('mold',c.moldStart,c.prodRealStart);
-      }else blks+='<div class="reorder-start" style="left:'+pct(c.prodRealStart)+'%"><span>补货确认</span></div>';
-      blks+=gBlk('prod',c.prodRealStart,c.ship);
+      blks+=ganttMonthFocusBand();
+      if(ganttVisible(c.shipEarliest))blks+='<div class="dl-line dl-earliest" style="left:'+ganttPct(c.shipEarliest)+'%" title="最早发货 '+fmt(c.shipEarliest)+'"></div>';
+      if(ganttVisible(c.ship))blks+='<div class="dl-line dl-latest" style="left:'+ganttPct(c.ship)+'%"><span class="dl-flag fa">最晚发货 '+fmt(c.ship)+'</span></div>';
+      if(ganttVisible(c.launch))blks+='<div class="dl-line dl-launch" style="left:'+ganttPct(c.launch)+'%"><span class="dl-flag fr">最晚上架 '+fmt(c.launch)+'</span></div>';
+      if(p.moldType==='new'&&c.supplyRoute==='mold'){
+        blks+='<div class="dl-mold-win" style="left:'+ganttPct(c.moldEarliest)+'%;width:'+(ganttPct(c.moldStart)-ganttPct(c.moldEarliest))+'%" title="开模窗口 '+fmt(c.moldEarliest)+'~'+fmt(c.moldStart)+' · '+(c.moldMax-c.moldMin)+'天"></div>';
+        if(ganttVisible(c.moldEarliest))blks+='<div class="dl-line dl-mold-early" style="left:'+ganttPct(c.moldEarliest)+'%" title="最早开模 '+fmt(c.moldEarliest)+'"></div>';
+        if(ganttVisible(c.moldStart))blks+='<div class="dl-line dl-mold-late" style="left:'+ganttPct(c.moldStart)+'%"><span class="dl-flag fm">最晚开模 '+fmt(c.moldStart)+'</span></div>';
+      }else if(p.moldType==='new'&&ganttVisible(c.prodRealStart))blks+='<div class="dl-line dl-order" style="left:'+ganttPct(c.prodRealStart)+'%"><span class="dl-flag">最晚下单 '+fmt(c.prodRealStart)+'</span></div>';
+      else if(p.moldType!=='new'&&ganttVisible(c.prodRealStart))blks+='<div class="reorder-start" style="left:'+ganttPct(c.prodRealStart)+'%"><span>补货确认</span></div>';
+      preShipStages(p,c).forEach(s=>{blks+=gBlk(s.key,s.s,s.e,s.label);});
       blks+=gBlk('ship',c.ship,c.arrive);
       blks+=gBlk('arrive',c.arrive,c.launch);
       if(p.type==='A'||c.peakStart>c.launch)blks+=gBlk('warm',c.launch,c.peakStart,p.type==='A'?'蓄势':'常态销售');
       blks+=gBlk('peak',c.peakStart,c.peakEnd,p.type==='B'?'销售窗口':'旺季');
-      blks+='<div class="today-line" style="left:'+todayX+'%"></div>';
-      let alt='<div class="alt-label">最早发货排期</div>';
-      alt+=gBlkAlt('prod',c.altProdStart,c.shipEarliest);
-      alt+=gBlkAlt('ship',c.shipEarliest,c.altArrive);
-      alt+=gBlkAlt('arrive',c.altArrive,c.launch);
-      if(p.type==='A'||c.peakStart>c.launch)alt+=gBlkAlt('warm',c.launch,c.peakStart,p.type==='A'?'蓄势':'常态销售');
-      alt+=gBlkAlt('peak',c.peakStart,c.peakEnd,p.type==='B'?'销售窗口':'旺季');
+      if(ganttVisible(TODAY))blks+='<div class="today-line" style="left:'+todayX+'%"></div>';
+      let alt='';
+      if(p.moldType==='new'){
+        const otherRoute=c.supplyRoute==='stock'?'mold':'stock',other=calcBackward(p,{...getScheduleOptions(p),supplyRoute:otherRoute});
+        alt='<div class="alt-label">对比：'+(otherRoute==='stock'?'供应商现货':'需开模生产')+' · 共同调研、同一最晚上架日</div>';
+        preShipStages(p,other).forEach(s=>{alt+=gBlkAlt(s.key,s.s,s.e,s.label);});
+        alt+=gBlkAlt('ship',other.ship,other.arrive)+gBlkAlt('arrive',other.arrive,other.launch);
+      }else{
+        alt='<div class="alt-label">最早发货排期</div>';
+        alt+=gBlkAlt('prod',c.altProdStart,c.shipEarliest);
+        alt+=gBlkAlt('ship',c.shipEarliest,c.altArrive);
+        alt+=gBlkAlt('arrive',c.altArrive,c.launch);
+      }
       const selected=focusedProductId===p.id;
-      html+='<div class="lane'+(dimmed?' dimmed':'')+(monthFilter?' has-badge':'')+(selected?' selected expanded':'')+'" data-pid="'+p.id+'"><div class="pcol"><div class="pname-row"><span class="pname" title="'+p.name+'">'+p.name+'</span>'+productTypeBadge(p)+'<span class="expand">'+(selected?'▴':'▾')+'</span></div><span class="ptype">'+productMeta+'</span>'+(badge?badge:'')+'</div><div class="tcol"><div class="grid-bg" style="grid-template-columns:repeat('+monthCount+',1fr)">'+('<div></div>'.repeat(monthCount))+'</div>'+blks+'<div class="bar-alt">'+alt+'</div></div></div>';
+      const grid='<div class="grid-bg">'+axisMonths.map(m=>'<div style="left:'+m.right+'%"></div>').join('')+'</div>';
+      const routeChip=p.moldType==='new'?'<span class="supply-chip '+c.supplyRoute+'" title="计划供货路径，供应商库存与交期仍需确认">'+(c.supplyRoute==='stock'?'现货':'开模')+'</span>':'';
+      html+='<div class="lane'+(dimmed?' dimmed':'')+(monthFilter?' has-badge':'')+(selected?' selected expanded':'')+'" data-pid="'+p.id+'"><div class="pcol"><div class="pname-row"><span class="pname" title="'+p.name+'">'+p.name+'</span>'+productTypeBadge(p)+routeChip+'<span class="expand">'+(selected?'▴':'▾')+'</span></div><span class="ptype">'+productMeta+'</span>'+(badge?badge:'')+'</div><div class="tcol">'+grid+blks+'<div class="bar-alt">'+alt+'</div>'+(selected?ganttZoomButtons(p):'')+'</div></div>';
       if(selected)html+=renderProductTrend(p);
     });
   });
   if(!html)html='<div style="padding:30px;text-align:center;color:var(--tx3);font-size:12px;">请至少选择一个类目</div>';
+  html+='<div class="gantt-filler"><div class="pcol">'+(fps.length?'当前筛选产品已全部展示':'')+'</div><div class="tcol"><div class="grid-bg">'+axisMonths.map(m=>'<div style="left:'+m.right+'%"></div>').join('')+'</div>'+ganttMonthFocusBand()+'</div></div>';
   document.getElementById('lanes').innerHTML=html;
   document.querySelectorAll('#lanes .lane').forEach(l=>{
     l.querySelector('.pcol').onclick=()=>{
       const id=Number(l.dataset.pid);
+      if(focusedProductId!==id)ganttZoomModes[id]='all';
       focusedProductId=focusedProductId===id?null:id;
       renderGantt();
     };
+  });
+  document.querySelectorAll('#lanes [data-gantt-zoom]').forEach(button=>{
+    button.onclick=e=>{
+      e.stopPropagation();
+      ganttZoomModes[button.dataset.pid]=button.dataset.ganttZoom;
+      focusedProductId=Number(button.dataset.pid);
+      renderGantt();
+    };
+  });
+  document.querySelectorAll('#lanes [data-supply-route]').forEach(button=>{
+    button.onclick=()=>saveSupplyRoute(products.find(p=>p.id===Number(button.dataset.pid)),button.dataset.supplyRoute);
   });
   const close=document.querySelector('#lanes .trend-close');
   if(close)close.onclick=()=>{focusedProductId=null;renderGantt();};
@@ -1259,12 +1647,12 @@ function renderProductTrend(p){
   const px=d=>L+pct(d)*PW/100,py=v=>T+(100-v)*PH/100;
   const path=monthList.map((m,i)=>(i?'L':'M')+px(m.d).toFixed(1)+' '+py(trend[m.d.getMonth()]).toFixed(1)).join(' ');
   const grid=[0,50,100].map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#e6e4dc"/><text x="29" y="'+(py(v)+4)+'" text-anchor="end" fill="#888780" font-size="11">'+v+'</text>').join('');
-  const ticks=monthList.map((m,i)=>i%2===0||m.d.getMonth()===0?'<text x="'+px(m.d)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>':'').join('');
+  const ticks=monthList.map((m,i)=>i%2===0?'<text x="'+px(m.d)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>':'').join('');
   const points=monthList.map(m=>'<circle cx="'+px(m.d)+'" cy="'+py(trend[m.d.getMonth()])+'" r="2.8" fill="'+cat.color+'"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 类目流量 '+trend[m.d.getMonth()]+'/100</title></circle>').join('');
   let monthBand='';
   if(monthFilter){
     const ms=new Date(monthFilter.y,monthFilter.m,1),me=new Date(monthFilter.y,monthFilter.m+1,1);
-    monthBand='<rect x="'+px(ms)+'" y="'+T+'" width="'+(px(me)-px(ms))+'" height="'+PH+'" fill="#378ADD" opacity=".14"/>';
+    monthBand='<rect x="'+px(ms)+'" y="'+T+'" width="'+(px(me)-px(ms))+'" height="'+PH+'" fill="#D38A25" opacity=".14"/>';
   }
   const peakX=px(c.peakStart),peakW=Math.max(0,px(c.peakEnd)-peakX);
   const productBand='<rect x="'+peakX+'" y="'+T+'" width="'+peakW+'" height="'+PH+'" fill="#F0997B" opacity=".16"/>';
@@ -1282,7 +1670,8 @@ function renderProductTrend(p){
   const source=importedTrend[cat.id]?'已导入':'预设';
   const note=p.type==='B'?'老品销售窗口来自计划字段，不能认定为产品实际旺季。':'产品窗口依据节日锚点和计划日期填写，未由流量曲线自动计算。';
   const recommendation=suggestion?'<div><b>建议重点销售期：'+suggestion.label+'</b> · '+suggestion.basis+' · 待产品数据验证。原计划窗口及补货排期保持不变。</div>':'';
-  return '<div class="trend-detail"><div class="trend-head"><span>'+p.name+' · 流量趋势与计划窗口</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">调整排期</button><button type="button" class="trend-close">关闭 ×</button></div></div><div class="trend-sub">'+cat.name+'类目'+source+'流量 · 相对值 0–100 · '+(monthFilter?'所选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月':'未选择月份')+'</div><svg role="img" aria-label="'+cat.name+'类目趋势、产品计划窗口、'+(suggestion?'建议重点销售月份、':'')+'所选月份和美国市场今日标记" viewBox="0 0 '+W+' '+H+'">'+grid+suggestionBand+productBand+monthBand+'<path d="'+path+'" fill="none" stroke="'+cat.color+'" stroke-width="2.2"/>'+points+today+ticks+'</svg><div class="trend-legend">● 类目流量趋势　'+(suggestion?'<span style="color:#3B6D11">▨ 建议重点销售月</span>　':'')+'<span style="color:#378ADD">▨ 所选月份</span>　<span style="color:#E24B4A">│ '+(marketZone==='east'?'美东':'美西')+'今日 '+fmtFull(TODAY)+'</span>　<span style="color:#993C1D">▨ '+(p.type==='B'?'补货':'旺季')+'计划窗口</span></div><div class="trend-note">'+recommendation+note+' 暂无该产品独立流量数据。</div></div>';
+  const routeBar=p.moldType==='new'?'<div class="supply-route-bar"><strong>新品供货路径</strong>'+[['mold','需开模生产'],['stock','供应商现货']].map(([key,label])=>'<button type="button" class="route-button '+key+'" data-supply-route="'+key+'" data-pid="'+p.id+'" aria-pressed="'+(c.supplyRoute===key)+'">'+label+'</button>').join('')+'<span>计划路径 · 两条路线共用7天市场调研；供应商库存与交期待确认</span><em class="route-status" role="status"></em></div>':'';
+  return '<div class="trend-detail">'+routeBar+'<div class="trend-head"><span>'+p.name+' · 流量趋势与计划窗口</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">调整排期</button><button type="button" class="trend-close">关闭 ×</button></div></div><div class="trend-sub">'+cat.name+'类目'+source+'流量 · 相对值 0–100 · '+(monthFilter?'所选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月':'未选择月份')+'</div><svg role="img" aria-label="'+cat.name+'类目趋势、产品计划窗口、'+(suggestion?'建议重点销售月份、':'')+'所选月份和美国市场今日标记" viewBox="0 0 '+W+' '+H+'">'+grid+suggestionBand+productBand+monthBand+'<path d="'+path+'" fill="none" stroke="'+cat.color+'" stroke-width="2.2"/>'+points+today+ticks+'</svg><div class="trend-legend">● 类目流量趋势　'+(suggestion?'<span style="color:#3B6D11">▨ 建议重点销售月</span>　':'')+'<span style="color:#A86611">▨ 所选月份</span>　<span style="color:#E24B4A">│ '+(marketZone==='east'?'美东':'美西')+'今日 '+fmtFull(TODAY)+'</span>　<span style="color:#993C1D">▨ '+(p.type==='B'?'补货':'旺季')+'计划窗口</span></div><div class="trend-note">'+recommendation+note+' 暂无该产品独立流量数据。</div></div>';
 }
 
 let scheduleRevision=0;
@@ -1313,6 +1702,22 @@ async function loadScheduleOverrides(){
     refreshScheduleViews();
   }catch(e){scheduleApiReady=false;}
 }
+async function saveSupplyRoute(p,route){
+  if(!p||p.moldType!=='new'||!['stock','mold'].includes(route)||p.calc.supplyRoute===route)return;
+  const status=document.querySelector('#lanes .route-status');
+  if(!scheduleApiReady){if(status)status.textContent='排期保存服务未连接，请刷新后重试';return;}
+  if(status)status.textContent='正在保存并重算…';
+  try{
+    const options={...getScheduleOptions(p),supplyRoute:route};
+    const response=await fetch('/api/schedules/'+p.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseRevision:scheduleRevision,options})});
+    const saved=await response.json();
+    if(!response.ok)throw new Error(response.status===409?'排期已被其他浏览器修改，请刷新后重试':saved.error||'保存失败');
+    scheduleRevision=saved.revision;
+    p.scheduleOverride=saved.schedules[String(p.id)]||null;
+    p.calc=calcBackward(p);
+    refreshScheduleViews();
+  }catch(error){if(status)status.textContent=error.message;}
+}
 function openScheduleModal(p){
   if(!p)return;
   scheduleProduct=p;
@@ -1326,10 +1731,10 @@ function openScheduleModal(p){
   scheduleFields.salesStart.value=current.salesStart;
   scheduleFields.salesEnd.value=current.salesEnd;
   schedulePreviousLaunch=current.targetLaunch;
-  scheduleSwitches.mold.checked=p.moldType==='new'&&(current.moldMin!==base.moldMin||current.moldMax!==base.moldMax);
+  scheduleSwitches.mold.checked=p.moldType==='new'&&current.supplyRoute==='mold'&&(current.moldMin!==base.moldMin||current.moldMax!==base.moldMax);
   scheduleSwitches.ship.checked=current.shipWindow!==base.shipWindow;
   scheduleSwitches.buffer.checked=current.arrivalBuffer!==base.arrivalBuffer;
-  document.getElementById('schedule-mold-field').style.display=p.moldType==='new'?'':'none';
+  document.getElementById('schedule-mold-field').style.display=p.moldType==='new'&&current.supplyRoute==='mold'?'':'none';
   document.getElementById('schedule-sales-field').style.display=p.moldType==='reorder'?'':'none';
   document.getElementById('schedule-restore').style.display=p.scheduleOverride?'':'none';
   document.getElementById('schedule-save-status').textContent=scheduleApiReady?'预览不会修改看板':'仅可预览：排期保存服务未连接';
@@ -1346,8 +1751,9 @@ function readScheduleDraft(){
   const p=scheduleProduct,base=getScheduleOptions(p,null);
   return{
     targetLaunch:scheduleFields.launch.value,
-    moldMin:p.moldType==='new'&&scheduleSwitches.mold.checked?Number(scheduleFields.moldMin.value):base.moldMin,
-    moldMax:p.moldType==='new'&&scheduleSwitches.mold.checked?Number(scheduleFields.moldMax.value):base.moldMax,
+    supplyRoute:getScheduleOptions(p).supplyRoute,
+    moldMin:p.moldType==='new'&&getScheduleOptions(p).supplyRoute==='mold'&&scheduleSwitches.mold.checked?Number(scheduleFields.moldMin.value):base.moldMin,
+    moldMax:p.moldType==='new'&&getScheduleOptions(p).supplyRoute==='mold'&&scheduleSwitches.mold.checked?Number(scheduleFields.moldMax.value):base.moldMax,
     shipWindow:scheduleSwitches.ship.checked?Number(scheduleFields.shipWindow.value):base.shipWindow,
     arrivalBuffer:scheduleSwitches.buffer.checked?Number(scheduleFields.arrivalBuffer.value):base.arrivalBuffer,
     salesStart:p.moldType==='reorder'?scheduleFields.salesStart.value:base.salesStart,
@@ -1371,18 +1777,18 @@ function renderScheduleComparison(p,original,draft){
   const scale=d=>Math.max(0,Math.min(100,(d-axisStart)/(axisEnd-axisStart)*100));
   const seg=(label,a,b,cls='')=>{const left=scale(a),width=scale(b)-left;return width>0?'<span class="schedule-segment '+cls+'" style="left:'+left+'%;width:'+width+'%" title="'+label+' '+fmtFull(a)+'→'+fmtFull(b)+'">'+label+'</span>':'';};
   const range=(a,b,cls='')=>'<span class="schedule-range '+cls+'" style="left:'+scale(a)+'%;width:'+Math.max(0,scale(b)-scale(a))+'%"></span>';
-  const row=(c,label,cls)=>'<div class="schedule-row '+cls+'"><span class="schedule-row-label">'+label+'</span><div class="schedule-track">'+(p.moldType==='new'?range(c.moldEarliest,c.moldStart):'')+(p.moldType==='new'?seg('开发',c.devStart,c.sampleStart)+seg('打样',c.sampleStart,c.moldStart)+seg('开模',c.moldStart,c.prodRealStart,'mold'):'')+seg('生产',c.prodRealStart,c.ship)+seg('海运',c.ship,c.arrive,'ship')+seg('到港上架',c.arrive,c.launch,'arrive')+(p.type==='A'||c.peakStart>c.launch?seg(p.type==='A'?'蓄势':'常态销售',c.launch,c.peakStart,'arrive'):'')+seg(p.type==='A'?'旺季':'销售窗口',c.peakStart,c.peakEnd,'peak')+range(c.shipEarliest,c.ship,'ship-range')+seg('早产',c.altProdStart,c.shipEarliest,'alt')+seg('早发',c.shipEarliest,c.altArrive,'ship alt')+seg('早到港',c.altArrive,c.launch,'arrive alt')+'</div></div>';
+  const row=(c,label,cls)=>'<div class="schedule-row '+cls+'"><span class="schedule-row-label">'+label+'</span><div class="schedule-track">'+(p.moldType==='new'&&c.supplyRoute==='mold'?range(c.moldEarliest,c.moldStart):'')+preShipStages(p,c).map(s=>seg(s.label,s.s,s.e,s.key)).join('')+seg('海运',c.ship,c.arrive,'ship')+seg('到港上架',c.arrive,c.launch,'arrive')+(p.type==='A'||c.peakStart>c.launch?seg(p.type==='A'?'蓄势':'常态销售',c.launch,c.peakStart,'arrive'):'')+seg(p.type==='A'?'旺季':'销售窗口',c.peakStart,c.peakEnd,'peak')+range(c.shipEarliest,c.ship,'ship-range')+seg('早产',c.altProdStart,c.shipEarliest,'alt')+seg('早发',c.shipEarliest,c.altArrive,'ship alt')+seg('早到港',c.altArrive,c.launch,'arrive alt')+'</div></div>';
   let ticks='',index=0;
   for(let d=new Date(axisStart);d<axisEnd;d.setMonth(d.getMonth()+1),index++)if(index%2===0)ticks+='<span style="left:'+scale(d)+'%">'+d.getFullYear()+'/'+(d.getMonth()+1)+'</span>';
   document.getElementById('schedule-axis').innerHTML=ticks;
   document.getElementById('schedule-comparison').innerHTML=row(original,'原排期','original')+row(draft,'调整后','adjusted');
   const milestone=(label,a,b)=>'<div><b>'+label+'</b>原 '+fmt(a)+' → <em>'+fmt(b)+'</em></div>';
-  document.getElementById('schedule-milestones').innerHTML=(p.moldType==='new'?milestone('最晚开模',original.moldStart,draft.moldStart):milestone('补货确认',original.prodRealStart,draft.prodRealStart))+milestone('最早发货',original.shipEarliest,draft.shipEarliest)+milestone('最晚发货',original.ship,draft.ship)+milestone('到港',original.arrive,draft.arrive)+milestone('最晚上架',original.launch,draft.launch)+milestone(p.type==='A'?'旺季开始':'销售窗口开始',original.peakStart,draft.peakStart);
+  document.getElementById('schedule-milestones').innerHTML=(p.moldType==='new'?original.supplyRoute==='stock'?milestone('最晚下单',original.prodRealStart,draft.prodRealStart):milestone('最晚开模',original.moldStart,draft.moldStart):milestone('补货确认',original.prodRealStart,draft.prodRealStart))+milestone('最早发货',original.shipEarliest,draft.shipEarliest)+milestone('最晚发货',original.ship,draft.ship)+milestone('到港',original.arrive,draft.arrive)+milestone('最晚上架',original.launch,draft.launch)+milestone(p.type==='A'?'旺季开始':'销售窗口开始',original.peakStart,draft.peakStart);
 }
 function renderSchedulePreview(){
   if(!scheduleProduct)return;
   const p=scheduleProduct,base=getScheduleOptions(p,null);
-  scheduleFields.moldMin.disabled=scheduleFields.moldMax.disabled=!scheduleSwitches.mold.checked||p.moldType!=='new';
+  scheduleFields.moldMin.disabled=scheduleFields.moldMax.disabled=!scheduleSwitches.mold.checked||p.moldType!=='new'||getScheduleOptions(p).supplyRoute!=='mold';
   scheduleFields.shipWindow.disabled=!scheduleSwitches.ship.checked;
   scheduleFields.arrivalBuffer.disabled=!scheduleSwitches.buffer.checked;
   const opts=readScheduleDraft(),error=validateScheduleDraft(p,opts),errorBox=document.getElementById('schedule-error'),apply=document.getElementById('schedule-apply');
@@ -1420,11 +1826,12 @@ Object.values(scheduleFields).forEach(field=>field.addEventListener('input',()=>
   renderSchedulePreview();
 }));
 Object.values(scheduleSwitches).forEach(field=>field.addEventListener('change',renderSchedulePreview));
-document.getElementById('schedule-select-all').onclick=()=>{if(scheduleProduct?.moldType==='new')scheduleSwitches.mold.checked=true;scheduleSwitches.ship.checked=true;scheduleSwitches.buffer.checked=true;renderSchedulePreview();};
+document.getElementById('schedule-select-all').onclick=()=>{if(scheduleProduct?.moldType==='new'&&getScheduleOptions(scheduleProduct).supplyRoute==='mold')scheduleSwitches.mold.checked=true;scheduleSwitches.ship.checked=true;scheduleSwitches.buffer.checked=true;renderSchedulePreview();};
 document.getElementById('schedule-apply').onclick=()=>{const opts=readScheduleDraft();if(!validateScheduleDraft(scheduleProduct,opts))persistSchedule('PUT',opts);};
 document.getElementById('schedule-restore').onclick=()=>persistSchedule('DELETE');
 function gBlk(key,s,e,label=stageLabels[key]){
-  const st=stageStyles[key];const l=pct(s),w=pct(e)-pct(s);
+  if(e<=ganttAxisStart||s>=ganttAxisEnd)return '';
+  const st=stageStyles[key],l=ganttPct(s),w=ganttPct(e)-l;
   if(w<=0)return '';
   const days=daysBetween(s,e);
   let cls='blk';
@@ -1432,12 +1839,18 @@ function gBlk(key,s,e,label=stageLabels[key]){
     const inM=rangeOverlapsMonth(s,e);
     cls+=inM?' seg-in':' seg-out';
   }
-  return '<div class="'+cls+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' '+fmt(s)+'→'+fmt(e)+' · '+days+'天">'+label+'</div>';
+  if(ganttFocusedId!==null&&w<4)cls+=' compact';
+  const short={research:'调研',wait:'观察',dev:'ID',sample:'确认',mold:'开模',prod:'生产',stock:'备货',ship:'海运',arrive:'上架',warm:'蓄势',peak:'旺季'};
+  const text=ganttFocusedId!==null&&w<9?(short[key]||label):label;
+  return '<div class="'+cls+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' · '+fmtFull(s)+'起 · '+days+'天">'+text+'</div>';
 }
 function gBlkAlt(key,s,e,label=stageLabels[key]){
-  const st=stageStyles[key];const l=pct(s),w=pct(e)-pct(s);
+  if(e<=ganttAxisStart||s>=ganttAxisEnd)return '';
+  const st=stageStyles[key],l=ganttPct(s),w=ganttPct(e)-l;
   if(w<=0)return '';
-  return '<div class="alt-blk" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' '+fmt(s)+'→'+fmt(e)+'">'+label+'</div>';
+  const short={research:'调研',wait:'观察',dev:'ID',sample:'确认',mold:'开模',prod:'生产',stock:'备货',ship:'海运',arrive:'上架',warm:'蓄势',peak:'旺季'};
+  const text=ganttFocusedId!==null&&w<9?(short[key]||label):label;
+  return '<div class="alt-blk'+(ganttFocusedId!==null&&w<4?' compact':'')+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' · '+fmtFull(s)+'起 · '+daysBetween(s,e)+'天">'+text+'</div>';
 }
 function renderShipAlert(){
   const fps=filteredProducts();
@@ -1470,10 +1883,11 @@ const HCATS=[
   {key:'season',label:'季节需求窗口',color:'#3B6D11',bg:'#EAF3DE'},
 ];
 function getHolidayProducts(h){
-  if(h.dStart&&h.dEnd){
+  if(h.cat==='season'&&h.dStart&&h.dEnd){
     return filteredProducts().filter(p=>p.calc.peakStart<=h.dEnd&&p.calc.peakEnd>=h.dStart);
   }
-  return filteredProducts().filter(p=>p.type==='A'&&p.anchor===h.l&&p.calc.peakStart.getFullYear()===h.d.getFullYear()&&Math.abs(daysBetween(h.d,p.calc.peakStart))<=90);
+  const anchorDate=h.d||h.dStart;
+  return filteredProducts().filter(p=>p.type==='A'&&p.anchor===h.l&&p.calc.peakStart.getFullYear()===anchorDate.getFullYear()&&Math.abs(daysBetween(anchorDate,p.calc.peakStart))<=90);
 }
 const opportunityEvidence={
   holiday:{label:'节日与纪念日',checks:['产品是否有节日使用或礼赠场景','节日前产品级搜索、成交是否连续增长','竞争、利润和开发工期是否允许提前上架'],rule:'场景、需求和可行性均成立后，按该产品的目标上架日倒排。'},
@@ -1489,10 +1903,13 @@ function getRollingProducts(){return filteredProducts().filter(p=>p.type==='B');
 
 let monthFilter=null;
 const activeMarketBases=new Set(HCATS.map(c=>c.key));
-function marketNodesForMonth(month){
+function marketNodesForMonth(month,listed=leftMarketEvents()){
   const y=month.d.getFullYear(),m=month.d.getMonth();
   const start=new Date(y,m,1),end=new Date(y,m+1,0,23,59,59);
-  return holidays.filter(h=>{
+  return listed.filter(h=>{
+    if(h.l==='圣帕特里克节')return false;
+    if(h.reference&&(!showMarketReferences||h.dStart.getFullYear()!==y||h.dStart.getMonth()!==m))return false;
+    if(h.scope&&!h.scope.some(id=>selectedCats.has(id)))return false;
     if(!activeMarketBases.has(h.cat))return false;
     if(h.d)return h.d>=start&&h.d<=end;
     return h.dStart&&h.dEnd&&h.dStart<=end&&h.dEnd>=start;
@@ -1508,18 +1925,20 @@ function marketDayLabel(h){
   return days>0?'还有'+days+'天':days<0?'已过'+Math.abs(days)+'天':'今天';
 }
 function renderGanttLeft(){
+  const listed=leftMarketEvents();
   let html='<div class="market-head"><div class="gl-cal-title">月份</div><div class="gl-title">市场节点（排期依据）</div></div>';
   html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月 · 点此清除':'节点直接展示 · 点月份仅筛选右侧排期')+'</div>';
   html+='<div class="market-bases">';
   HCATS.forEach(c=>{const on=activeMarketBases.has(c.key);html+='<button type="button" class="market-basis'+(on?'':' off')+'" data-basis="'+c.key+'" aria-pressed="'+on+'" style="border-color:'+c.color+';color:'+c.color+';background:'+c.bg+'">'+c.label+'</button>';});
-  html+='</div>';
+  html+='</div><button type="button" class="market-reference-toggle" aria-pressed="'+showMarketReferences+'">'+(showMarketReferences?'隐藏待确认参考与候选窗口':'显示待确认参考与候选窗口')+'</button>';
+  html+='<div class="market-pending">'+(showMarketReferences?'候选需求窗口需产品数据验证；平台参考窗口待官方确认，不直接作为倒排锚点。':pendingMarketMarkup(pendingMarketEvents(new Set(monthList.map(m=>m.d.getFullYear())))))+'</div>';
   monthList.forEach(month=>{
     const y=month.d.getFullYear(),m=month.d.getMonth();
     if(month===monthList[0]||m===0)html+='<div class="market-year">'+y+'年</div>';
-    const nodes=marketNodesForMonth(month);
+    const nodes=marketNodesForMonth(month,listed);
     const isActive=monthFilter&&monthFilter.y===y&&monthFilter.m===m;
     const nodeNames=nodes.map(n=>n.h.l).join('、');
-    const season=nodes.find(n=>n.h.dStart&&n.h.dEnd)?.h;
+    const season=nodes.find(n=>!n.h.reference&&n.h.cat==='season'&&n.h.dStart&&n.h.dEnd)?.h;
     const seasonFirst=season&&season.dStart.getFullYear()===y&&season.dStart.getMonth()===m;
     const seasonLast=season&&season.dEnd.getFullYear()===y&&season.dEnd.getMonth()===m;
     html+='<div class="market-row'+(isActive?' active':'')+'">';
@@ -1527,17 +1946,17 @@ function renderGanttLeft(){
     html+='<div class="market-summary direct'+(season?' season-span':'')+(seasonFirst?' season-first':'')+(seasonLast?' season-last':'')+'">';
     if(!nodes.length)html+='<div class="empty-node">—</div>';
     nodes.forEach(({h,date})=>{
-      if(h.dStart&&!seasonFirst&&!seasonLast)return;
+      if(!h.reference&&h.cat==='season'&&!seasonFirst&&!seasonLast)return;
       const c=HCATS.find(x=>x.key===h.cat),ps=getHolidayProducts(h);
-      const dateText=h.dStart&&h.dEnd?fmt(h.dStart)+'—'+fmt(h.dEnd):fmtFull(h.d);
-      const seasonEnd=h.dStart&&seasonLast&&!seasonFirst;
+      const dateText=h.reference?h.when:h.dStart&&h.dEnd?fmt(h.dStart)+'—'+fmt(h.dEnd):fmtFull(h.d);
+      const seasonEnd=h.cat==='season'&&seasonLast&&!seasonFirst;
       const shownDate=seasonEnd?h.dEnd:date;
       const shownTitle=seasonEnd?h.l+'结束':h.l;
-      const detail=h.dStart?dateText+' · 共'+(daysBetween(h.dStart,h.dEnd)+1)+'天':marketDayLabel(h);
-      html+='<div class="market-node direct'+(h.dStart?(seasonEnd?' season-end':' season-start'):'')+'" data-hidx="'+holidays.indexOf(h)+'" style="border-color:'+c.color+';color:'+c.color+'" title="'+c.label+' · '+dateText+'"><div class="node-main"><span class="node-date">'+fmt(shownDate)+'</span><span class="node-title" title="'+shownTitle+'">'+shownTitle+'</span>'+(!seasonEnd&&ps.length?'<span class="node-toggle" title="查看关联产品">▸ '+ps.length+'品</span>':'')+'</div><span class="node-days">'+detail+'</span></div>';
+      const detail=h.reference?h.detail:h.dStart?dateText+' · 共'+(daysBetween(h.dStart,h.dEnd)+1)+'天':marketDayLabel(h);
+      html+='<div class="market-node direct'+(h.reference?' reference':'')+(h.cat==='season'&&!h.reference?(seasonEnd?' season-end':' season-start'):'')+'" data-hidx="'+listed.indexOf(h)+'" style="border-color:'+c.color+';color:'+c.color+'" title="'+c.label+' · '+dateText+'"><div class="node-main"><span class="node-date">'+(h.reference?h.when:fmt(shownDate))+'</span><span class="node-title" title="'+shownTitle+'">'+shownTitle+'</span>'+(!seasonEnd&&ps.length?'<span class="node-toggle" title="查看关联产品">▸ '+ps.length+'品</span>':'')+'</div><span class="node-days">'+detail+'</span></div>';
       html+='<div class="market-related">';
       ps.forEach(p=>{html+='<div class="prow" data-pid="'+p.id+'"><span class="pdot" style="background:'+catMap[p.catId].color+'"></span>'+catMap[p.catId].name+'·'+p.name+'</div>';});
-      if(!ps.length)html+='<div class="hrow-empty">'+(h.dStart?'无计划窗口重叠产品':'无明确锚定产品')+'</div>';
+      if(!ps.length)html+='<div class="hrow-empty">'+(h.cat==='season'?'无计划窗口重叠产品':'无明确锚定产品')+'</div>';
       html+='</div>';
     });
     html+='</div>';
@@ -1567,8 +1986,9 @@ function renderGanttLeft(){
       renderGanttLeft();
     };
   });
+  box.querySelector('.market-reference-toggle').onclick=()=>{showMarketReferences=!showMarketReferences;renderGanttLeft();renderCal();};
   box.querySelectorAll('.market-node').forEach(el=>{
-    el.onclick=e=>{if(e.target.classList.contains('node-toggle'))return;openHolidayDrawer(holidays[Number(el.dataset.hidx)]);};
+    el.onclick=e=>{if(e.target.classList.contains('node-toggle'))return;openHolidayDrawer(listed[Number(el.dataset.hidx)]);};
   });
   box.querySelectorAll('.node-toggle').forEach(el=>{
     el.onclick=e=>{
@@ -1589,8 +2009,7 @@ function renderGanttLeft(){
 function getActionChain(p){
   const c=p.calc;
   const segs=[
-    ...(p.moldType==='new'?[{stage:'开发启动',date:c.devStart,s:c.devStart,e:c.sampleStart},{stage:'打样启动',date:c.sampleStart,s:c.sampleStart,e:c.moldStart},{stage:'开模启动',date:c.moldStart,s:c.moldEarliest,e:c.prodRealStart}]:[]),
-    {stage:p.moldType==='new'?'生产启动':'补货确认·生产启动',date:c.prodRealStart,s:c.prodRealStart,e:c.ship},
+    ...preShipStages(p,c).filter(s=>s.key!=='wait').map(s=>({stage:s.label+'启动',date:s.s,s:s.s,e:s.e})),
     {stage:'最晚发货截止',date:c.ship,s:c.ship,e:c.arrive},
     {stage:'到港',date:c.arrive,s:c.arrive,e:c.launch},
     ...(p.type==='A'?[{stage:'上架',date:c.launch,s:c.launch,e:c.peakStart},{stage:'旺季开始',date:c.peakStart,s:c.peakStart,e:c.peakEnd,anchor:true}]:c.peakStart>c.launch?[{stage:'上架·常态销售',date:c.launch,s:c.launch,e:c.peakStart},{stage:'重点销售窗口开始',date:c.peakStart,s:c.peakStart,e:c.peakEnd}]:[{stage:'上架·销售窗口开始',date:c.launch,s:c.launch,e:c.peakEnd}]),
@@ -1618,7 +2037,7 @@ function renderChain(p){
   });
   h+='</div>';
   h+='<div style="font-size:10px;color:var(--tx3);margin:6px 0 2px;padding-left:16px;line-height:1.5">最晚发货截止 = 上架 '+fmt(c.launch)+' − '+c.arrivalBuffer+'天缓冲 − '+c.shipDays+'天海运 = <b style="color:#854F0B">'+fmt(c.ship)+'</b> · 最早可发 '+fmt(c.shipEarliest)+'（'+c.shipWindow+'天窗口）</div>';
-  if(p.moldType==='new')h+='<div style="font-size:10px;color:var(--tx3);margin:2px 0 2px;padding-left:16px;line-height:1.5">开模窗口 = 生产 '+fmt(c.prodRealStart)+' − '+c.moldMax+'~'+c.moldMin+'天 · 最早开模 <b style="color:#854F0B">'+fmt(c.moldEarliest)+'</b> · 最晚开模 <b style="color:#854F0B">'+fmt(c.moldStart)+'</b>（'+(c.moldMax-c.moldMin)+'天窗口）</div>';
+  if(p.moldType==='new')h+='<div style="font-size:10px;color:var(--tx3);margin:2px 0 2px;padding-left:16px;line-height:1.5">'+(c.supplyRoute==='stock'?'现货计划：共同市场调研7天 · 样品确认7天 · 下单至可发货30天。库存与交期待供应商确认。':'开模窗口 = 生产 '+fmt(c.prodRealStart)+' − '+c.moldMax+'~'+c.moldMin+'天 · 最早开模 <b style="color:#854F0B">'+fmt(c.moldEarliest)+'</b> · 最晚开模 <b style="color:#854F0B">'+fmt(c.moldStart)+'</b>（'+(c.moldMax-c.moldMin)+'天窗口）')+'</div>';
   const cur=chain.find(n=>n.status==='current');
   let tip;
   if(cur)tip='当前处于【'+cur.stage+'】'+cur.info.replace(/^当前 · /,'')+'，按进度推进。';
@@ -1628,7 +2047,7 @@ function renderChain(p){
 }
 
 function openHolidayDrawer(h){
-  const isSeason=!!(h.dStart&&h.dEnd);
+  const isSeason=h.cat==='season'&&!!(h.dStart&&h.dEnd);
   const d=h.d||h.dStart;
   const days=daysBetween(TODAY,d);
   const dayLab=isSeason?(days>0?'还有'+days+'天开始':daysBetween(h.dEnd,TODAY)>0?'已结束'+daysBetween(h.dEnd,TODAY)+'天':'进行中·还有'+daysBetween(TODAY,h.dEnd)+'天'):(days>0?'还有'+days+'天':days<0?'已过'+Math.abs(days)+'天':'今天');
@@ -1637,7 +2056,8 @@ function openHolidayDrawer(h){
   const bg={holiday:'#E6F1FB',retail:'#FCEBEB',platform:'#FAEEDA',season:'#EAF3DE'}[h.cat]||'#F1EFE8';
   const ps=getHolidayProducts(h);
   let html=renderDrawerHead(h.l,cv,bg,'');
-  html+='<div class="dd-body"><div class="dd-anchor">'+(isSeason?fmtFull(h.dStart)+'—'+fmtFull(h.dEnd):fmtFull(d)+'（周'+wd+'）')+' · '+dayLab+' · '+(isSeason?'季节需求窗口':'市场节点')+'</div>';
+  html+='<div class="dd-body"><div class="dd-anchor">'+(h.reference?h.when+' · '+h.detail:isSeason?fmtFull(h.dStart)+'—'+fmtFull(h.dEnd):fmtFull(d)+'（周'+wd+'）')+(h.reference?'':' · '+dayLab)+' · '+(isSeason?'季节需求窗口':'市场节点')+'</div>';
+  if(h.status==='官方确认'&&h.source)html+='<div style="font-size:12px;color:#854F0B;margin:4px 0 8px">已确认 · <a href="'+marketEditorEscape(h.source)+'" target="_blank" rel="noopener noreferrer">查看录入来源</a></div>';
   if(!ps.length){
     html+='<div class="dd-sec">'+(isSeason?'暂无计划窗口重叠产品':'暂无明确锚定产品')+'</div><div style="font-size:11px;color:var(--tx3)">当前筛选下'+(isSeason?'无产品计划销售窗口与此季节重叠。':'无产品明确以此节点倒排。')+'可在顶部调整类目筛选。</div>';
   }else{
@@ -1669,7 +2089,7 @@ function closeDrawer(){
   document.getElementById('gd-backdrop').classList.remove('show');
 }
 document.getElementById('gd-backdrop').onclick=closeDrawer;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();if(marketEditorOverlay.classList.contains('show'))closeMarketEditor();}});
 
 let opsChart=null;
 let importedTrend={};
@@ -1853,6 +2273,10 @@ function syncTime(force=false){
   TODAY=next.market.date;
   WORK_TODAY=next.cn.date;
   if(!force&&sameDay(TODAY,oldMarket)&&sameDay(WORK_TODAY,oldWork))return;
+  if(calFollowingToday&&((calRange==='calendar'&&calStart.getFullYear()!==TODAY.getFullYear())||(calRange!=='calendar'&&(calStart.getFullYear()!==TODAY.getFullYear()||calStart.getMonth()!==TODAY.getMonth())))){
+    calStart=calRange==='calendar'?new Date(TODAY.getFullYear(),0,1):new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+    if(calSelectedIndex()<0){calYear=calStart.getFullYear();calMonth=calStart.getMonth();calQuarter=Math.floor(calMonth/3);calLevel='year';}
+  }
   if(sameDay(selectedDate,oldMarket)){
     selectedDate=new Date(TODAY);
     if(calLevel==='day'){
@@ -1879,7 +2303,9 @@ renderCatChips();
 renderCal();
 renderGantt();
 loadScheduleOverrides();
+loadMarketEvents();
 setInterval(loadScheduleOverrides,30000);
+setInterval(loadMarketEvents,30000);
 setInterval(()=>syncTime(),15000);
 </script>
 </body>
