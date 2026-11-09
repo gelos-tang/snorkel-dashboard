@@ -518,25 +518,22 @@
   .dl-order{border-left:2px solid #0F8D70;}
   .dl-order .dl-flag{background:#E1F5EE;color:#075B48;}
   .lane.expanded .dl-mold-win{top:76px;bottom:45px;}
-  .lane.dual-expanded,.lane.has-badge.dual-expanded{height:174px;}
+  .lane.dual-expanded,.lane.has-badge.dual-expanded{height:225px;}
   .lane.dual-expanded .pcol{position:relative;}
-  .dual-exec-labels{position:absolute;left:10px;bottom:11px;display:flex;flex-direction:column;gap:13px;font-size:12px;font-weight:500;}
-  .dual-exec-labels span:first-child{color:#185FA5;}
-  .dual-exec-labels span:last-child{color:#854F0B;}
-  .dual-exec-head{position:absolute;left:0;right:0;top:38px;height:30px;z-index:7;pointer-events:none;}
-  .dual-window{position:absolute;top:0;height:24px;border-radius:3px;min-width:3px;opacity:.85;}
-  .dual-window.order{background:#DCEBFA;border-left:2px solid #185FA5;}
-  .dual-window.ship{background:#D5E8FA;border-left:2px solid #378ADD;}
-  .dual-window.launch{background:#D8F2E8;border-left:2px solid #1D9E75;}
-  .dual-window-label{position:absolute;top:1px;left:4px;white-space:nowrap;font-size:11px;font-weight:500;color:var(--tx1);line-height:20px;}
+  .dual-exec-labels{position:absolute;left:10px;top:85px;display:flex;flex-direction:column;gap:56px;font-size:12px;font-weight:500;}
+  .dual-exec-labels span:first-child{color:#854F0B;}
+  .dual-exec-labels span:last-child{color:#185FA5;}
   .dual-track{position:absolute;left:0;right:0;height:27px;z-index:3;}
-  .dual-track.early{top:76px;}
-  .dual-track.late{top:122px;}
+  .dual-track.late{top:92px;}
+  .dual-track.early{top:172px;}
   .lane.dual-expanded .dual-track .blk{top:0;height:27px;line-height:25px;font-size:11px;}
-  .dual-track.late .blk{filter:saturate(.8);}
-  .dual-divider{position:absolute;left:0;right:0;top:112px;border-top:1px dashed #A7CFC1;z-index:2;pointer-events:none;}
-  .dual-milestone{position:absolute;top:0;bottom:0;width:0;border-left:1px solid #185FA5;z-index:4;pointer-events:none;}
-  .dual-track.late .dual-milestone{border-color:#854F0B;}
+  .dual-track.early .blk{opacity:.82;}
+  .dual-divider{position:absolute;left:0;right:0;top:139px;border-top:1px dashed #A7CFC1;z-index:2;pointer-events:none;}
+  .dual-milestone{position:absolute;top:-9px;height:45px;width:0;border-left:1.5px solid #854F0B;z-index:4;pointer-events:none;}
+  .dual-track.early .dual-milestone{border-color:#185FA5;}
+  .dual-milestone span{position:absolute;top:-17px;left:3px;font-size:11px;line-height:15px;padding:1px 4px;border-radius:2px;background:#FAEEDA;color:#854F0B;white-space:nowrap;font-weight:500;}
+  .dual-track.early .dual-milestone span{background:#DCEBFA;color:#185FA5;}
+  .dual-milestone.lower span{top:32px;}
   .gantt-zoom{position:absolute;z-index:12;right:8px;top:6px;display:flex;gap:3px;padding:3px;background:rgba(255,255,255,.96);border:1px solid var(--bd2);border-radius:6px;box-shadow:0 1px 3px #00000016;}
   .gantt-zoom button{font:inherit;color:var(--tx2);padding:3px 8px;border:1px solid transparent;border-radius:4px;background:transparent;cursor:pointer;white-space:nowrap;}
   .gantt-zoom button[aria-pressed="true"]{background:var(--tx1);color:#fff;border-color:var(--tx1);}
@@ -1603,18 +1600,18 @@ function ganttMonthFocusBand(){
 
 function renderNewDualLane(p,c){
   const early=calcBackward(p,{...getScheduleOptions(p),targetLaunch:planDateString(subDays(c.launch,c.shipWindow))});
-  const windowBand=(key,label,start,end)=>'<div class="dual-window '+key+'" style="left:'+ganttPct(start)+'%;width:'+(ganttPct(end)-ganttPct(start))+'%" title="'+label+' '+fmtFull(start)+'—'+fmtFull(end)+' · '+c.shipWindow+'天"><span class="dual-window-label">'+label+' '+fmt(start)+'—'+fmt(end)+'</span></div>';
   const track=(plan,kind)=>{
     let stages=preShipStages(p,plan);
     if(kind==='late'){
       const first=stages.find(s=>s.key!=='research'&&s.key!=='wait');
       stages=[{key:'research',label:'市场调研',s:early.researchStart,e:early.researchEnd},...(first&&first.s>early.researchEnd?[{key:'wait',label:'等待/复核',s:early.researchEnd,e:first.s}]:[]),...stages.filter(s=>s.key!=='research'&&s.key!=='wait')];
-    }
-    const bars=stages.map(s=>gBlk(s.key,s.s,s.e,s.label)).join('')+gBlk('ship',plan.ship,plan.arrive)+gBlk('arrive',plan.arrive,plan.launch)+(p.type==='A'||plan.peakStart>plan.launch?gBlk('warm',plan.launch,plan.peakStart,p.type==='A'?'蓄势':'常态销售'):'')+gBlk('peak',plan.peakStart,plan.peakEnd,p.type==='B'?'销售窗口':'旺季');
-    const marks=[plan.prodRealStart,plan.ship,plan.launch].filter(ganttVisible).map(d=>'<span class="dual-milestone" style="left:'+ganttPct(d)+'%"></span>').join('');
+    }else stages=stages.filter(s=>s.key!=='research');
+    const bars=stages.map(s=>gBlk(s.key,s.s,s.e,s.label)).join('')+gBlk('ship',plan.ship,plan.arrive)+gBlk('arrive',plan.arrive,plan.launch)+(kind==='late'&&(p.type==='A'||plan.peakStart>plan.launch)?gBlk('warm',plan.launch,plan.peakStart,p.type==='A'?'蓄势':'常态销售'):'')+(kind==='late'?gBlk('peak',plan.peakStart,plan.peakEnd,p.type==='B'?'销售窗口':'旺季'):'');
+    const prefix=kind==='late'?'最晚':'最早';
+    const marks=[['下单',plan.prodRealStart,false],['发货',plan.ship,true],['上架',plan.launch,false]].filter(([,d])=>ganttVisible(d)).map(([label,d,lower])=>'<span class="dual-milestone'+(lower?' lower':'')+'" style="left:'+ganttPct(d)+'%" title="'+prefix+label+' '+fmtFull(d)+'"><span>'+prefix+label+' '+fmt(d)+'</span></span>').join('');
     return '<div class="dual-track '+kind+'">'+bars+marks+'</div>';
   };
-  return '<div class="dual-exec-head">'+windowBand('order','下单',early.prodRealStart,c.prodRealStart)+windowBand('ship','发货',early.ship,c.ship)+windowBand('launch','上架',early.launch,c.launch)+'</div><div class="dual-divider"></div>'+track(early,'early')+track(c,'late');
+  return '<div class="dual-divider"></div>'+track(c,'late')+track(early,'early');
 }
 
 function renderGantt(){
@@ -1694,7 +1691,7 @@ function renderGantt(){
       if(dual){blks=ganttMonthFocusBand()+renderNewDualLane(p,c);if(ganttVisible(TODAY))blks+='<div class="today-line" style="left:'+todayX+'%"></div>';}
       const grid='<div class="grid-bg">'+axisMonths.map(m=>'<div style="left:'+m.right+'%"></div>').join('')+'</div>';
       const routeChip=p.moldType==='new'?'<span class="supply-chip '+c.supplyRoute+'" title="计划供货路径，供应商库存与交期仍需确认">'+(c.supplyRoute==='stock'?'现货':'开模')+'</span>':'';
-      html+='<div class="lane'+(dimmed?' dimmed':'')+(monthFilter?' has-badge':'')+(selected?' selected expanded':'')+(dual?' dual-expanded':'')+'" data-pid="'+p.id+'"><div class="pcol"><div class="pname-row"><span class="pname" title="'+p.name+'">'+p.name+'</span>'+productTypeBadge(p)+routeChip+'<span class="expand">'+(selected?'▴':'▾')+'</span></div><span class="ptype">'+productMeta+'</span>'+(badge?badge:'')+(dual?'<div class="dual-exec-labels"><span>最早执行</span><span>最晚执行</span></div>':'')+'</div><div class="tcol">'+grid+blks+(dual?'':'<div class="bar-alt">'+alt+'</div>')+(selected?ganttZoomButtons(p):'')+'</div></div>';
+      html+='<div class="lane'+(dimmed?' dimmed':'')+(monthFilter?' has-badge':'')+(selected?' selected expanded':'')+(dual?' dual-expanded':'')+'" data-pid="'+p.id+'"><div class="pcol"><div class="pname-row"><span class="pname" title="'+p.name+'">'+p.name+'</span>'+productTypeBadge(p)+routeChip+'<span class="expand">'+(selected?'▴':'▾')+'</span></div><span class="ptype">'+productMeta+'</span>'+(badge?badge:'')+(dual?'<div class="dual-exec-labels"><span>最晚执行 · 完整流程</span><span>最早执行 · 至上架</span></div>':'')+'</div><div class="tcol">'+grid+blks+(dual?'':'<div class="bar-alt">'+alt+'</div>')+(selected?ganttZoomButtons(p):'')+'</div></div>';
       if(selected)html+=renderProductTrend(p);
     });
   });
