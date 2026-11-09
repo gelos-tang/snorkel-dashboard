@@ -7,7 +7,9 @@ const port = Number(process.env.PORT || 8765);
 const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-preview.html']);
 const scheduleFile = path.join(root, 'schedule-overrides.json');
 const marketEventFile = path.join(root, 'market-events.json');
+const trendFile = path.join(root, 'trend-data.json');
 const productIds = new Set(Array.from({ length: 13 }, (_, i) => String(i + 1)));
+const categoryIds = new Set(['snorkel', 'swim', 'heat', 'pumpkin', 'snow', 'ski', 'vacuum']);
 
 function readSchedules() {
   try {
@@ -19,6 +21,42 @@ function readSchedules() {
   return { revision: 0, schedules: {} };
 }
 let scheduleState = readSchedules();
+
+function readTrends() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(trendFile, 'utf8'));
+    if (Number.isInteger(saved.revision) && saved.records && typeof saved.records === 'object' && !Array.isArray(saved.records)) return saved;
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error('Unable to read trend data:', error);
+  }
+  return { revision: 0, updatedAt: '', records: {} };
+}
+let trendState = readTrends();
+
+function validTrendRecord(record) {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return false;
+  if (!['category', 'product'].includes(record.scope) || !Number.isInteger(record.year) || record.year < 2024 || record.year > 2035) return false;
+  if (record.scope === 'category' ? !categoryIds.has(String(record.id)) : !productIds.has(String(record.id))) return false;
+  if (!['traffic', 'search', 'sales'].includes(record.metric) || typeof record.source !== 'string' || !record.source.trim() || record.source.length > 120 || /[<>&]/.test(record.source)) return false;
+  if (!Array.isArray(record.points) || record.points.length < 2 || record.points.length > 366) return false;
+  const dates = new Set();
+  for (const point of record.points) {
+    if (!point || !validDate(point.date) || Number(point.date.slice(0, 4)) !== record.year || !Number.isFinite(point.value) || point.value < 0 || point.value > 1e9 || dates.has(point.date)) return false;
+    dates.add(point.date);
+  }
+  return true;
+}
+function persistTrends(next) {
+  const temp = trendFile + '.' + process.pid + '.tmp';
+  try {
+    fs.writeFileSync(temp, JSON.stringify(next, null, 2) + '\n', 'utf8');
+    fs.renameSync(temp, trendFile);
+    trendState = next;
+  } catch (error) {
+    try { fs.unlinkSync(temp); } catch (_) {}
+    throw error;
+  }
+}
 
 function readMarketEvents() {
   const data = JSON.parse(fs.readFileSync(marketEventFile, 'utf8'));
@@ -98,6 +136,36 @@ function persist(next) {
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/api/trends' && req.method === 'GET') return json(res, 200, trendState);
+  if (url.pathname === '/api/trends' && req.method === 'PUT') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; if (body.length > 524288) req.destroy(); });
+    req.on('end', () => {
+      let payload;
+      try { payload = JSON.parse(body); } catch (_) { return json(res, 400, { error: 'Invalid trend JSON' }); }
+      if (!payload || typeof payload !== 'object') return json(res, 400, { error: 'Invalid trend JSON' });
+      if (payload.baseRevision !== trendState.revision) return json(res, 409, { error: 'Trend data changed in another browser', ...trendState });
+      if (!Array.isArray(payload.records) || !payload.records.length || payload.records.length > 40 || payload.records.some(record => !validTrendRecord(record))) return json(res, 400, { error: 'Invalid trend records' });
+      const records = { ...trendState.records };
+      const keys = new Set();
+      for (const input of payload.records) {
+        const key = input.scope + ':' + input.id + ':' + input.year;
+        if (keys.has(key)) return json(res, 400, { error: 'Duplicate trend record' });
+        keys.add(key);
+        const points = [...input.points].sort((a, b) => a.date.localeCompare(b.date));
+        const previous = records[key];
+        const current = { scope: input.scope, id: String(input.id), year: input.year, metric: input.metric,
+          source: input.source.trim(), points, updatedAt: new Date().toISOString(), version: (previous?.version || 0) + 1 };
+        current.history = previous ? [{ metric: previous.metric, source: previous.source, points: previous.points,
+          updatedAt: previous.updatedAt, version: previous.version }, ...(previous.history || [])].slice(0, 4) : [];
+        records[key] = current;
+      }
+      const next = { revision: trendState.revision + 1, updatedAt: new Date().toISOString(), records };
+      try { persistTrends(next); } catch (error) { console.error(error); return json(res, 500, { error: 'Unable to save trends' }); }
+      return json(res, 200, next);
+    });
+    return;
+  }
   if (url.pathname === '/api/market-events' && req.method === 'GET') {
     try { return json(res, 200, readMarketEvents()); }
     catch (error) { console.error('Unable to read market events:', error); return json(res, 500, { error: 'Unable to read market events' }); }
@@ -148,6 +216,14 @@ http.createServer((req, res) => {
     return;
   }
   const page = url.pathname === '/' ? 'dashboard.html' : url.pathname.slice(1);
+  if (page === 'trend-manager.js') {
+    fs.readFile(path.join(root, page), (error, data) => {
+      if (error) return json(res, 500, { error: 'Unable to read trend manager' });
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(data);
+    });
+    return;
+  }
   if (!pages.has(page)) {
     res.writeHead(404);
     res.end('Not found');

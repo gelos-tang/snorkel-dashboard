@@ -13,3 +13,4 @@ Thumbs.db
 # 日志
 *.log
 /schedule-overrides.json
+/trend-data.json

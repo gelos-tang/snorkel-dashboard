@@ -535,6 +535,33 @@
   .lane.expanded .blk.compact,.lane.expanded .alt-blk.compact{font-size:9px;padding:0 1px;letter-spacing:-.3px;}
   .trend-detail svg text{font-size:14px;}
   @media(max-width:950px){.gd-layout{flex-direction:column;}.gd-left{width:100%;}.gd-right{width:100%;}}
+  .trend-summary{display:none;margin:0 0 10px;padding:9px 12px;font-size:12px;}
+  .trend-summary.show{display:block;}
+  .trend-summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .trend-summary-head strong{font-size:13px;font-weight:500;}
+  .trend-summary-head button,.trend-summary .trend-group button{font:inherit;border:1px solid var(--bd2);border-radius:5px;background:var(--bg);color:var(--tx2);padding:4px 8px;cursor:pointer;}
+  .trend-groups{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;}
+  .trend-group{flex:1 1 215px;padding:7px 9px;background:var(--bg2);border-radius:5px;}
+  .trend-group strong{font-weight:500;}
+  .trend-group small{display:block;color:var(--tx3);font-size:11px;}
+  .trend-group-details{margin-top:5px;padding-top:5px;border-top:1px solid var(--bd);font-size:12px;}
+  .trend-review-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#BA7517;margin-left:5px;vertical-align:middle;}
+  .trend-review-note{margin-top:7px;padding:7px 9px;background:#FAEEDA;color:#6D4710;border-left:3px solid #BA7517;font-size:12px;}
+  .trend-import-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0;}
+  .trend-import-grid label{font-size:12px;color:var(--tx2);display:flex;flex-direction:column;gap:3px;}
+  .trend-import-grid input,.trend-import-grid select{font:inherit;color:var(--tx1);border:1px solid var(--bd2);border-radius:4px;background:var(--bg);padding:5px;min-width:0;}
+  .trend-import-grid .wide{grid-column:span 2;}
+  .trend-import-status{font-size:12px;color:var(--tx2);margin-top:6px;white-space:pre-line;}
+  .trend-import-status.error{color:#A32D2D;}
+  .trend-mapping{display:none;}
+  .trend-mapping.show{display:grid;}
+  .trend-history{display:none;padding:10px 12px;margin-bottom:12px;font-size:12px;}
+  .trend-history.show{display:block;}
+  .trend-history-item{padding:6px 0;border-top:1px solid var(--bd);}
+  .trend-history-item:first-of-type{border-top:0;}
+  .trend-history-item summary{cursor:pointer;font-weight:500;}
+  .trend-history-item p{color:var(--tx3);margin:3px 0 0;}
+  @media(max-width:700px){.trend-import-grid{grid-template-columns:1fr 1fr}.trend-import-grid .wide{grid-column:span 2}}
 </style>
 </head>
 <body>
@@ -592,6 +619,7 @@
   <div id="view-gantt">
     <div class="section-title">产品时间轴 <span class="cnt">左侧市场节点用于排期评估 · 点节点查看关联产品和新品评估 · 新品展示开发链，老品纯返单从补货确认开始 · 点产品行展开双排期与趋势 · 红线=美国市场今天</span></div>
     <div class="card gd-alert" id="gd-alert"></div>
+    <div class="card trend-summary" id="trend-summary"></div>
     <div class="gd-layout">
       <div class="gd-left card" id="gd-left"></div>
       <div class="gd-right">
@@ -608,23 +636,40 @@
 
   <div id="view-ops" style="display:none;">
     <div class="section-title">全年流量趋势 × 运营动作 <span class="cnt">按选中类目 · 下降期触发阶梯降投</span>
+      <select class="chip" id="trend-view-year" aria-label="趋势数据年份"><option value="2026">2026年</option><option value="2027" selected>2027年</option><option value="2028">2028年</option></select>
       <span class="chip" id="import-btn" style="margin-left:auto;cursor:pointer;">导入流量数据</span>
-      <span class="chip" id="reset-trend-btn" style="cursor:pointer;">重置默认</span>
+      <span class="chip" id="trend-history-btn" style="cursor:pointer;">导入记录</span>
+      <span class="chip" id="reset-trend-btn" style="cursor:pointer;">查看预设曲线</span>
     </div>
     <div id="import-area" style="display:none;margin-bottom:12px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:12px;">
-      <div style="font-size:12px;color:var(--tx2);margin-bottom:6px;">粘贴CSV（每行一个类目，格式：类目名,1月,2月,...,12月）：</div>
-      <textarea id="import-csv" rows="5" style="width:100%;font-size:11px;font-family:monospace;border:1px solid var(--bd);border-radius:4px;padding:6px;resize:vertical;" placeholder="浮潜产品,15,20,30,45,70,85,95,90,60,30,18,15&#10;游泳产品,18,22,35,50,72,80,85,75,45,25,18,15"></textarea>
+      <div style="font-size:13px;font-weight:500;">导入趋势数据</div>
+      <div style="font-size:12px;color:var(--tx3);">支持原有“类目名＋12个月数值”格式，也支持自有表格导出的 CSV／TSV。按列映射产品或类目、日期和数值；Excel 请先另存为 CSV。</div>
+      <div class="trend-import-grid">
+        <label>数据年份<input id="import-year" type="number" min="2024" max="2035" value="2027"></label>
+        <label>数据口径<select id="import-metric"><option value="traffic">流量</option><option value="search">搜索量</option><option value="sales">销量</option></select></label>
+        <label class="wide">来源／文件说明<input id="import-source" type="text" maxlength="120" placeholder="例如：品牌分析报表 2027 春季"></label>
+        <label class="wide">CSV／TSV 文件<input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></label>
+      </div>
+      <textarea id="import-csv" rows="5" style="width:100%;font-size:12px;font-family:monospace;border:1px solid var(--bd);border-radius:4px;padding:6px;resize:vertical;" placeholder="类目,日期,流量&#10;浮潜产品,2027-03,30&#10;浮潜产品,2027-04,45"></textarea>
+      <div class="trend-import-grid trend-mapping" id="import-mapping">
+        <label>产品／类目列<select id="import-entity-column"></select></label>
+        <label>日期列<select id="import-date-column"></select></label>
+        <label>数值列<select id="import-value-column"></select></label>
+      </div>
+      <div class="trend-import-status" id="import-status" role="status">先粘贴或选择文件，再点“检查数据”。</div>
       <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <span class="chip active" id="import-confirm" style="cursor:pointer;">确认导入</span>
+        <button type="button" class="chip" id="import-preview">检查数据</button>
+        <button type="button" class="chip active" id="import-confirm" disabled>确认导入并共享</button>
         <span class="chip" id="import-cancel" style="cursor:pointer;">取消</span>
-        <span style="font-size:10px;color:var(--tx3);margin-left:8px;">导入后曲线和阶段判定基于真实数据 · 预设趋势作默认值</span>
+        <span style="font-size:11px;color:var(--tx3);margin-left:8px;">保存后同事约 30 秒内同步；正式产品排期不会自动改变</span>
       </div>
     </div>
+    <div class="card trend-history" id="trend-history"></div>
     <div class="card"><div class="ops-wrap">
       <div class="ops-canvas-wrap">
         <canvas id="opsChart" role="img" aria-label="选中类目全年流量趋势对比">选中类目全年流量趋势折线图</canvas>
       </div>
-      <div class="ops-note">流量数据按类目配置，支持手动导入更新。下降期（峰值后回落）自动触发阶梯降投。</div>
+      <div class="ops-note">预设曲线仅供规划参考。已导入数据会标注来源和更新时间；产品级数据优先，类目趋势只作为参考，不直接改变排期。</div>
       <div id="stage-status" style="margin-top:8px;"></div>
       <div class="stage-cards" id="stage-cards"></div>
     </div></div>
@@ -1640,15 +1685,17 @@ function renderGantt(){
   if(close)close.onclick=()=>{focusedProductId=null;renderGantt();};
   const replan=document.querySelector('#lanes .trend-replan');
   if(replan)replan.onclick=()=>openScheduleModal(products.find(p=>p.id===Number(replan.dataset.pid)));
+  window.TrendManager?.decorateGantt();
 }
 function renderProductTrend(p){
-  const cat=catMap[p.catId],trend=getTrend(cat),c=p.calc;
+  const cat=catMap[p.catId],c=p.calc;
   const W=760,H=185,L=34,R=12,T=17,B=30,PW=W-L-R,PH=H-T-B;
   const px=d=>L+pct(d)*PW/100,py=v=>T+(100-v)*PH/100;
-  const path=monthList.map((m,i)=>(i?'L':'M')+px(m.d).toFixed(1)+' '+py(trend[m.d.getMonth()]).toFixed(1)).join(' ');
+  const trendAt=m=>{const t=window.TrendManager?.getProductMonthly(p,m.d.getFullYear())||getTrend(cat,m.d.getFullYear());return t[m.d.getMonth()];};
+  const path=monthList.map((m,i)=>(i?'L':'M')+px(m.d).toFixed(1)+' '+py(trendAt(m)).toFixed(1)).join(' ');
   const grid=[0,50,100].map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#e6e4dc"/><text x="29" y="'+(py(v)+4)+'" text-anchor="end" fill="#888780" font-size="11">'+v+'</text>').join('');
   const ticks=monthList.map((m,i)=>i%2===0?'<text x="'+px(m.d)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>':'').join('');
-  const points=monthList.map(m=>'<circle cx="'+px(m.d)+'" cy="'+py(trend[m.d.getMonth()])+'" r="2.8" fill="'+cat.color+'"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 类目流量 '+trend[m.d.getMonth()]+'/100</title></circle>').join('');
+  const points=monthList.map(m=>'<circle cx="'+px(m.d)+'" cy="'+py(trendAt(m))+'" r="2.8" fill="'+cat.color+'"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 趋势相对值 '+trendAt(m)+'/100</title></circle>').join('');
   let monthBand='';
   if(monthFilter){
     const ms=new Date(monthFilter.y,monthFilter.m,1),me=new Date(monthFilter.y,monthFilter.m+1,1);
@@ -1667,11 +1714,12 @@ function renderProductTrend(p){
     return '<rect x="'+px(m.d)+'" y="'+T+'" width="'+Math.max(0,px(next)-px(m.d))+'" height="'+PH+'" fill="#639922" opacity=".13"/>';
   }).join(''):'';
   const today=pct(TODAY)>=0&&TODAY>=AXIS_START&&TODAY<=AXIS_END?'<line x1="'+px(TODAY)+'" x2="'+px(TODAY)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#E24B4A" stroke-width="1.5"/><text x="'+(px(TODAY)+3)+'" y="'+(T+11)+'" fill="#E24B4A" font-size="10">今日</text>':'';
-  const source=importedTrend[cat.id]?'已导入':'预设';
+  const source=window.TrendManager?.sourceForProduct(p)||'预设';
   const note=p.type==='B'?'老品销售窗口来自计划字段，不能认定为产品实际旺季。':'产品窗口依据节日锚点和计划日期填写，未由流量曲线自动计算。';
   const recommendation=suggestion?'<div><b>建议重点销售期：'+suggestion.label+'</b> · '+suggestion.basis+' · 待产品数据验证。原计划窗口及补货排期保持不变。</div>':'';
   const routeBar=p.moldType==='new'?'<div class="supply-route-bar"><strong>新品供货路径</strong>'+[['mold','需开模生产'],['stock','供应商现货']].map(([key,label])=>'<button type="button" class="route-button '+key+'" data-supply-route="'+key+'" data-pid="'+p.id+'" aria-pressed="'+(c.supplyRoute===key)+'">'+label+'</button>').join('')+'<span>计划路径 · 两条路线共用7天市场调研；供应商库存与交期待确认</span><em class="route-status" role="status"></em></div>':'';
-  return '<div class="trend-detail">'+routeBar+'<div class="trend-head"><span>'+p.name+' · 流量趋势与计划窗口</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">调整排期</button><button type="button" class="trend-close">关闭 ×</button></div></div><div class="trend-sub">'+cat.name+'类目'+source+'流量 · 相对值 0–100 · '+(monthFilter?'所选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月':'未选择月份')+'</div><svg role="img" aria-label="'+cat.name+'类目趋势、产品计划窗口、'+(suggestion?'建议重点销售月份、':'')+'所选月份和美国市场今日标记" viewBox="0 0 '+W+' '+H+'">'+grid+suggestionBand+productBand+monthBand+'<path d="'+path+'" fill="none" stroke="'+cat.color+'" stroke-width="2.2"/>'+points+today+ticks+'</svg><div class="trend-legend">● 类目流量趋势　'+(suggestion?'<span style="color:#3B6D11">▨ 建议重点销售月</span>　':'')+'<span style="color:#A86611">▨ 所选月份</span>　<span style="color:#E24B4A">│ '+(marketZone==='east'?'美东':'美西')+'今日 '+fmtFull(TODAY)+'</span>　<span style="color:#993C1D">▨ '+(p.type==='B'?'补货':'旺季')+'计划窗口</span></div><div class="trend-note">'+recommendation+note+' 暂无该产品独立流量数据。</div></div>';
+  const managerNote=window.TrendManager?.detailForProduct(p)||'暂无该产品独立流量数据。';
+  return '<div class="trend-detail">'+routeBar+'<div class="trend-head"><span>'+p.name+' · 流量趋势与计划窗口</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">调整排期</button><button type="button" class="trend-close">关闭 ×</button></div></div><div class="trend-sub">'+cat.name+' · '+source+' · 相对值 0–100 · '+(monthFilter?'所选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月':'未选择月份')+'</div><svg role="img" aria-label="'+cat.name+'趋势、产品计划窗口、'+(suggestion?'建议重点销售月份、':'')+'所选月份和美国市场今日标记" viewBox="0 0 '+W+' '+H+'">'+grid+suggestionBand+productBand+monthBand+'<path d="'+path+'" fill="none" stroke="'+cat.color+'" stroke-width="2.2"/>'+points+today+ticks+'</svg><div class="trend-legend">● 趋势相对值　'+(suggestion?'<span style="color:#3B6D11">▨ 建议重点销售月</span>　':'')+'<span style="color:#A86611">▨ 所选月份</span>　<span style="color:#E24B4A">│ '+(marketZone==='east'?'美东':'美西')+'今日 '+fmtFull(TODAY)+'</span>　<span style="color:#993C1D">▨ '+(p.type==='B'?'补货':'旺季')+'计划窗口</span></div><div class="trend-note">'+recommendation+note+' '+managerNote+'</div></div>';
 }
 
 let scheduleRevision=0;
@@ -2092,8 +2140,7 @@ document.getElementById('gd-backdrop').onclick=closeDrawer;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();if(marketEditorOverlay.classList.contains('show'))closeMarketEditor();}});
 
 let opsChart=null;
-let importedTrend={};
-function getTrend(c){return importedTrend[c.id]||c.trend;}
+function getTrend(c,year=window.TrendManager?.viewYear||TODAY.getFullYear()){return window.TrendManager?.getCategoryMonthly(c,year)||c.trend;}
 function getOldSalesSuggestion(p){
   const cat=catMap[p.catId];
   const fromMonthly=(values,basis)=>{
@@ -2107,8 +2154,9 @@ function getOldSalesSuggestion(p){
     const result=fromMonthly(p.monthlySales,'产品月销量推断（峰值60%及以上）');
     if(result)return result;
   }
-  if(importedTrend[cat.id]){
-    const result=fromMonthly(importedTrend[cat.id],'已导入类目流量推断（峰值60%及以上）');
+  const imported=window.TrendManager?.getProductMonthly(p,p.calc.launch.getFullYear())||window.TrendManager?.getCategoryMonthly(cat,p.calc.launch.getFullYear());
+  if(imported){
+    const result=fromMonthly(imported,'已导入趋势推断（峰值60%及以上）');
     if(result)return result;
   }
   const range=/^(\d{1,2})-(\d{1,2})月$/.exec(cat.peak);
@@ -2124,7 +2172,7 @@ function getOldSalesSuggestion(p){
 function renderOps(){
   const ctx=document.getElementById('opsChart');
   const cats=categories.filter(c=>selectedCats.has(c.id));
-  const datasets=cats.map(c=>({label:c.name+(importedTrend[c.id]?' · 已导入':''),data:getTrend(c),borderColor:c.color,backgroundColor:c.color+'22',tension:0.35,borderWidth:2,pointRadius:0,pointHoverRadius:4,fill:cats.length===1}));
+  const datasets=cats.map(c=>({label:c.name+(window.TrendManager?.getCategoryMonthly(c,window.TrendManager?.viewYear)?' · 已导入':''),data:getTrend(c),borderColor:c.color,backgroundColor:c.color+'22',tension:0.35,borderWidth:2,pointRadius:0,pointHoverRadius:4,fill:cats.length===1}));
   if(opsChart)opsChart.destroy();
   opsChart=new Chart(ctx,{
     type:'line',
@@ -2155,9 +2203,9 @@ function renderStageStatus(){
   if(!box)return;
   const cats=categories.filter(c=>selectedCats.has(c.id));
   if(!cats.length){box.innerHTML='';return;}
-  let html='<div style="font-size:11px;color:var(--tx3);margin-bottom:4px;">当前 '+(TODAY.getMonth()+1)+'月 · 各选中类目所处阶段（基于'+(Object.keys(importedTrend).length?'已导入':'预设')+'流量数据）：</div>';
+  let html='<div style="font-size:11px;color:var(--tx3);margin-bottom:4px;">美国市场当前 '+TODAY.getFullYear()+'年'+(TODAY.getMonth()+1)+'月 · 各选中类目阶段（按当前年份数据判断）：</div>';
   cats.forEach(c=>{
-    const t=getTrend(c);
+    const t=getTrend(c,TODAY.getFullYear());
     const st=getStageFromTrend(t);
     const peakMonth=t.indexOf(Math.max(...t))+1;
     const sc=['#5DCAA5','#1D9E75','#993C1D','#BA7517','#888780'][st.idx];
@@ -2251,21 +2299,6 @@ document.querySelectorAll('[data-view]').forEach(b=>{
     if(v==='weather')renderWeather();
   };
 });
-document.getElementById('import-btn').onclick=()=>{document.getElementById('import-area').style.display='';};
-document.getElementById('import-cancel').onclick=()=>{document.getElementById('import-area').style.display='none';};
-document.getElementById('reset-trend-btn').onclick=()=>{importedTrend={};document.getElementById('import-area').style.display='none';renderOps();};
-document.getElementById('import-confirm').onclick=()=>{
-  const txt=document.getElementById('import-csv').value;
-  txt.split('\n').forEach(line=>{
-    const parts=line.trim().split(/[,\t]/);
-    if(parts.length>=13){
-      const cat=categories.find(c=>c.name===parts[0].trim());
-      if(cat){importedTrend[cat.id]=parts.slice(1,13).map(v=>parseFloat(v)||0);}
-    }
-  });
-  document.getElementById('import-area').style.display='none';
-  renderOps();
-};
 
 function syncTime(force=false){
   const oldMarket=TODAY,oldWork=WORK_TODAY;
@@ -2308,5 +2341,6 @@ setInterval(loadScheduleOverrides,30000);
 setInterval(loadMarketEvents,30000);
 setInterval(()=>syncTime(),15000);
 </script>
+<script src="trend-manager.js"></script>
 </body>
 </html>
