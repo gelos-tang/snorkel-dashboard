@@ -224,6 +224,14 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (page === 'favicon.svg') {
+    fs.readFile(path.join(root, page), (error, data) => {
+      if (error) { res.writeHead(404); res.end('Not found'); return; }
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-cache' });
+      res.end(data);
+    });
+    return;
+  }
   if (!pages.has(page)) {
     res.writeHead(404);
     res.end('Not found');
