@@ -180,7 +180,7 @@
   .mg-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-top:4px;}
   /* 甘特 */
   .card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
-  .ghead{display:flex;height:50px;background:var(--bg2);border-bottom:1px solid var(--bd);}
+  .ghead{display:flex;height:50px;background:var(--bg2);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10;} /* v3.2: 甘特区内部纵向滚动时表头吸顶 */
   .ghead .pcol{width:160px;font-size:13px;padding:0 10px;line-height:50px;color:var(--tx2);border-right:1px solid var(--bd);flex-shrink:0;}
   .ghead .tcol{flex:1;position:relative;}
   .ghead .tcol .months{position:absolute;inset:0;display:grid;}
@@ -190,7 +190,7 @@
   .holi .lab{position:absolute;top:14px;left:4px;font-size:11px;color:#993C1D;white-space:nowrap;}
   .cat-group-head{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--bg3);border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);width:160px;flex-shrink:0;font-size:13px;font-weight:500;}
   .cat-group-head .cdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
-  .lane{display:flex;height:46px;border-bottom:1px solid var(--bd);}
+  .lane{display:flex;height:62px;border-bottom:1px solid var(--bd);}
   .lane:last-child{border-bottom:none;}
   .lane .pcol{width:160px;font-size:13px;padding:7px 10px;border-right:1px solid var(--bd);flex-shrink:0;line-height:1.35;position:relative;overflow:hidden;}
   .lane.has-badge .pcol{padding-bottom:18px;}
@@ -203,7 +203,7 @@
   .lane .tcol{flex:1;position:relative;}
   .grid-bg{position:absolute;inset:0;display:grid;}
   .grid-bg div{border-right:1px solid var(--bg3);}
-  .blk{position:absolute;top:10px;height:26px;border-radius:4px;font-size:11px;line-height:26px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 3px;cursor:help;}
+  .blk{position:absolute;top:24px;height:26px;border-radius:4px;font-size:11px;line-height:26px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 3px;cursor:help;} /* v3.3: 进度条下移到 top:24，让出顶部 0-20 给截止节点标签，不再遮挡 */
   .today-line{position:absolute;top:0;bottom:0;width:1.5px;background:var(--red);z-index:5;}
   .ship-win{display:none;}
   .dl-line{position:absolute;top:4px;bottom:4px;width:0;z-index:6;pointer-events:none;}
@@ -221,9 +221,9 @@
   .reorder-start span{position:absolute;top:1px;left:3px;font-size:10px;white-space:nowrap;padding:1px 4px;border-radius:2px;line-height:1.4;background:#FAEEDA;color:#854F0B;font-weight:500;}
   .lane{cursor:pointer;transition:opacity .2s;}
   .lane.dimmed{opacity:.4;}
-  .lane.has-badge{height:54px;}
-  .lane.expanded{height:74px;}
-  .lane.has-badge.expanded{height:82px;}
+  .lane.has-badge{height:70px;}
+  .lane.expanded{height:92px;}
+  .lane.has-badge.expanded{height:100px;}
   .blk{transition:opacity .2s,outline .15s;}
   .blk.seg-out{opacity:.35;}
   .blk.seg-in{outline:2px solid #185FA5;outline-offset:-1px;z-index:4;font-weight:500;}
@@ -243,9 +243,9 @@
   .trend-detail svg{display:block;width:100%;height:auto;max-height:210px;}
   .trend-detail .trend-note{font-size:12px;color:var(--tx2);background:var(--bg2);padding:5px 8px;border-radius:4px;}
   .trend-detail .trend-note div{color:#3B6D11;margin-bottom:3px;}
-  .lane .bar-alt{position:absolute;top:42px;left:0;right:0;height:18px;display:none;}
+  .lane .bar-alt{position:absolute;top:56px;left:0;right:0;height:20px;display:none;}
   .lane.expanded .bar-alt{display:block;}
-  .lane.expanded .blk{top:8px;height:22px;line-height:22px;}
+  .lane.expanded .blk{top:24px;height:22px;line-height:22px;}
   .alt-blk{position:absolute;top:0;height:18px;border-radius:3px;font-size:10px;line-height:18px;text-align:center;overflow:hidden;white-space:nowrap;padding:0 2px;opacity:.85;}
   .alt-label{position:absolute;left:3px;top:-12px;font-size:11px;color:var(--tx3);}
   .lane .pcol .expand{margin-left:auto;flex-shrink:0;font-size:11px;color:var(--tx3);}
@@ -353,7 +353,7 @@
   .gd-left .gl-hint{font-size:12px;color:var(--tx3);margin-bottom:10px;}
   .gd-left .gl-hint.filtered{color:#854F0B;cursor:pointer;font-weight:500;background:#FAEEDA;padding:3px 6px;border-radius:3px;}
   .gd-right{flex:1;min-width:0;display:flex;}
-  .gd-right > .card{overflow-x:auto;flex:1;display:flex;flex-direction:column;}
+  .gd-right > .card{overflow-x:auto;overflow-y:auto;flex:1;display:flex;flex-direction:column;} /* v3.2: 卡片限高后自身滚动，横向拖拉条钉在屏幕底部可见范围 */
   #lanes{flex:1;display:flex;flex-direction:column;}
   .cat-group-track{flex:1;position:relative;overflow:hidden;border-bottom:1px solid var(--bd);background:var(--bg2);}
   .gantt-filler{display:flex;flex:1;min-height:0;border-top:1px solid var(--bd);}
@@ -504,8 +504,8 @@
   .holi{top:19px;height:34px;}
   .grid-bg{display:block;}
   .grid-bg div{position:absolute;top:0;bottom:0;}
-  .lane{height:56px;}
-  .lane.has-badge{height:64px;}
+  .lane{height:72px;}
+  .lane.has-badge{height:80px;}
   .lane.expanded,.lane.has-badge.expanded{height:155px;}
   .lane.expanded .blk{top:78px;height:30px;line-height:28px;font-weight:500;}
   .lane.expanded .blk.seg-out{opacity:.72;}
@@ -580,6 +580,52 @@
   .trend-history-item summary{cursor:pointer;font-weight:500;}
   .trend-history-item p{color:var(--tx3);margin:3px 0 0;}
   @media(max-width:700px){.trend-import-grid{grid-template-columns:1fr 1fr}.trend-import-grid .wide{grid-column:span 2}}
+
+  #ghead-months .month-cell{cursor:pointer;transition:left .28s,width .28s,background .2s;}
+  #ghead-months .month-cell:hover{background:var(--bg2);}
+  #ghead-months .month-cell.focus-expanded{background:#E6F1FB;color:#0C447C;font-weight:500;box-shadow:inset 0 -3px #378ADD;}
+  .focus-expanded-hint{font-size:10px;color:#185FA5;margin-left:3px;}
+  .fscale-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:0.5px solid #B5D4F4;}
+  .fscale-label{font-size:12px;color:#0C447C;font-weight:500;margin-right:2px;}
+  .fscale-row button{font:inherit;font-size:12px;padding:3px 10px;border:0.5px solid #B5D4F4;border-radius:5px;background:#fff;color:#0C447C;cursor:pointer;}
+  .fscale-row button:hover{background:#D6E9FA;}
+  .fscale-row button[aria-pressed="true"]{background:#185FA5;color:#fff;border-color:#185FA5;font-weight:500;}
+  .fscale-row #fscale-reset{margin-left:6px;}
+  .fscale-status{font-size:12px;color:#185FA5;margin-left:auto;font-variant-numeric:tabular-nums;}
+
+  /* ==== v3.1: sticky product column while scrolling the widened axis ==== */
+  .ghead .pcol,.lane .pcol,.lane.dual-expanded .pcol,.cat-group-head,.gantt-filler .pcol{position:sticky;left:0;z-index:8;}
+  .ghead .pcol{background:var(--bg2);}
+  .lane .pcol{background:var(--bg);}
+  .gantt-filler .pcol{background:var(--bg);}
+  .lane.selected .pcol{background:#E1F5EE;}
+  /* ==== v3: content-driven axis width + left/right month linkage ==== */
+  #view-gantt .ghead,
+  #view-gantt #lanes > .lane,
+  #view-gantt #lanes > .cat-group-row,
+  #view-gantt #lanes > .gantt-filler,
+  #view-gantt #lanes > .trend-detail{min-width:calc(205px + var(--axis-px,0px));}
+  #view-gantt .ghead .tcol,
+  #view-gantt .lane .tcol,
+  #view-gantt .cat-group-track,
+  #view-gantt .gantt-filler .tcol{min-width:var(--axis-px,0px);}
+  .blk.txt-clip,.alt-blk.txt-clip{box-shadow:inset 0 0 0 1px rgba(226,75,74,.45);}
+  .blk.txt-force-fit,.alt-blk.txt-force-fit{z-index:6;box-shadow:inset 0 0 0 1px rgba(24,95,165,.6);}
+  .fit-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:0.5px solid #B5D4F4;}
+  .fit-row button{font:inherit;font-size:12px;padding:3px 10px;border:0.5px solid #B5D4F4;border-radius:5px;background:#fff;color:#0C447C;cursor:pointer;white-space:nowrap;}
+  .fit-row button:hover{background:#D6E9FA;}
+  .fit-row button[aria-pressed="true"]{background:#185FA5;color:#fff;border-color:#185FA5;font-weight:500;}
+  .fit-label{font-size:12px;color:#0C447C;font-weight:500;}
+  .fit-sep{width:1px;height:16px;background:#B5D4F4;margin:0 3px;}
+  .fit-row label{font-size:12px;color:#0C447C;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;}
+  .fit-row #fit-reset{margin-left:auto;}
+  #scale-group{display:flex;align-items:center;gap:6px;}
+  .fit-status{margin-top:7px;font-size:12px;line-height:1.65;color:#0C447C;background:#EDF5FD;border-radius:5px;padding:6px 9px;}
+  .fit-legend{margin-top:6px;font-size:11px;color:var(--tx3);}
+  .fit-legend i{display:inline-block;width:10px;height:10px;border:1px solid rgba(226,75,74,.75);border-radius:2px;vertical-align:-1px;margin-right:4px;}
+  #ghead-months .month-cell.focus-expanded.linked{background:#DCEBFA;color:#0C447C;box-shadow:inset 0 -3px #185FA5,inset 0 0 0 1px #B5D4F4;}
+  .gl-cal-cell.linked{outline:1.5px solid #185FA5;outline-offset:-1.5px;}
+  .gl-link-arrow{color:#185FA5;font-weight:600;}
 </style>
 </head>
 <body>
@@ -635,6 +681,13 @@
   </div>
 
   <div id="view-gantt">
+      <div class="fit-row"><span class="fit-label">展开方式</span><button type="button" data-fit="content" aria-pressed="true">按内容自适应</button><button type="button" data-fit="scale" aria-pressed="false">固定倍数</button>
+        <span class="fit-sep"></span><span id="scale-group" style="display:none"><span class="fit-label">倍数</span><button type="button" data-scale="2" aria-pressed="false">2×</button><button type="button" data-scale="3" aria-pressed="true">3×</button><button type="button" data-scale="4" aria-pressed="false">4×</button><button type="button" data-scale="5" aria-pressed="false">5×</button></span>
+        <span class="fit-sep"></span><label><input type="checkbox" id="month-link" checked> 左侧月份 ↔ 右侧月份联动（同步高亮／筛选／展开）</label>
+        <button type="button" id="fit-reset">还原视图</button></div>
+      <div class="fit-status" id="fit-status">正在计算…</div>
+      <div class="fit-legend"><i></i>红框 = 该进度条内文字未显示完；所选月份展开后，该月红框全部消失，其余月份仍保留　·　蓝框 = 文字需求超出列宽上限（约 5×）的排期，按文字最小宽度单独撑开　·　其余月份宽度不变，时间轴向右延伸，拖拉条固定在屏幕底部</div>
+    </div>
     <div class="section-title">产品时间轴 <span class="cnt">左侧市场节点用于排期评估 · 点节点查看关联产品和新品评估 · 新品展示开发链，老品纯返单从补货确认开始 · 点产品行展开双排期与趋势 · 红线=美国市场今天</span></div>
     <div class="card gd-alert" id="gd-alert"></div>
     <div class="card trend-summary" id="trend-summary"></div>
@@ -1568,7 +1621,206 @@ const monthCount=monthList.length;
 let focusedProductId=null;
 const ganttZoomModes={};
 let ganttAxisStart=AXIS_START,ganttAxisEnd=addDays(AXIS_END,1),ganttFocusedId=null;
-function ganttPct(d){return Math.max(0,Math.min(100,(d-ganttAxisStart)/(ganttAxisEnd-ganttAxisStart)*100));}
+let focusExpandMonth=null;
+let focusExpandScale=3;                 // 旧「固定倍数」对比模式仍保留
+let fitMode='content';                  // content=按排期文字自适应 / scale=旧固定倍数
+let monthLink=true;                     // 左侧市场节点月份 ↔ 右侧表头月份联动
+let ganttAxisLayout=null;
+let fitBasePx=56,focusMonthPx=null,fitAxisPx=0,fitBaseline=null,fitIter=0,fitStats=null;
+const FIT_MIN_SCALE=1.8,FIT_MAX_SCALE=5,FIT_MAX_ITER=10,FIT_DRIVER_MAX=3.5; // v3.2: 上限 12→5，需求倍数>3.5 的条不驱动整列，避免月份被拉得过大
+let _measureCtx=null;
+function textNeedPx(txt,fs){
+  if(!_measureCtx){try{_measureCtx=document.createElement('canvas').getContext('2d');}catch(e){_measureCtx=null;}}
+  if(!_measureCtx)return (txt||'').length*fs+10;
+  const fam=getComputedStyle(document.body).fontFamily||'sans-serif';
+  _measureCtx.font=fs+'px '+fam;
+  return Math.ceil(_measureCtx.measureText(txt||'').width)+10;
+}
+function axisMonthCount(){
+  let n=0;
+  for(let d=new Date(ganttAxisStart);d<ganttAxisEnd;d=new Date(d.getFullYear(),d.getMonth()+1,1))n++;
+  return n||1;
+}
+function prepareAxisMetrics(){
+  const card=document.querySelector('.gd-right > .card');
+  const avail=card?Math.max(360,card.clientWidth-205):900;
+  fitBasePx=avail/axisMonthCount();
+}
+function isFocusMonth(d){return !!focusExpandMonth&&d.getFullYear()===focusExpandMonth.y&&d.getMonth()===focusExpandMonth.m;}
+function focusMonthRange(){
+  if(!focusExpandMonth)return null;
+  return {start:new Date(focusExpandMonth.y,focusExpandMonth.m,1),end:new Date(focusExpandMonth.y,focusExpandMonth.m+1,1)};
+}
+function ganttAxisCells(){
+  const fk=focusExpandMonth?focusExpandMonth.y+'-'+focusExpandMonth.m:'';
+  const base=fitBasePx||56;
+  const key=[+ganttAxisStart,+ganttAxisEnd,fk,fitMode,focusExpandScale,(focusMonthPx||0).toFixed(2),base.toFixed(2)].join('|');
+  if(ganttAxisLayout&&ganttAxisLayout.key===key)return ganttAxisLayout.cells;
+  const raw=[];
+  for(let d=new Date(ganttAxisStart);d<ganttAxisEnd;d=new Date(d.getFullYear(),d.getMonth()+1,1))raw.push({d,end:new Date(d.getFullYear(),d.getMonth()+1,1)});
+  const contentMode=fitMode==='content'&&!!focusExpandMonth;
+  let weights,px=0;
+  if(contentMode){
+    const F=focusMonthPx||base;
+    weights=raw.map(mo=>isFocusMonth(mo.d)?F/base:1);
+    px=(raw.length-1)*base+F;
+  }else{
+    weights=raw.map(mo=>focusExpandMonth&&isFocusMonth(mo.d)?focusExpandScale:1);
+    px=0;
+  }
+  const total=weights.reduce((a,b)=>a+b,0)||1;
+  let acc=0;
+  const cells=raw.map((mo,i)=>{
+    const left=acc/total*100;acc+=weights[i];
+    return {d:mo.d,end:mo.end,left,right:acc/total*100,expanded:weights[i]>1};
+  });
+  ganttAxisLayout={key,cells,axisPx:px};
+  fitAxisPx=px;
+  return cells;
+}
+function applyAxisWidth(){
+  const on=fitMode==='content'&&!!focusExpandMonth&&fitAxisPx>0;
+  document.documentElement.style.setProperty('--axis-px',on?Math.round(fitAxisPx)+'px':'0px');
+}
+function resetFitState(){focusMonthPx=null;fitBaseline=null;fitIter=0;fitStats=null;ganttAxisLayout=null;}
+function setFocusMonth(y,m){
+  const cur=monthLink?(monthFilter||focusExpandMonth):focusExpandMonth;
+  const same=cur&&cur.y===y&&cur.m===m;
+  focusExpandMonth=same?null:{y,m};
+  if(monthLink)monthFilter=focusExpandMonth?{y,m}:null;
+  focusedProductId=null;              // 与产品行展开互斥：点月份回到全轴视图
+  resetFitState();
+  renderGantt();
+}
+function scrollToFocusMonth(){
+  if(!focusExpandMonth)return;
+  const card=document.querySelector('.gd-right > .card');
+  if(!card||card.scrollWidth<=card.clientWidth+2)return;
+  const cells=ganttAxisCells();
+  const f=cells.find(c=>c.expanded)||cells.find(c=>isFocusMonth(c.d));
+  if(!f)return;
+  const trackW=Math.max(1,card.scrollWidth-205);
+  const target=Math.max(0,(f.left+f.right)/200*trackW-card.clientWidth*0.42);
+  card.scrollLeft=Math.min(target,card.scrollWidth-card.clientWidth);
+}
+// v3.2: 甘特卡片高度自适应视口——横向拖拉条固定在屏幕底部可见范围，而不是整页最底端
+function clampGanttCard(){
+  const card=document.querySelector('.gd-right > .card');if(!card)return;
+  const top=Math.max(0,card.getBoundingClientRect().top);
+  card.style.maxHeight=Math.max(160,window.innerHeight-top-14)+'px'; // 下限 160，保证任何视口下卡片底部都不超出屏幕
+}
+window.addEventListener('resize',clampGanttCard);
+window.addEventListener('scroll',clampGanttCard,true);
+function measureFocusBars(){
+  const r=focusMonthRange();
+  const bars=[...document.querySelectorAll('#lanes .blk, #lanes .alt-blk')];
+  let total=0,clipped=0,ratio=1;
+  bars.forEach(el=>{
+    if(!el.clientWidth)return;                 // display:none 的对比条不参与
+    const need=textNeedPx(el.textContent||'',el.classList.contains('alt-blk')?10:11);
+    const w=Math.max(1,el.clientWidth);
+    const ok=w>=need;
+    el.classList.toggle('txt-clip',!ok);      // 全表标记：看得到聚焦月红框消失
+    if(!r)return;
+    const s=Number(el.dataset.s),e=Number(el.dataset.e);
+    if(!Number.isFinite(s)||!Number.isFinite(e)||s>=+r.end||e<=+r.start)return;
+    total++;
+    if(!ok){
+      clipped++;
+      // 只占几天的极短条不驱动整列加宽，交给 min-width 兜底，避免列宽失控
+      const frac=(Math.min(e,+r.end)-Math.max(s,+r.start))/(+r.end-+r.start);
+      const tooShort=frac<0.15&&need/w>2;
+      // v3.2: 需求倍数过高的条同样不驱动整列（否则月份会被拉到 10×+），交给蓝框兜底
+      const extreme=need/w>FIT_DRIVER_MAX;
+      if(!tooShort&&!extreme)ratio=Math.max(ratio,need/w);
+    }
+  });
+  return {total,clipped,ratio};
+}
+function forceFitRemaining(){
+  const r=focusMonthRange();if(!r)return 0;
+  let n=0;
+  document.querySelectorAll('#lanes .blk.txt-clip, #lanes .alt-blk.txt-clip').forEach(el=>{
+    const s=Number(el.dataset.s),e=Number(el.dataset.e);
+    if(!Number.isFinite(s)||!Number.isFinite(e)||s>=+r.end||e<=+r.start)return;
+    const fs=el.classList.contains('alt-blk')?10:11;
+    const need=textNeedPx(el.textContent||'',fs);
+    el.style.minWidth=need+'px';
+    el.classList.remove('txt-clip');
+    el.classList.add('txt-force-fit');
+    el.title=(el.title||'')+' · 极短排期，已按文字最小宽度撑开';
+    n++;
+  });
+  return n;
+}
+function settleFit(){
+  if(fitMode!=='content'||!focusExpandMonth){measureFocusBars();fitStats=null;updateFitUI();return;}
+  const m=measureFocusBars();
+  if(focusMonthPx===null){
+    fitBaseline={total:m.total,clipped:m.clipped};
+    focusMonthPx=fitBasePx*FIT_MIN_SCALE;
+    fitIter=0;ganttAxisLayout=null;
+    renderGantt();return;
+  }
+  fitStats={total:m.total,clipped:m.clipped};
+  const maxPx=fitBasePx*FIT_MAX_SCALE;
+  if(m.clipped>0&&focusMonthPx<maxPx-1&&fitIter<FIT_MAX_ITER){
+    let target=focusMonthPx*Math.min(Math.max(m.ratio*1.15,1.28),2.4);
+    target=Math.min(Math.max(target,focusMonthPx*1.28),maxPx);
+    if(target>focusMonthPx+1){
+      focusMonthPx=target;fitIter++;ganttAxisLayout=null;
+      renderGantt();return;
+    }
+  }
+  const forced=forceFitRemaining();
+  fitStats.forced=forced;
+  scrollToFocusMonth();
+  updateFitUI();
+}
+function updateFitUI(){
+  const cells=ganttAxisCells(),n=cells.length||1;
+  document.querySelectorAll('.fit-row button[data-fit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fit===fitMode?'true':'false'));
+  document.querySelectorAll('.fit-row button[data-scale]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.scale)===focusExpandScale?'true':'false'));
+  const sg=document.getElementById('scale-group');if(sg)sg.style.display=fitMode==='scale'?'':'none';
+  const cb=document.getElementById('month-link');if(cb)cb.checked=monthLink;
+  const st=document.getElementById('fit-status');if(!st)return;
+  const f=cells.find(c=>c.expanded)||cells.find(c=>isFocusMonth(c.d));
+  if(!f){
+    st.textContent='未聚焦 · '+n+' 个月等宽，每列约 '+Math.round(fitBasePx)+'px · 点右侧表头月份或左侧市场节点月份，即按该月排期文字所需宽度自动展开'+(monthLink?'（左右月份联动已开启）':'（联动已关闭）');
+    return;
+  }
+  const label=f.d.getFullYear()+'年'+(f.d.getMonth()+1)+'月';
+  if(fitMode==='scale'){
+    const ow=cells.find(c=>!c.expanded);
+    st.textContent='旧版固定倍数：'+label+' · '+focusExpandScale+'× · 该月 '+(f.right-f.left).toFixed(1)+'%，其余每月 '+(ow?(ow.right-ow.left):0).toFixed(1)+'%（总宽不变，其余月份被压缩）';
+    return;
+  }
+  const total=fitStats?fitStats.total:0,clipped=fitStats?fitStats.clipped:0;
+  const forced=fitStats?(fitStats.forced||0):0,complete=total-clipped+forced;
+  const bt=fitBaseline?fitBaseline.total:'—',bc=fitBaseline?fitBaseline.total-fitBaseline.clipped:'—';
+  const F=focusMonthPx||fitBasePx;
+  const clips=document.querySelectorAll('#lanes .txt-clip').length;
+  st.textContent=label+' · 该月 '+total+' 条排期 · 文字完整 '+complete+'/'+total+'（聚焦前 '+bc+'/'+bt+'）'
+    +' · 列宽 '+Math.round(F)+'px（原 '+Math.round(fitBasePx)+'px，内容算出 '+(F/fitBasePx).toFixed(2)+'×）'
+    +' · 其余月 '+Math.round(fitBasePx)+'px 不压缩 · 轴总宽 '+Math.round(fitAxisPx)+'px，可横向滚动 · 全表红框 '+clips+' 处（其它月）'
+    +(forced?' · '+forced+' 条极短排期按文字最小宽度单独撑开（蓝框）':'')
+    +(monthLink?' · 左侧 '+(f.d.getMonth()+1)+'月 ↔ 右侧 '+(f.d.getMonth()+1)+'月 已联动':'');
+}
+function ganttPct(d){
+  const cells=ganttAxisCells();
+  if(!cells.length)return 0;
+  const t=+d;
+  if(t<=+cells[0].d)return 0;
+  if(t>=+cells[cells.length-1].end)return 100;
+  for(let i=0;i<cells.length;i++){
+    const c=cells[i];
+    if(t<+c.end){
+      const frac=(t-+c.d)/(+c.end-+c.d);
+      return Math.max(0,Math.min(100,c.left+frac*(c.right-c.left)));
+    }
+  }
+  return 100;
+}
 function ganttVisible(d){return d>=ganttAxisStart&&d<ganttAxisEnd;}
 function ganttAxisFor(p){
   if(!p)return{start:AXIS_START,end:addDays(AXIS_END,1)};
@@ -1578,14 +1830,7 @@ function ganttAxisFor(p){
   const to=mode==='supply'?addDays(c.launch,14):addDays(c.peakEnd,7);
   return{start:new Date(from.getFullYear(),from.getMonth(),1),end:new Date(to.getFullYear(),to.getMonth()+1,1)};
 }
-function ganttMonthCells(){
-  const cells=[];
-  for(let d=new Date(ganttAxisStart);d<ganttAxisEnd;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
-    const next=new Date(d.getFullYear(),d.getMonth()+1,1);
-    cells.push({d,end:next,left:ganttPct(d),right:ganttPct(next)});
-  }
-  return cells;
-}
+function ganttMonthCells(){return ganttAxisCells();}
 function ganttZoomButtons(p){
   const active=ganttZoomModes[p.id]||'all';
   return '<div class="gantt-zoom" role="group" aria-label="'+p.name+'时间轴范围">'+[['all','全流程'],['supply','发货前'],['sales','销售期']].map(([mode,label])=>'<button type="button" data-gantt-zoom="'+mode+'" data-pid="'+p.id+'" aria-pressed="'+(active===mode)+'">'+label+'</button>').join('')+'</div>';
@@ -1622,6 +1867,9 @@ function renderGantt(){
   const focused=fps.find(p=>p.id===focusedProductId)||null;
   ganttFocusedId=focused?.id||null;
   ({start:ganttAxisStart,end:ganttAxisEnd}=ganttAxisFor(focused));
+  // 点开具体产品行时维持原线性模式：行内自带全流程/发货前/销售期缩放，月份内容自适应让位
+  if(focusedProductId!==null&&focusExpandMonth){focusExpandMonth=null;resetFitState();}
+  prepareAxisMetrics();
   const axisMonths=ganttMonthCells();
   document.getElementById('view-gantt').classList.toggle('focus',focusedProductId!==null);
   let mh='<div class="months">';
@@ -1633,10 +1881,13 @@ function renderGantt(){
   }
   axisMonths.forEach(mo=>{
     const isAct=monthFilter&&mo.d.getFullYear()===monthFilter.y&&mo.d.getMonth()===monthFilter.m;
-    mh+='<div class="month-cell '+(isAct?'month-active':'')+'" style="left:'+mo.left+'%;width:'+(mo.right-mo.left)+'%">'+(mo.d.getMonth()+1)+'月</div>';
+    const isFx=focusExpandMonth&&mo.d.getFullYear()===focusExpandMonth.y&&mo.d.getMonth()===focusExpandMonth.m;
+    const isLk=monthLink&&isAct;
+    mh+='<div class="month-cell '+(isAct?'month-active':'')+(isFx?' focus-expanded':'')+(isLk?' linked':'')+'" data-y="'+mo.d.getFullYear()+'" data-m="'+mo.d.getMonth()+'" title="'+(isFx?'再次点击还原':'按该月排期内容自动展开')+'" style="left:'+mo.left+'%;width:'+(mo.right-mo.left)+'%">'+(mo.d.getMonth()+1)+'月</div>';
   });
-  const holiG=holidays.filter(h=>h.d&&h.l!=='圣帕特里克节'&&ganttVisible(h.d)).filter((h,idx,arr)=>arr.findIndex(x=>x.l===h.l&&sameDay(x.d,h.d))===idx);
-  holiG.forEach(h=>{const x=ganttPct(h.d);mh+='<div class="holi" style="left:'+x+'%"><div class="lab">'+h.l+'</div></div>';});
+  // 表头节假日虚线已隐藏：节日参考由【排期日历】按日放大覆盖，产品锚定节日见行内说明（2026-11-09）
+  // const holiG=holidays.filter(h=>h.d&&h.l!=='圣帕特里克节'&&ganttVisible(h.d)).filter((h,idx,arr)=>arr.findIndex(x=>x.l===h.l&&sameDay(x.d,h.d))===idx);
+  // holiG.forEach(h=>{const x=ganttPct(h.d);mh+='<div class="holi" style="left:'+x+'%"><div class="lab">'+h.l+'</div></div>';});
   mh+='</div>';
   document.getElementById('ghead-months').innerHTML=mh;
 
@@ -1698,6 +1949,9 @@ function renderGantt(){
   if(!html)html='<div style="padding:30px;text-align:center;color:var(--tx3);font-size:12px;">请至少选择一个类目</div>';
   html+='<div class="gantt-filler"><div class="pcol">'+(fps.length?'当前筛选产品已全部展示':'')+'</div><div class="tcol"><div class="grid-bg">'+axisMonths.map(m=>'<div style="left:'+m.right+'%"></div>').join('')+'</div>'+ganttMonthFocusBand()+'</div></div>';
   document.getElementById('lanes').innerHTML=html;
+  document.querySelectorAll('#ghead-months .month-cell').forEach(el=>{
+    el.onclick=()=>setFocusMonth(Number(el.dataset.y),Number(el.dataset.m));
+  });
   document.querySelectorAll('#lanes .lane').forEach(l=>{
     l.querySelector('.pcol').onclick=()=>{
       const id=Number(l.dataset.pid);
@@ -1722,6 +1976,8 @@ function renderGantt(){
   const replan=document.querySelector('#lanes .trend-replan');
   if(replan)replan.onclick=()=>openScheduleModal(products.find(p=>p.id===Number(replan.dataset.pid)));
   window.TrendManager?.decorateGantt();
+  applyAxisWidth();
+  settleFit();
 }
 function renderProductTrend(p){
   const cat=catMap[p.catId],c=p.calc;
@@ -1926,7 +2182,7 @@ function gBlk(key,s,e,label=stageLabels[key]){
   if(ganttFocusedId!==null&&w<4)cls+=' compact';
   const short={research:'调研',wait:'观察',dev:'ID',sample:'确认',mold:'开模',prod:'生产',stock:'备货',ship:'海运',arrive:'上架',warm:'蓄势',peak:'旺季'};
   const text=ganttFocusedId!==null&&w<9?(short[key]||label):label;
-  return '<div class="'+cls+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' · '+fmtFull(s)+'起 · '+days+'天">'+text+'</div>';
+  return '<div class="'+cls+'" data-s="'+(+s)+'" data-e="'+(+e)+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' · '+fmtFull(s)+'起 · '+days+'天">'+text+'</div>';
 }
 function gBlkAlt(key,s,e,label=stageLabels[key]){
   if(e<=ganttAxisStart||s>=ganttAxisEnd)return '';
@@ -1934,7 +2190,7 @@ function gBlkAlt(key,s,e,label=stageLabels[key]){
   if(w<=0)return '';
   const short={research:'调研',wait:'观察',dev:'ID',sample:'确认',mold:'开模',prod:'生产',stock:'备货',ship:'海运',arrive:'上架',warm:'蓄势',peak:'旺季'};
   const text=ganttFocusedId!==null&&w<9?(short[key]||label):label;
-  return '<div class="alt-blk'+(ganttFocusedId!==null&&w<4?' compact':'')+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' · '+fmtFull(s)+'起 · '+daysBetween(s,e)+'天">'+text+'</div>';
+  return '<div class="alt-blk'+(ganttFocusedId!==null&&w<4?' compact':'')+'" data-s="'+(+s)+'" data-e="'+(+e)+'" style="left:'+l+'%;width:'+w+'%;background:'+st.bg+';border:0.5px solid '+st.bd+';color:'+st.tx+'" title="'+label+' · '+fmtFull(s)+'起 · '+daysBetween(s,e)+'天">'+text+'</div>';
 }
 function renderShipAlert(){
   const fps=filteredProducts();
@@ -2010,7 +2266,7 @@ function marketDayLabel(h){
 function renderGanttLeft(){
   const listed=leftMarketEvents();
   let html='<div class="market-head"><div class="gl-cal-title">月份</div><div class="gl-title">市场节点（排期依据）</div></div>';
-  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月 · 点此清除':'节点直接展示 · 点月份仅筛选右侧排期')+'</div>';
+  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月'+(monthLink?' · 右侧表头已同步展开':'')+' · 点此清除':(monthLink?'点月份 → 右侧表头同步高亮并展开':'节点直接展示 · 点月份仅筛选右侧排期'))+'</div>';
   html+='<div class="market-bases">';
   HCATS.forEach(c=>{const on=activeMarketBases.has(c.key);html+='<button type="button" class="market-basis'+(on?'':' off')+'" data-basis="'+c.key+'" aria-pressed="'+on+'" style="border-color:'+c.color+';color:'+c.color+';background:'+c.bg+'">'+c.label+'</button>';});
   html+='</div><button type="button" class="market-reference-toggle" aria-pressed="'+showMarketReferences+'">'+(showMarketReferences?'隐藏待确认参考与候选窗口':'显示待确认参考与候选窗口')+'</button>';
@@ -2025,7 +2281,8 @@ function renderGanttLeft(){
     const seasonFirst=season&&season.dStart.getFullYear()===y&&season.dStart.getMonth()===m;
     const seasonLast=season&&season.dEnd.getFullYear()===y&&season.dEnd.getMonth()===m;
     html+='<div class="market-row'+(isActive?' active':'')+'">';
-    html+='<div class="gl-cal-cell'+(isActive?' active':'')+'" data-y="'+y+'" data-m="'+m+'" role="button" tabindex="0" aria-pressed="'+Boolean(isActive)+'" title="筛选'+y+'年'+month.label+'右侧排期'+(nodeNames?' · '+nodeNames:'')+'">'+month.label+'</div>';
+    const isLinked=monthLink&&isActive;
+    html+='<div class="gl-cal-cell'+(isActive?' active':'')+(isLinked?' linked':'')+'" data-y="'+y+'" data-m="'+m+'" role="button" tabindex="0" aria-pressed="'+Boolean(isActive)+'" title="'+(monthLink?'关联右侧 ':'筛选')+y+'年'+month.label+'右侧排期'+(nodeNames?' · '+nodeNames:'')+'">'+month.label+(isLinked?' <span class="gl-link-arrow">↔</span>':'')+'</div>';
     html+='<div class="market-summary direct'+(season?' season-span':'')+(seasonFirst?' season-first':'')+(seasonLast?' season-last':'')+'">';
     if(!nodes.length)html+='<div class="empty-node">—</div>';
     nodes.forEach(({h,date})=>{
@@ -2049,6 +2306,7 @@ function renderGanttLeft(){
   box.innerHTML=html;
   function toggleMonth(el){
     const y=Number(el.dataset.y),m=Number(el.dataset.m);
+    if(monthLink){setFocusMonth(y,m);return;}
     monthFilter=monthFilter&&monthFilter.y===y&&monthFilter.m===m?null:{y,m};
     renderGantt();
     if(monthFilter){
@@ -2086,7 +2344,7 @@ function renderGanttLeft(){
   });
   if(monthFilter){
     const hint=box.querySelector('.gl-hint.filtered');
-    if(hint)hint.onclick=()=>{monthFilter=null;renderGantt();};
+    if(hint)hint.onclick=()=>{monthFilter=null;if(monthLink){focusExpandMonth=null;resetFitState();}renderGantt();};
   }
 }
 function getActionChain(p){
@@ -2367,9 +2625,20 @@ document.querySelectorAll('.zone-opt').forEach(b=>{
   };
 });
 renderClocks();
+document.querySelectorAll('.fit-row button[data-fit]').forEach(b=>{
+  b.onclick=()=>{fitMode=b.dataset.fit;resetFitState();renderGantt();};
+});
+document.querySelectorAll('.fit-row button[data-scale]').forEach(b=>{
+  b.onclick=()=>{focusExpandScale=Number(b.dataset.scale);ganttAxisLayout=null;renderGantt();};
+});
+const mlink=document.getElementById('month-link');
+if(mlink)mlink.onchange=()=>{monthLink=mlink.checked;renderGantt();};
+const freset=document.getElementById('fit-reset');
+if(freset)freset.onclick=()=>{focusExpandMonth=null;monthFilter=null;resetFitState();renderGantt();};
 renderCatChips();
 renderCal();
 renderGantt();
+clampGanttCard();
 loadScheduleOverrides();
 loadMarketEvents();
 setInterval(loadScheduleOverrides,30000);

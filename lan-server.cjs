@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const root = __dirname;
 const port = Number(process.env.PORT || 8765);
-const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-preview.html']);
+const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-preview.html', 'focus-expand-preview.html']);
 const scheduleFile = path.join(root, 'schedule-overrides.json');
 const marketEventFile = path.join(root, 'market-events.json');
 const trendFile = path.join(root, 'trend-data.json');
