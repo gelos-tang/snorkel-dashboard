@@ -1955,7 +1955,6 @@ function marketNodesForMonth(month,listed=leftMarketEvents()){
   const y=month.d.getFullYear(),m=month.d.getMonth();
   const start=new Date(y,m,1),end=new Date(y,m+1,0,23,59,59);
   return listed.filter(h=>{
-    if(h.l==='圣帕特里克节')return false;
     if(h.reference&&(!showMarketReferences||h.dStart.getFullYear()!==y||h.dStart.getMonth()!==m))return false;
     if(h.scope&&!h.scope.some(id=>selectedCats.has(id)))return false;
     if(!activeMarketBases.has(h.cat))return false;
