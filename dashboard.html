@@ -813,6 +813,23 @@
 window.__diagErrs=[];
 window.addEventListener('error',e=>{window.__diagErrs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);});
 window.addEventListener('unhandledrejection',e=>{window.__diagErrs.push('Promise: '+((e.reason&&e.reason.message)||e.reason));});
+if(location.search.indexOf('diag')>=0){
+  setTimeout(async()=>{
+    const out=[];
+    out.push('页面版本: '+(document.getElementById('page-ver')?document.getElementById('page-ver').textContent:'未找到'));
+    out.push('Chart.js: '+typeof Chart);
+    out.push('TrendManager: '+typeof window.TrendManager);
+    try{out.push('选中类目: '+([...window.selectedCats||[]].join(',')||'(无)'));}catch(e){out.push('选中类目: 读取失败 '+(e.message||e));}
+    for(const u of ['/api/weather?lat=25.76&lon=-80.19','/api/trends','/api/schedules','chart.umd.js']){
+      try{const r=await fetch(u);out.push(u+' -> HTTP '+r.status);}catch(e){out.push(u+' -> 失败: '+(e.message||e));}
+    }
+    out.push('脚本错误('+(window.__diagErrs.length)+'): '+(window.__diagErrs.length?window.__diagErrs.join(' | '):'无'));
+    const d=document.createElement('div');
+    d.style.cssText='position:fixed;right:8px;top:8px;z-index:99999;background:#fffbe6;border:2px solid #BA7517;border-radius:8px;padding:10px 14px;font:12px/1.8 Consolas,monospace;color:#412402;max-width:520px;white-space:pre-wrap;';
+    d.textContent='== 诊断信息 ==\n'+out.join('\n');
+    document.body.appendChild(d);
+  },3500);
+}
 </script>
 <script>
 const STAGE={research:7,dev:14,sample:7,mold:60,moldMax:90,production:30,arriveToLaunch:15,warmup:21};
@@ -2658,23 +2675,5 @@ setInterval(loadMarketEvents,30000);
 setInterval(()=>syncTime(),15000);
 </script>
 <script src="trend-manager.js"></script>
-<script>
-if(location.search.indexOf('diag')>=0){(async()=>{
-  const out=[];
-  out.push('页面版本: '+document.getElementById('page-ver').textContent);
-  await new Promise(r=>setTimeout(r,3000));
-  out.push('Chart.js: '+typeof Chart);
-  out.push('TrendManager: '+typeof window.TrendManager);
-  try{out.push('选中类目: '+([...selectedCats].join(',')||'(无)'));}catch(e){out.push('选中类目: 读取失败 '+e.message);}
-  for(const u of ['/api/weather?lat=25.76&lon=-80.19','/api/trends','/api/schedules','chart.umd.js']){
-    try{const r=await fetch(u);out.push(u+' -> HTTP '+r.status);}catch(e){out.push(u+' -> 失败: '+e.message);}
-  }
-  out.push('脚本错误: '+(window.__diagErrs.length?window.__diagErrs.join(' | '):'无'));
-  const d=document.createElement('div');
-  d.style.cssText='position:fixed;right:8px;top:8px;z-index:99999;background:#fffbe6;border:2px solid #BA7517;border-radius:8px;padding:10px 14px;font:12px/1.8 Consolas,monospace;color:#412402;max-width:480px;white-space:pre-wrap;';
-  d.textContent='== 诊断信息 ==\n'+out.join('\n');
-  document.body.appendChild(d);
-})();}"
-</script>
 </body>
 </html>
