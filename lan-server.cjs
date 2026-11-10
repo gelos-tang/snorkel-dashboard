@@ -216,9 +216,9 @@ http.createServer((req, res) => {
     return;
   }
   const page = url.pathname === '/' ? 'dashboard.html' : url.pathname.slice(1);
-  if (page === 'trend-manager.js') {
+  if (page === 'trend-manager.js' || page === 'chart.umd.js') {
     fs.readFile(path.join(root, page), (error, data) => {
-      if (error) return json(res, 500, { error: 'Unable to read trend manager' });
+      if (error) return json(res, 500, { error: 'Unable to read script file' });
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(data);
     });

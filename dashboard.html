@@ -808,7 +808,7 @@
   <div class="hint">默认工期：开发2周 · 打样3周 · 开模60天(新品) · 生产30天 · 海运美西35天/美东45天 · 到港到上架15天 · 蓄势3周。默认发货窗口20天；已采用的产品调整以弹窗参数为准。排期日历标关键节点+四类市场节点；点开某天看mini甘特进度条，hover显示环节日期。</div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="chart.umd.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';document.head.appendChild(s);"></script>
 <script>
 const STAGE={research:7,dev:14,sample:7,mold:60,moldMax:90,production:30,arriveToLaunch:15,warmup:21};
 const SHIP_DAYS={west:35,east:45};
@@ -2464,6 +2464,11 @@ function getOldSalesSuggestion(p){
 }
 function renderOps(){
   const ctx=document.getElementById('opsChart');
+  if(typeof Chart==='undefined'){
+    ctx.closest('.ops-canvas-wrap').innerHTML='<div style="padding:24px;color:var(--tx3);font-size:13px;">图表组件（Chart.js）加载失败，请检查网络后刷新页面重试。</div>';
+    renderStageStatus();
+    return;
+  }
   const cats=categories.filter(c=>selectedCats.has(c.id));
   const datasets=cats.map(c=>({label:c.name+(window.TrendManager?.getCategoryMonthly(c,window.TrendManager?.viewYear)?' · 已导入':''),data:getTrend(c),borderColor:c.color,backgroundColor:c.color+'22',tension:0.35,borderWidth:2,pointRadius:0,pointHoverRadius:4,fill:cats.length===1}));
   if(opsChart)opsChart.destroy();
@@ -2523,7 +2528,9 @@ async function renderWeather(){
 async function renderCatWeather(cat){
   const rows=await Promise.all(cat.cities.map(async([name,lat,lon])=>{
     try{
-      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current_weather=true&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=America/New_York');
+      const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),8000);
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current_weather=true&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=America/New_York',{signal:ac.signal});
+      clearTimeout(tm);
       const j=await r.json();
       const cw=j.current_weather;
       return{name,t:Math.round(cw.temperature),w:Math.round(cw.windspeed),desc:WMO[cw.weathercode]||'未知',code:cw.weathercode};
