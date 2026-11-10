@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天气参考 · 优先级信号 + 15天趋势 · 交互原型 v4</title>
+<style>
+  :root{
+    --bg:#ffffff; --bg2:#f7f7f5; --bg3:#f1efe8;
+    --tx1:#2c2c2a; --tx2:#5f5e5a; --tx3:#888780;
+    --bd:#e6e4dc; --bd2:#d3d1c7;
+    --r:8px; --rl:12px;
+    --red:#E24B4A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg3);color:var(--tx1);font-size:14px;line-height:1.6;}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 20px;}
+  .hdr{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:14px 18px;margin-bottom:12px;}
+  .hdr h1{font-size:17px;font-weight:500;margin:0 0 4px;}
+  .hdr p{font-size:12.5px;color:var(--tx3);margin:0;}
+  .hdr .tag{display:inline-block;background:#EAF3DE;color:#3c6b1f;font-size:11px;border-radius:4px;padding:1px 8px;margin-left:8px;}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+  .btn{border:1px solid var(--bd2);border-radius:999px;padding:5px 13px;background:var(--bg);font-size:12.5px;color:var(--tx2);cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:5px;}
+  .btn.active{background:#2c2c2a;color:#fff;border-color:#2c2c2a;}
+  .btn .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .btn-row .hint{font-size:11px;color:var(--tx3);align-self:center;margin-left:4px;}
+  .pri-empty{grid-column:1/-1;background:var(--bg);border:1px dashed var(--bd2);border-radius:var(--rl);padding:16px;text-align:center;font-size:12.5px;color:var(--tx3);}
+  .rec-rule{font-size:11px;color:var(--tx3);margin:0 0 8px 2px;}
+
+  /* ===== 优先级信号卡 ===== */
+  .pri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  @media(max-width:900px){.pri-grid{grid-template-columns:1fr;}}
+  .pri-card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;}
+  .pri-top{display:flex;align-items:center;gap:7px;}
+  .pri-rank{width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .pri-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .pri-name{font-size:14px;font-weight:500;}
+  .pri-formula{font-size:11.5px;color:var(--tx2);margin-left:4px;white-space:nowrap;}
+  .pri-formula b{font-weight:500;color:var(--tx1);}
+  .pri-num{margin-left:auto;font-size:13px;font-weight:500;white-space:nowrap;}
+  .pri-desc{font-size:11.5px;color:var(--tx2);margin-top:6px;line-height:1.5;}
+
+  .legend-bar{display:flex;gap:16px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:8px 13px;margin:10px 0 12px;font-size:11px;color:var(--tx2);}
+  .legend-bar span{display:flex;align-items:center;gap:5px;}
+  .lg{width:10px;height:10px;border-radius:2px;display:inline-block;}
+
+  /* ===== 类目区（截图形态） ===== */
+  .cat-sec{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);margin-bottom:12px;overflow:hidden;}
+  .cat-bar-head{display:flex;align-items:center;gap:9px;padding:10px 14px;}
+  .cat-idx{font-size:12px;color:var(--tx3);flex-shrink:0;}
+  .cat-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .cat-ttl{font-size:14px;font-weight:500;flex-shrink:0;}
+  .cat-meta{font-size:11.5px;color:var(--tx3);white-space:nowrap;}
+  .cat-track{flex:1;height:8px;background:var(--bg2);border-radius:999px;overflow:hidden;min-width:60px;}
+  .cat-track i{display:block;height:100%;border-radius:999px;}
+  .cat-pri{font-size:12.5px;font-weight:500;white-space:nowrap;flex-shrink:0;}
+  .cat-fold{border:none;background:none;cursor:pointer;color:var(--tx3);font-size:14px;padding:2px 6px;line-height:1;transition:transform .18s;}
+  .cat-sec.folded .cat-fold{transform:rotate(-90deg);}
+  .cat-sec.folded .cat-body{display:none;}
+
+  .cat-body{padding:0 14px 14px;}
+  .advice-strip{background:#FAEEDA;color:#412402;border-left:3px solid #BA7517;border-radius:0 8px 8px 0;padding:8px 12px;font-size:12px;line-height:1.55;}
+
+  .signal-chart{background:var(--bg2);border-radius:var(--r);padding:10px 12px 6px;margin-top:10px;}
+  .signal-chart .sc-title{font-size:11px;color:var(--tx3);margin-bottom:2px;}
+  .signal-legend{display:flex;gap:14px;font-size:10.5px;color:var(--tx2);margin:5px 2px 2px;flex-wrap:wrap;}
+
+  .city-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px;}
+  @media(max-width:900px){.city-row{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}}
+  .city{background:var(--bg2);border-radius:var(--r);padding:12px 8px;text-align:center;border-top:3px solid var(--catc);}
+  .city .cname{font-size:13px;font-weight:500;color:var(--tx1);}
+  .city .cur{font-size:17px;font-weight:500;color:var(--catc);margin:2px 0 0;font-variant-numeric:tabular-nums;}
+  .city .cur .lo{font-size:13px;color:var(--tx3);font-weight:400;}
+  .city .cmeta{font-size:10.5px;color:var(--tx3);margin-top:1px;}
+  .city .chart{margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>天气参考 · 各类目核心城市实时天气 <span class="tag">原型 v4 · 对齐看板设计</span></h1>
+    <p>优先级 = 需求指数（0–100）× 阶段系数（0–1.0）· 指数已按公开研究标定：分段响应 + 城市共识 + 品类敏感度天花板，100 分仅保留给全核心城降雪硬触发 · 温度为当日最高/最低 · 模拟数据</p>
+    <p class="rec-rule">推荐位规则：优先级 ≥50 才进顶部推荐卡（可操作信号），最多展示 3 个；&lt;50 为观察信号，只在下方类目区展示明细 · 类目筛选与主看板一致：「全部」＝全选/全不选切换，单个类目可勾选/取消、支持多选</p>
+  </div>
+  <div class="btn-row" id="cat-filter"></div>
+
+  <div class="pri-grid" id="pri-grid"></div>
+
+  <div class="legend-bar">
+    <span><i class="lg" style="background:#F0997B"></i>柱高 = 当日需求信号（0–100）</span>
+    <span><i class="lg" style="background:linear-gradient(90deg,#378ADD,#E24B4A)"></i>柱橘色条 = 温度（蓝冷红热）</span>
+    <span><i class="lg" style="background:#378ADD;border-radius:50%"></i>降雪日 悬停温度带看逐日详情</span>
+  </div>
+
+  <div id="cats"></div>
+</div>
+
+<script>
+const DOW=['日','一','二','三','四','五','六'];
+function mkFc(baseHi,baseLo,spread,snowy){
+  const arr=[]; const today=new Date();
+  for(let i=0;i<15;i++){
+    const d=new Date(today); d.setDate(today.getDate()+i);
+    const jitter=Math.sin(i*1.3)*spread + Math.cos(i*0.7)*spread*0.5;
+    const hi=Math.round(baseHi+jitter);
+    const lo=Math.round(baseLo+jitter*0.7);
+    const rain=Math.max(0,Math.round(30+Math.sin(i*1.7)*28));
+    const snow=(snowy&&lo<=-4&&i%3!==2)||false;
+    arr.push({dow:DOW[d.getDay()],dt:(d.getMonth()+1)+'/'+d.getDate(),hi,lo,rain,snow});
+  }
+  return arr;
+}
+
+/* 与主看板 categories 一致（mock 15 天预报） */
+const SAMPLE = {
+  snorkel:{name:'浮潜产品',peak:'5-9月',color:'#1D9E75',rule:'hot',
+    cities:[
+      {name:'迈阿密',cur:26,desc:'晴',w:14,fc:mkFc(28,22,2.5)},
+      {name:'洛杉矶',cur:22,desc:'多云',w:9,fc:mkFc(24,15,3)},
+      {name:'圣地亚哥',cur:21,desc:'晴',w:10,fc:mkFc(23,14,2.5)},
+      {name:'火奴鲁鲁',cur:27,desc:'晴',w:12,fc:mkFc(28,23,1.5)},
+      {name:'奥兰多',cur:25,desc:'多云',w:8,fc:mkFc(27,19,2.5)},
+    ]},
+  swim:{name:'游泳产品',peak:'5-8月',color:'#378ADD',rule:'hot',
+    cities:[
+      {name:'洛杉矶',cur:22,desc:'多云',w:9,fc:mkFc(24,15,3)},
+      {name:'休斯顿',cur:24,desc:'晴',w:11,fc:mkFc(26,17,2.5)},
+      {name:'凤凰城',cur:26,desc:'晴',w:8,fc:mkFc(28,18,3)},
+      {name:'圣地亚哥',cur:21,desc:'晴',w:10,fc:mkFc(23,14,2.5)},
+      {name:'达拉斯',cur:22,desc:'多云',w:12,fc:mkFc(25,15,3)},
+    ]},
+  heat:{name:'加热按摩',peak:'11-2月',color:'#D85A30',rule:'cold',
+    cities:[
+      {name:'纽约',cur:8,desc:'少云',w:9,fc:mkFc(6,-2,3)},
+      {name:'芝加哥',cur:8,desc:'晴',w:17,fc:mkFc(3,-5,3.5)},
+      {name:'波士顿',cur:6,desc:'晴',w:12,fc:mkFc(5,-3,3)},
+      {name:'西雅图',cur:10,desc:'多云',w:11,fc:mkFc(9,4,2)},
+      {name:'明尼阿波利斯',cur:6,desc:'晴',w:6,fc:mkFc(0,-8,4)},
+    ]},
+  pumpkin:{name:'南瓜刀',peak:'10月',color:'#BA7517',rule:'holiday',
+    cities:[
+      {name:'洛杉矶',cur:19,desc:'晴',w:8,fc:mkFc(21,12,2.5)},
+      {name:'纽约',cur:13,desc:'多云',w:10,fc:mkFc(14,6,3)},
+      {name:'芝加哥',cur:11,desc:'多云',w:12,fc:mkFc(12,4,3)},
+      {name:'休斯顿',cur:23,desc:'晴',w:9,fc:mkFc(25,15,2.5)},
+      {name:'凤凰城',cur:25,desc:'晴',w:7,fc:mkFc(27,16,2.5)},
+    ]},
+  snow:{name:'雪档',peak:'11-3月',color:'#7F77DD',rule:'snow',
+    cities:[
+      {name:'芝加哥',cur:6,desc:'多云',w:13,fc:mkFc(2,-6,4)},
+      {name:'底特律',cur:5,desc:'阴',w:11,fc:mkFc(1,-6,3.5)},
+      {name:'明尼阿波利斯',cur:2,desc:'雪',w:14,fc:mkFc(0,-8,4)},
+      {name:'丹佛',cur:4,desc:'晴',w:9,fc:mkFc(6,-5,5,true)},
+      {name:'波士顿',cur:8,desc:'阴',w:12,fc:mkFc(4,-4,3)},
+    ]},
+  ski:{name:'滑雪眼镜',peak:'12-3月',color:'#D4537E',rule:'snow',
+    cities:[
+      {name:'丹佛',cur:4,desc:'晴',w:9,fc:mkFc(6,-5,5,true)},
+      {name:'盐湖城',cur:3,desc:'多云',w:10,fc:mkFc(5,-6,5,true)},
+      {name:'西雅图',cur:10,desc:'雨',w:7,fc:mkFc(9,4,2)},
+      {name:'雷诺',cur:6,desc:'晴',w:8,fc:mkFc(8,-2,4,true)},
+      {name:'伯灵顿',cur:1,desc:'雪',w:15,fc:mkFc(-1,-9,4,true)},
+    ]},
+  vacuum:{name:'真空收纳泵',peak:'全年+换季',color:'#639922',rule:'seasonal',
+    cities:[
+      {name:'纽约',cur:8,desc:'少云',w:9,fc:mkFc(14,6,3)},
+      {name:'洛杉矶',cur:18,desc:'晴',w:9,fc:mkFc(21,12,2.5)},
+      {name:'芝加哥',cur:8,desc:'晴',w:3,fc:mkFc(12,4,3)},
+      {name:'休斯顿',cur:15,desc:'晴',w:8,fc:mkFc(25,15,2.5)},
+      {name:'凤凰城',cur:18,desc:'晴',w:8,fc:mkFc(27,16,2.5)},
+    ]},
+};
+const TRENDS={
+  snorkel:[15,20,30,45,70,85,95,90,60,30,18,15],
+  swim:[18,22,35,50,72,80,85,75,45,25,18,15],
+  heat:[60,55,40,25,15,10,12,18,35,60,95,90],
+  pumpkin:[8,8,8,8,8,8,10,15,40,95,20,8],
+  snow:[55,45,30,15,8,8,10,15,30,55,80,75],
+  ski:[70,75,80,40,15,8,8,10,20,40,65,85],
+  vacuum:[35,30,55,40,30,28,30,32,55,38,48,42],
+};
+
+const STAGE_FACTOR={'旺季峰值':1.0,'上升期':0.9,'蓄势期':0.6,'下降期':0.4,'长尾清仓':0.2};
+function stageOf(catId,rule){
+  const m=new Date().getMonth();
+  if(rule==='seasonal'){
+    return [2,3,8,9,10].includes(m)?{name:'上升期',factor:0.9}:{name:'蓄势期',factor:0.6};
+  }
+  const t=TRENDS[catId], max=Math.max(...t), maxIdx=t.indexOf(max), cur=t[m];
+  if(cur>=max*0.85) return {name:'旺季峰值',factor:1.0};
+  if(m<maxIdx) return cur<max*0.45?{name:'蓄势期',factor:0.6}:{name:'上升期',factor:0.9};
+  if(m>maxIdx) return cur<max*0.35?{name:'长尾清仓',factor:0.2}:{name:'下降期',factor:0.4};
+  return {name:'蓄势期',factor:0.6};
+}
+
+/* ===== 需求信号口径（依据公开研究标定，见页脚） =====
+   ① 分段响应+边际递减（度日法/日本阶梯阈值）：不是线性 0-100
+   ② 垂直敏感度天花板（L.E.K. WISE）：可选型品类天气推不到满分
+   ③ 城市共识加权（区域异质性研究）：只有部分核心城触发时打折
+   ④ 100 分只保留给「全核心城降雪」这类硬触发 */
+function rawSignal(rule,hi,lo,isSnow,month){
+  if(rule==='holiday') return month===9||month===10?100:(month===8?60:20);
+  if(rule==='seasonal') return [2,3,8,9,10].includes(month)?55:35;
+  if(rule==='hot'){
+    if(hi<=18) return 0;
+    if(hi<=26) return Math.round((hi-18)/8*45);
+    return Math.round(Math.min(45+(hi-26)/8*37,82));   // 可选型（浮潜/泳装）天花板 82
+  }
+  if(rule==='cold'){
+    if(lo>=10) return 0;
+    if(lo>=4)  return Math.round((10-lo)/6*40);
+    if(lo>=0)  return Math.round(40+(4-lo)/4*22);
+    if(lo>=-4) return Math.round(62+(0-lo)/4*14);
+    return Math.round(Math.min(76+(-4-lo)/6*12,90));   // 问题解决型（取暖）天花板 90
+  }
+  if(isSnow) return 92;
+  if(lo>=4) return 0;
+  return Math.round(Math.min((4-lo)/12*52,52));
+}
+function catSignal(rule,avgHi,avgLo,snowN,coldN,hotN,n,month){
+  if(rule==='holiday'||rule==='seasonal') return rawSignal(rule,avgHi,avgLo,false,month);
+  if(rule==='snow'&&snowN>0) return Math.round(58+(snowN/n)*42); // 1/5城66 → 5/5城才100
+  var base=rawSignal(rule,avgHi,avgLo,false,month);
+  var cons=rule==='hot'?hotN/n:(rule==='cold'?coldN/n:1);
+  return Math.round(Math.min(base*(0.55+0.45*cons), rule==='hot'?82:90));
+}
+function daySignal(rule,avgHi,avgLo,isSnow,month){ // 兼容旧签名（单城柱图用）
+  return rawSignal(rule,avgHi,avgLo,isSnow,month);
+}
+
+function tempColor(v){
+  if(v<=0)return '#378ADD'; if(v<=6)return '#6BA3E8'; if(v<=12)return '#A8C8EC';
+  if(v<=18)return '#E8D9A0'; if(v<=24)return '#F0997B'; return '#E24B4A';
+}
+function priColor(v){return v>=75?'#E24B4A':(v>=25?'#4C9A2A':'#C97A1B');}
+
+function priDesc(rule,signal){
+  if(rule==='cold'){
+    if(signal>=70)return '未来15天加热类需求旺 · 寒潮到达前 2 天加投顶格占核心词。';
+    if(signal>=40)return '降温信号初现，需求上升期，逐步加预算预热。';
+    return '整体偏暖淡季，维持基础广告，关注换季补货时机。';
+  }
+  if(rule==='hot'){
+    if(signal>=70)return '入季高温信号强，加投扩词、抢占流量位，预算顶格。';
+    if(signal>=40)return '过渡期，旺季临近逐步加投 / 准备阶梯降投。';
+    return '偏低淡季，维持基础广告，启动清仓评估。';
+  }
+  if(rule==='snow'){
+    if(signal>=80)return '降雪/严寒窗口到达，雪类产品爆发，库存+广告顶格。';
+    if(signal>=40)return '低温临近旺季，预热广告、备货就绪。';
+    return '非雪季，维持基础，按流量趋势降投。';
+  }
+  if(rule==='holiday'){
+    if(signal>=80)return '万圣节季 → 南瓜刀旺季，顶投卡位。';
+    return '节后流量骤降，立即阶梯降投清仓。';
+  }
+  return signal>=60?'换季期 → 真空收纳泵需求小高峰，关注补货 / 适度加投。':'平稳期，维持基础投放，关注换季节点。';
+}
+
+/* ===== 城市 15 天需求信号柱状图（挂在每城实况温度下方） ===== */
+function citySignalChart(city,cat){
+  const W=300,H=128,PADL=20,PADR=6,PADT=14,PADB=22;
+  const days=city.fc.map((d,i)=>{
+    const mm=new Date(Date.now()+i*86400000).getMonth();
+    return {i,dt:d.dt,hi:d.hi,lo:d.lo,snow:d.snow,
+      signal:daySignal(cat.rule,d.hi,d.lo,d.snow,mm)};
+  });
+  const plotW=W-PADL-PADR, plotH=H-PADT-PADB, step=plotW/15, bw=Math.min(10,step*0.58);
+  const y=s=>PADT+(100-s)/100*plotH;
+  let s='';
+  [0,50,100].forEach(g=>{
+    s+='<line x1="'+PADL+'" y1="'+y(g)+'" x2="'+(PADL+plotW)+'" y2="'+y(g)+'" stroke="#d3d1c7" stroke-width="0.5" stroke-dasharray="2 2"/>';
+    s+='<text x="'+(PADL-4)+'" y="'+(y(g)+3)+'" text-anchor="end" font-size="9" fill="#b4b2a9">'+g+'</text>';
+  });
+  days.forEach(d=>{
+    const cx=PADL+step*d.i+step/2;
+    const top=y(d.signal), hgt=Math.max(1.5,PADT+plotH-top);
+    const tip=d.dt+' ｜ '+d.lo+'~'+d.hi+'°C ｜ 需求信号 '+d.signal+(d.snow?' ｜ 降雪日':'');
+    s+='<g><title>'+tip+'</title>';
+    s+='<rect x="'+(cx-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+hgt+'" rx="2" fill="'+tempColor(d.hi)+'" opacity="0.92"/>';
+    if(d.snow) s+='<circle cx="'+cx+'" cy="'+(top-5)+'" r="2.8" fill="#378ADD"><title>'+tip+'</title></circle>';
+    s+='</g>';
+    if(d.i%3===0||d.i===14)
+      s+='<text x="'+cx+'" y="'+(H-4)+'" text-anchor="middle" font-size="9.5" fill="#888780">'+d.dt+'</text>';
+  });
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+city.name+' 未来15天需求信号柱状图">'+s+'</svg>';
+}
+
+/* ===== 优先级 ===== */
+function computePriority(){
+  const m=new Date().getMonth();
+  return Object.entries(SAMPLE).map(([id,cat])=>{
+    const st=stageOf(id,cat.rule);
+    const n=cat.cities.length;
+    let peak=0;
+    for(let i=0;i<15;i++){
+      const his=cat.cities.map(c=>c.fc[i].hi), los=cat.cities.map(c=>c.fc[i].lo);
+      const avgHi=Math.round(his.reduce((a,b)=>a+b,0)/n);
+      const avgLo=Math.round(los.reduce((a,b)=>a+b,0)/n);
+      const snowN=cat.cities.filter(c=>c.fc[i].snow).length;
+      const coldN=los.filter(v=>v<10).length;
+      const hotN=his.filter(v=>v>=24).length;
+      peak=Math.max(peak,catSignal(cat.rule,avgHi,avgLo,snowN,coldN,hotN,n,m));
+    }
+    return {id,cat,stage:st,signal:peak,priority:Math.round(peak*st.factor)};
+  }).sort((a,b)=>b.priority-a.priority);
+}
+
+const CAT_IDS=Object.keys(SAMPLE);
+let selectedCats=new Set(CAT_IDS);
+
+function renderFilter(){
+  const all=selectedCats.size===CAT_IDS.length;
+  let h='<button class="btn '+(all?'active':'')+'" data-cat="all">全部</button>';
+  CAT_IDS.forEach(id=>{
+    const c=SAMPLE[id], on=selectedCats.has(id);
+    h+='<button class="btn '+(on?'active':'')+'" data-cat="'+id+'" style="'+(on?'background:'+c.color+';border-color:'+c.color:'')+'">'
+      +'<span class="dot" style="background:'+(on?'#fff':c.color)+'"></span>'+c.name+'</button>';
+  });
+  h+='<span class="hint">已选 '+selectedCats.size+'/'+CAT_IDS.length+' · 「全部」＝全选/全不选 · 点类目可多选</span>';
+  document.getElementById('cat-filter').innerHTML=h;
+}
+
+function render(){
+  renderFilter();
+  const prios=computePriority().filter(p=>selectedCats.has(p.id));
+
+  /* 顶部优先级推荐卡：≥50 才进推荐位，最多 3 个 */
+  const recs=prios.filter(p=>p.priority>=50).slice(0,3);
+  document.getElementById('pri-grid').innerHTML=recs.length
+    ? recs.map((p,i)=>{
+    const col=priColor(p.priority);
+    return '<div class="pri-card">'
+      +'<div class="pri-top">'
+        +'<span class="pri-rank" style="background:'+col+'">'+(i+1)+'</span>'
+        +'<span class="pri-dot" style="background:'+p.cat.color+'"></span>'
+        +'<span class="pri-name">'+p.cat.name+'</span>'
+        +'<span class="pri-formula">指数 <b>'+p.signal+'</b> × 阶段 <b>'+p.stage.factor.toFixed(1)+'</b></span>'
+        +'<span class="pri-num" style="color:'+col+'">'+p.priority+' 优先级</span>'
+      +'</div>'
+      +'<div class="pri-desc">'+priDesc(p.cat.rule,p.signal)+'</div>'
+      +'</div>';
+  }).join('')
+    : '<div class="pri-empty">'+(selectedCats.size?'选中类目暂无优先级 ≥50 的推荐信号（观察项见下方类目区）':'请至少选择一个类目')+'</div>';
+
+  /* 类目区：#N 标题行（含优先级进度条）→ 建议条 → 15天需求信号柱 → 城市卡 */
+  document.getElementById('cats').innerHTML=(prios.length?'':'<div class="load">请至少选择一个类目</div>')+prios.map((p,i)=>{
+    const cat=p.cat, col=priColor(p.priority);
+    return '<div class="cat-sec" data-name="'+cat.name+'">'
+      +'<div class="cat-bar-head">'
+        +'<span class="cat-idx">#'+(i+1)+'</span>'
+        +'<span class="cat-dot" style="background:'+cat.color+'"></span>'
+        +'<span class="cat-ttl">'+cat.name+'</span>'
+        +'<span class="cat-meta">旺季 '+cat.peak+' · 指数 '+p.signal+' × 阶段 '+p.stage.factor.toFixed(1)+'</span>'
+        +'<span class="cat-track"><i style="width:'+p.priority+'%;background:'+col+'"></i></span>'
+        +'<span class="cat-pri" style="color:'+col+'">'+p.priority+' 优先级</span>'
+        +'<button class="cat-fold" title="收起/展开">⌄</button>'
+      +'</div>'
+      +'<div class="cat-body">'
+        +'<div class="advice-strip">'+priDesc(p.cat.rule,p.signal)+' 优先级 '+p.priority+' = 指数 '+p.signal+' × 阶段 '+p.stage.factor.toFixed(1)+'</div>'
+        +'<div class="city-row" style="--catc:'+cat.color+'">'
+          +cat.cities.map(c=>'<div class="city">'
+            +'<div class="cname">'+c.name+'</div>'
+            +'<div class="cur">'+c.fc[0].hi+'° <span class="lo">/ '+c.fc[0].lo+'°</span></div>'
+            +'<div class="cmeta">最高/最低 · '+c.desc+' · '+c.w+' km/h</div>'
+            +'<div class="chart">'+citySignalChart(c,cat)+'</div>'
+          +'</div>').join('')
+        +'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+
+  /* 折叠交互 */
+  document.querySelectorAll('.cat-fold').forEach(b=>{
+    b.onclick=()=>b.closest('.cat-sec').classList.toggle('folded');
+  });
+}
+render();
+
+document.getElementById('cat-filter').addEventListener('click',e=>{
+  const b=e.target.closest('.btn');if(!b)return;
+  const id=b.dataset.cat;
+  if(id==='all'){
+    if(selectedCats.size===CAT_IDS.length) selectedCats.clear();
+    else selectedCats=new Set(CAT_IDS);
+  }else{
+    if(selectedCats.has(id)) selectedCats.delete(id);
+    else selectedCats.add(id);
+  }
+  render();
+});
+</script>
+</body>
+</html>

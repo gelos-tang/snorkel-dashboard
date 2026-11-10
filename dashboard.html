@@ -746,7 +746,7 @@
   </div>
 
   <div id="view-weather" style="display:none;">
-    <div class="section-title">天气参考 · 各类目核心城市实时天气 <span class="cnt">Open-Meteo实时数据 · 天气变化是旺季起止的实时信号</span></div>
+    <div class="section-title">天气参考 · 优先级信号 <span class="cnt">优先级 = 需求指数 × 阶段系数 · 推荐位门槛 ≥50（最多 3 个）· 指数口径：分段响应 + 城市共识 + 品类敏感度天花板 · Open-Meteo 实时 + 16 天预报</span></div>
     <div id="weather-box" style="font-size:12px;color:var(--tx3);padding:20px;">加载中…</div>
   </div>
 
@@ -2578,66 +2578,209 @@ function renderStageStatus(){
 const WMO={0:'晴',1:'少云',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'冻毛毛雨',57:'冻毛毛雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'雪粒',80:'阵雨',81:'中阵雨',82:'强阵雨',85:'阵雪',86:'强阵雪',95:'雷暴',96:'雷暴冰雹',99:'强雷暴冰雹'};
 function wmoSym(c){if(c===0)return'晴';if(c<=2)return'云';if(c===3)return'阴';if(c>=45&&c<=48)return'雾';if(c>=51&&c<=67)return'雨';if(c>=71&&c<=77)return'雪';if(c>=80&&c<=82)return'雨';if(c>=85&&c<=86)return'雪';if(c>=95)return'雷暴';return'·';}
 
+/* ===== 天气参考：优先级信号卡 + 城市 15 天需求信号柱（对齐原型 v4） ===== */
+const STAGE_FACTOR=[0.6,0.9,1.0,0.4,0.2]; // getStageFromTrend idx：蓄势/上升/峰值/下降/清仓
+function wxTempColor(v){if(v<=0)return'#378ADD';if(v<=6)return'#6BA3E8';if(v<=12)return'#A8C8EC';if(v<=18)return'#E8D9A0';if(v<=24)return'#F0997B';return'#E24B4A';}
+function wxPriColor(v){return v>=75?'#E24B4A':(v>=25?'#4C9A2A':'#C97A1B');}
+
+/* 需求信号口径：分段响应+边际递减、品类敏感度天花板、城市共识；100 分仅全核心城降雪硬触发 */
+function wxRawSignal(rule,hi,lo,isSnow,month){
+  if(rule==='holiday')return month===9||month===10?100:(month===8?60:20);
+  if(rule==='seasonal')return [2,3,8,9,10].includes(month)?55:35;
+  if(rule==='hot'){
+    if(hi<=18)return 0;
+    if(hi<=26)return Math.round((hi-18)/8*45);
+    return Math.round(Math.min(45+(hi-26)/8*37,82));
+  }
+  if(rule==='cold'){
+    if(lo>=10)return 0;
+    if(lo>=4)return Math.round((10-lo)/6*40);
+    if(lo>=0)return Math.round(40+(4-lo)/4*22);
+    if(lo>=-4)return Math.round(62+(0-lo)/4*14);
+    return Math.round(Math.min(76+(-4-lo)/6*12,90));
+  }
+  if(isSnow)return 92;
+  if(lo>=4)return 0;
+  return Math.round(Math.min((4-lo)/12*52,52));
+}
+function wxCatSignal(rule,avgHi,avgLo,snowN,coldN,hotN,n,month){
+  if(rule==='holiday'||rule==='seasonal')return wxRawSignal(rule,avgHi,avgLo,false,month);
+  if(rule==='snow'&&snowN>0)return Math.round(58+(snowN/n)*42);
+  const base=wxRawSignal(rule,avgHi,avgLo,false,month);
+  const cons=rule==='hot'?hotN/n:(rule==='cold'?coldN/n:1);
+  return Math.round(Math.min(base*(0.55+0.45*cons),rule==='hot'?82:90));
+}
+function wxPriDesc(rule,signal){
+  if(rule==='cold'){
+    if(signal>=70)return'未来15天加热类需求旺 · 寒潮到达前 2 天加投顶格占核心词。';
+    if(signal>=40)return'降温信号初现，需求上升期，逐步加预算预热。';
+    return'整体偏暖淡季，维持基础广告，关注换季补货时机。';
+  }
+  if(rule==='hot'){
+    if(signal>=70)return'入季高温信号强，加投扩词、抢占流量位，预算顶格。';
+    if(signal>=40)return'过渡期，旺季临近逐步加投 / 准备阶梯降投。';
+    return'偏低淡季，维持基础广告，启动清仓评估。';
+  }
+  if(rule==='snow'){
+    if(signal>=80)return'降雪/严寒窗口到达，雪类产品爆发，库存+广告顶格。';
+    if(signal>=40)return'低温临近旺季，预热广告、备货就绪。';
+    return'非雪季，维持基础，按流量趋势降投。';
+  }
+  if(rule==='holiday'){
+    if(signal>=80)return'万圣节季 → 南瓜刀旺季，顶投卡位。';
+    return'节后流量骤降，立即阶梯降投清仓。';
+  }
+  return signal>=55?'换季期 → 真空收纳泵需求小高峰，关注补货 / 适度加投。':'平稳期，维持基础投放，关注换季节点。';
+}
+
+/* 城市天气缓存：跨类目共享城市只拉一次 */
+const cityWxCache=new Map();
+async function fetchCityWx(name,lat,lon){
+  const key=lat+','+lon;
+  if(cityWxCache.has(key))return cityWxCache.get(key);
+  const p=(async()=>{
+    const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),10000);
+    const r=await fetch('/api/weather?lat='+lat+'&lon='+lon+'&tz=America/New_York',{signal:ac.signal});
+    clearTimeout(tm);
+    const j=await r.json();
+    if(!j||!j.current_weather||!j.daily)throw new Error('bad payload');
+    const d=j.daily;
+    return{
+      name,
+      t:Math.round(j.current_weather.temperature),
+      w:Math.round(j.current_weather.windspeed),
+      desc:WMO[j.current_weather.weathercode]||'未知',
+      code:j.current_weather.weathercode,
+      hi:Math.round(d.temperature_2m_max[0]),
+      lo:Math.round(d.temperature_2m_min[0]),
+      fc:d.time.map((dt,i)=>({
+        dt:(+dt.slice(5,7))+'/'+(+dt.slice(8,10)),
+        hi:Math.round(d.temperature_2m_max[i]),
+        lo:Math.round(d.temperature_2m_min[i]),
+        snow:!!(d.snowfall_sum&&d.snowfall_sum[i]>0)
+      }))
+    };
+  })();
+  cityWxCache.set(key,p);
+  try{return await p;}
+  catch(e){cityWxCache.delete(key);throw e;}
+}
+
+/* 城市卡 15 天需求信号柱（柱高=信号、柱色=温度、雪日蓝点、hover 看逐日） */
+function wxCityChart(fc,rule){
+  const W=300,H=128,PADL=20,PADR=6,PADT=14,PADB=22;
+  const days=fc.map((d,i)=>{
+    const dt=new Date(TODAY);dt.setDate(dt.getDate()+i);
+    return{i,dt:d.dt,hi:d.hi,lo:d.lo,snow:d.snow,signal:wxRawSignal(rule,d.hi,d.lo,d.snow,dt.getMonth())};
+  });
+  const plotW=W-PADL-PADR,plotH=H-PADT-PADB,step=plotW/15,bw=Math.min(10,step*0.58);
+  const y=s=>PADT+(100-s)/100*plotH;
+  let s='';
+  [0,50,100].forEach(g=>{
+    s+='<line x1="'+PADL+'" y1="'+y(g)+'" x2="'+(PADL+plotW)+'" y2="'+y(g)+'" stroke="#d3d1c7" stroke-width="0.5" stroke-dasharray="2 2"/>';
+    s+='<text x="'+(PADL-4)+'" y="'+(y(g)+3)+'" text-anchor="end" font-size="9" fill="#b4b2a9">'+g+'</text>';
+  });
+  days.forEach(d=>{
+    const cx=PADL+step*d.i+step/2;
+    const top=y(d.signal),hgt=Math.max(1.5,PADT+plotH-top);
+    const tip=d.dt+' ｜ '+d.lo+'~'+d.hi+'°C ｜ 需求信号 '+d.signal+(d.snow?' ｜ 降雪日':'');
+    s+='<g><title>'+tip+'</title>';
+    s+='<rect x="'+(cx-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+hgt+'" rx="2" fill="'+wxTempColor(d.hi)+'" opacity="0.92"/>';
+    if(d.snow)s+='<circle cx="'+cx+'" cy="'+(top-5)+'" r="2.8" fill="#378ADD"><title>'+tip+'</title></circle>';
+    s+='</g>';
+    if(d.i%3===0||d.i===14)
+      s+='<text x="'+cx+'" y="'+(H-4)+'" text-anchor="middle" font-size="9.5" fill="#888780">'+d.dt+'</text>';
+  });
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="未来15天需求信号柱状图">'+s+'</svg>';
+}
+
 async function renderWeather(){
   const box=document.getElementById('weather-box');
   const cats=categories.filter(c=>selectedCats.has(c.id));
   if(!cats.length){box.innerHTML='<div style="padding:20px;color:var(--tx3);">请至少选择一个类目</div>';return;}
   box.innerHTML='<div style="padding:24px;color:var(--tx3);">正在获取实时天气数据…</div>';
-  let html='';
-  for(const cat of cats){html+=await renderCatWeather(cat);}
+  const data={};
+  for(const cat of cats){
+    data[cat.id]=await Promise.all(cat.cities.map(async([name,lat,lon])=>{
+      try{return await fetchCityWx(name,lat,lon);}
+      catch(e){return{name,t:'--',w:'--',desc:'获取失败',code:-1,hi:'--',lo:'--',fc:null};}
+    }));
+  }
+  const m=TODAY.getMonth();
+  const items=cats.map(cat=>{
+    const rows=data[cat.id];
+    const valid=rows.filter(r=>r.fc);
+    const st=getStageFromTrend(getTrend(cat));
+    const factor=STAGE_FACTOR[st.idx]||0.6;
+    let peak=0;
+    const n=valid.length||1;
+    for(let i=0;i<15;i++){
+      const his=valid.map(r=>r.fc[i].hi),los=valid.map(r=>r.fc[i].lo);
+      const avgHi=Math.round(his.reduce((a,b)=>a+b,0)/n),avgLo=Math.round(los.reduce((a,b)=>a+b,0)/n);
+      const snowN=valid.filter(r=>r.fc[i].snow).length;
+      const coldN=los.filter(v=>v<10).length,hotN=his.filter(v=>v>=24).length;
+      peak=Math.max(peak,wxCatSignal(cat.weatherRule,avgHi,avgLo,snowN,coldN,hotN,n,m));
+    }
+    return{cat,rows,stage:st,factor,signal:peak,priority:Math.round(peak*factor)};
+  }).sort((a,b)=>b.priority-a.priority);
+
+  let html='<div style="display:flex;gap:14px;font-size:10.5px;color:var(--tx2);margin:0 0 10px 2px;flex-wrap:wrap;">'
+    +'<span><i style="display:inline-block;width:9px;height:9px;background:#F0997B;border-radius:2px;margin-right:4px;"></i>柱高 = 当日需求信号（0–100）</span>'
+    +'<span><i style="display:inline-block;width:9px;height:9px;background:linear-gradient(90deg,#378ADD,#E24B4A);border-radius:2px;margin-right:4px;"></i>柱色 = 温度（蓝冷红热）</span>'
+    +'<span style="color:#378ADD;">● 降雪日 悬停温度带看逐日详情</span>'
+    +'<span style="color:var(--tx3);">推荐位：优先级 ≥50 才进顶部推荐卡（最多 3 个）</span>'
+    +'</div>';
+
+  /* 顶部优先级推荐卡：≥50 才进推荐位，最多 3 个 */
+  const recs=items.filter(x=>x.priority>=50).slice(0,3);
+  html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">'
+    +(recs.length?recs.map((p,i)=>{
+      const col=wxPriColor(p.priority);
+      return '<div class="card" style="padding:12px 14px;">'
+        +'<div style="display:flex;align-items:center;gap:8px;">'
+          +'<span style="width:22px;height:22px;border-radius:50%;background:'+col+';color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">'+(i+1)+'</span>'
+          +'<span style="width:8px;height:8px;border-radius:50%;background:'+p.cat.color+';"></span>'
+          +'<b style="font-size:13px;font-weight:500;">'+p.cat.name+'</b>'
+          +'<span style="font-size:11px;color:var(--tx3);">指数 <b>'+p.signal+'</b> × 阶段 <b>'+p.factor.toFixed(1)+'</b></span>'
+          +'<span style="margin-left:auto;font-size:16px;font-weight:600;color:'+col+';white-space:nowrap;">'+p.priority+' 优先级</span>'
+        +'</div>'
+        +'<div style="margin-top:8px;font-size:11px;color:#412402;background:#FAEEDA;border-left:3px solid #BA7517;border-radius:0 6px 6px 0;padding:7px 10px;line-height:1.6;">'+wxPriDesc(p.cat.weatherRule,p.signal)+'</div>'
+        +'</div>';
+    }).join(''):'<div class="card" style="grid-column:1/-1;padding:14px;text-align:center;color:var(--tx3);font-size:12px;">'
+      +(items.length?'选中类目暂无优先级 ≥50 的推荐信号（观察项见下方类目区）':'请至少选择一个类目')+'</div>')
+    +'</div>';
+
+  /* 类目区：#N 标题行 + 优先级进度条 → 建议条 → 城市卡（含 15 天信号柱） */
+  items.forEach((p,idx)=>{
+    const col=wxPriColor(p.priority);
+    html+='<div class="card" style="margin-bottom:14px;padding:14px;">'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+        +'<span style="background:'+col+';color:#fff;font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;">#'+(idx+1)+'</span>'
+        +'<span style="width:10px;height:10px;border-radius:50%;background:'+p.cat.color+';"></span>'
+        +'<span style="font-size:14px;font-weight:500;">'+p.cat.name+'</span>'
+        +'<span style="font-size:11px;color:var(--tx3);">旺季 '+p.cat.peak+' · 指数 '+p.signal+' × 阶段 '+p.factor.toFixed(1)+'（'+p.stage.stage+'）</span>'
+        +'<span style="flex:1;min-width:110px;height:8px;background:var(--bg2);border-radius:4px;overflow:hidden;"><i style="display:block;height:100%;width:'+p.priority+'%;background:'+col+';"></i></span>'
+        +'<span style="font-size:13px;font-weight:600;color:'+col+';white-space:nowrap;">'+p.priority+' 优先级</span>'
+      +'</div>'
+      +'<div style="margin:10px 0;font-size:11px;color:#412402;background:#FAEEDA;border-left:3px solid #BA7517;border-radius:0 6px 6px 0;padding:8px 12px;line-height:1.6;">'
+        +wxPriDesc(p.cat.weatherRule,p.signal)+' 优先级 '+p.priority+' = 指数 '+p.signal+' × 阶段 '+p.factor.toFixed(1)+'</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">'
+        +p.rows.map(r=>r.fc
+          ?'<div style="background:var(--bg2);border-radius:8px;padding:10px 8px;text-align:center;border-top:3px solid '+p.cat.color+';">'
+            +'<div style="font-size:12px;font-weight:500;color:var(--tx1);">'+r.name+'</div>'
+            +'<div style="font-size:16px;font-weight:500;color:'+p.cat.color+';margin:2px 0;font-variant-numeric:tabular-nums;">'+r.hi+'° <span style="font-size:12px;color:var(--tx3);font-weight:400;">/ '+r.lo+'°</span></div>'
+            +'<div style="font-size:10px;color:var(--tx3);">最高/最低 · '+r.desc+' · '+r.w+' km/h</div>'
+            +'<div style="margin-top:6px;">'+wxCityChart(r.fc,p.cat.weatherRule)+'</div>'
+            +'</div>'
+          :'<div style="background:var(--bg2);border-radius:8px;padding:10px 8px;text-align:center;border-top:3px solid var(--bd2);">'
+            +'<div style="font-size:12px;font-weight:500;color:var(--tx1);">'+r.name+'</div>'
+            +'<div style="font-size:16px;color:var(--tx3);margin:2px 0;">--</div>'
+            +'<div style="font-size:10px;color:var(--tx3);">天气获取失败</div></div>'
+        ).join('')
+      +'</div>'
+      +'</div>';
+  });
   box.innerHTML=html;
-}
-
-async function renderCatWeather(cat){
-  const rows=await Promise.all(cat.cities.map(async([name,lat,lon])=>{
-    try{
-      const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),10000);
-      const r=await fetch('/api/weather?lat='+lat+'&lon='+lon+'&tz=America/New_York',{signal:ac.signal});
-      clearTimeout(tm);
-      const j=await r.json();
-      const cw=j.current_weather;
-      return{name,t:Math.round(cw.temperature),w:Math.round(cw.windspeed),desc:WMO[cw.weathercode]||'未知',code:cw.weathercode};
-    }catch(e){return{name,t:'--',w:'--',desc:'获取失败',code:-1};}
-  }));
-  const ref=getWeatherRef(cat,rows);
-  const citiesHtml=rows.map(r=>'<div style="background:var(--bg2);border-radius:8px;padding:10px;text-align:center;border-top:3px solid '+cat.color+';"><div style="font-size:12px;font-weight:500;color:var(--tx1);">'+r.name+'</div><div style="font-size:22px;font-weight:500;color:'+cat.color+';margin:4px 0;">'+r.t+'°F</div><div style="font-size:11px;color:var(--tx2);">'+r.desc+'</div><div style="font-size:10px;color:var(--tx3);">风速 '+r.w+' mph</div></div>').join('');
-  return '<div class="card" style="margin-bottom:14px;padding:14px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="width:12px;height:12px;border-radius:50%;background:'+cat.color+';display:inline-block;"></span><span style="font-size:14px;font-weight:500;">'+cat.name+'</span><span style="font-size:11px;color:var(--tx3);">旺季 '+cat.peak+' · 核心消费城市</span></div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">'+citiesHtml+'</div><div style="margin-top:10px;padding:9px 12px;background:#FAEEDA;border-radius:6px;font-size:11px;color:#412402;border-left:3px solid #BA7517;line-height:1.6;">'+ref+'</div></div>';
-}
-
-function getWeatherRef(cat,rows){
-  const valid=rows.filter(r=>r.t!=='--');
-  const avgT=valid.length?Math.round(valid.reduce((s,r)=>s+r.t,0)/valid.length):'--';
-  const hasSnow=rows.some(r=>(r.code>=71&&r.code<=77)||(r.code>=85&&r.code<=86));
-  const rule=cat.weatherRule;
-  const m=TODAY.getMonth()+1;
-  if(rule==='hot'){
-    if(avgT==='--')return'天气数据获取中，按流量趋势执行运营动作。';
-    if(avgT>=75)return'核心城市均温'+avgT+'°F，高温旺季→需求旺，建议加投扩词、抢占流量位，预算顶格。';
-    if(avgT>=60)return'核心城市均温'+avgT+'°F，过渡期→旺季临近逐步加投 / 旺季尾声准备阶梯降投。';
-    return'核心城市均温'+avgT+'°F，偏低淡季→维持基础广告，按流量趋势阶梯降投，启动清仓评估。';
-  }
-  if(rule==='cold'){
-    if(avgT==='--')return'天气数据获取中，按流量趋势执行运营动作。';
-    if(avgT<40)return'核心城市均温'+avgT+'°F，寒冷→加热按摩需求旺，加投顶格占核心词，确保库存充足。';
-    if(avgT<50)return'核心城市均温'+avgT+'°F，偏冷→需求上升期，逐步加预算预热。';
-    return'核心城市均温'+avgT+'°F，偏暖淡季→维持基础广告，关注换季补货时机。';
-  }
-  if(rule==='snow'){
-    if(hasSnow)return'核心城市出现降雪→雪类产品销量暴增，确保库存+广告顶格，抢占暴雪窗口。';
-    if(avgT==='--')return'天气数据获取中，按流量趋势执行运营动作。';
-    if(avgT<35)return'核心城市均温'+avgT+'°F，低温但暂无降雪→旺季临近，预热广告、备货就绪。';
-    return'核心城市均温'+avgT+'°F，非雪季→维持基础，按流量趋势降投。';
-  }
-  if(rule==='holiday'){
-    if(m===10)return'10月万圣节季→南瓜刀旺季，顶投卡位；节后(11月)流量骤降立即阶梯降投清仓。';
-    if(m===9)return'9月→万圣节预热期，9月下旬开始加投，备货就绪。';
-    return'非万圣节季→淡季仅维持 listings，9月起预热。';
-  }
-  if(rule==='seasonal'){
-    if(m===3||m===9||m===11)return m+'月换季期→真空收纳泵需求小高峰，关注补货+适度加投。';
-    return'非换季月→全年平稳，维持基础广告，按动销补货。';
-  }
-  return'按流量趋势执行运营动作。';
 }
 
 const stages=[

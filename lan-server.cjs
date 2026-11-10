@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const root = __dirname;
 const port = Number(process.env.PORT || 8765);
-const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-preview.html', 'focus-expand-preview.html']);
+const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-preview.html', 'focus-expand-preview.html', 'weather-forecast-preview.html']);
 const scheduleFile = path.join(root, 'schedule-overrides.json');
 const marketEventFile = path.join(root, 'market-events.json');
 const trendFile = path.join(root, 'trend-data.json');
@@ -149,7 +149,7 @@ http.createServer(async (req, res) => {
     try {
       const ac = new AbortController();
       const tm = setTimeout(() => ac.abort(), 8000);
-      const apiRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current_weather=true&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=' + encodeURIComponent(tz), { signal: ac.signal });
+      const apiRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current_weather=true&daily=temperature_2m_max,temperature_2m_min,snowfall_sum&forecast_days=16&temperature_unit=celsius&windspeed_unit=kmh&timezone=' + encodeURIComponent(tz), { signal: ac.signal });
       clearTimeout(tm);
       const data = await apiRes.json();
       weatherCache.set(key, { t: Date.now(), data });
