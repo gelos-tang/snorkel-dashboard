@@ -1737,18 +1737,27 @@ function resetFitState(){focusMonthPx=null;fitBaseline=null;fitIter=0;fitStats=n
 function setFocusMonth(y,m){
   const cur=monthLink?(monthFilter||focusExpandMonth):focusExpandMonth;
   const same=cur&&cur.y===y&&cur.m===m;
+  // 产品详情与月份共存：详情轴本身已放大，月份只做定位+高亮，不再扩列
+  if(focusedProductId!==null){
+    monthFilter=same?null:{y,m};
+    focusExpandMonth=null;
+    resetFitState();
+    renderGantt();
+    scrollToFocusMonth();
+    return;
+  }
   focusExpandMonth=same?null:{y,m};
   if(monthLink)monthFilter=focusExpandMonth?{y,m}:null;
-  focusedProductId=null;              // 与产品行展开互斥：点月份回到全轴视图
   resetFitState();
   renderGantt();
 }
 function scrollToFocusMonth(){
-  if(!focusExpandMonth)return;
+  const focus=focusExpandMonth||monthFilter;   // 详情态用 monthFilter 定位
+  if(!focus)return;
   const card=document.querySelector('.gd-right > .card');
   if(!card||card.scrollWidth<=card.clientWidth+2)return;
   const cells=ganttAxisCells();
-  const f=cells.find(c=>c.expanded)||cells.find(c=>isFocusMonth(c.d));
+  const f=cells.find(c=>c.expanded)||cells.find(c=>c.d.getFullYear()===focus.y&&c.d.getMonth()===focus.m);
   if(!f)return;
   const trackW=Math.max(1,card.scrollWidth-205);
   const target=Math.max(0,(f.left+f.right)/200*trackW-card.clientWidth*0.42);
@@ -1835,6 +1844,10 @@ function updateFitUI(){
   const sg=document.getElementById('scale-group');if(sg)sg.style.display=fitMode==='scale'?'':'none';
   const cb=document.getElementById('month-link');if(cb)cb.checked=monthLink;
   const st=document.getElementById('fit-status');if(!st)return;
+  if(focusedProductId!==null){
+    st.textContent='产品详情轴已放大 · '+(monthFilter?'已定位 '+monthFilter.y+'年'+(monthFilter.m+1)+'月并高亮（再点同月取消）':'点表头/左侧月份仅定位并高亮')+' · 不重复扩列，避免轴过长';
+    return;
+  }
   const f=cells.find(c=>c.expanded)||cells.find(c=>isFocusMonth(c.d));
   if(!f){
     st.textContent='未聚焦 · '+n+' 个月等宽，每列约 '+Math.round(fitBasePx)+'px · 点右侧表头月份或左侧市场节点月份，即按该月排期文字所需宽度自动展开'+(monthLink?'（左右月份联动已开启）':'（联动已关闭）');
@@ -1918,7 +1931,7 @@ function renderGantt(){
   const focused=fps.find(p=>p.id===focusedProductId)||null;
   ganttFocusedId=focused?.id||null;
   ({start:ganttAxisStart,end:ganttAxisEnd}=ganttAxisFor(focused));
-  // 点开具体产品行时维持原线性模式：行内自带全流程/发货前/销售期缩放，月份内容自适应让位
+  // 详情态保留月份高亮（monthFilter），但列宽展开让位给行内自带缩放
   if(focusedProductId!==null&&focusExpandMonth){focusExpandMonth=null;resetFitState();}
   prepareAxisMetrics();
   const axisMonths=ganttMonthCells();
@@ -1934,7 +1947,7 @@ function renderGantt(){
     const isAct=monthFilter&&mo.d.getFullYear()===monthFilter.y&&mo.d.getMonth()===monthFilter.m;
     const isFx=focusExpandMonth&&mo.d.getFullYear()===focusExpandMonth.y&&mo.d.getMonth()===focusExpandMonth.m;
     const isLk=monthLink&&isAct;
-    mh+='<div class="month-cell '+(isAct?'month-active':'')+(isFx?' focus-expanded':'')+(isLk?' linked':'')+'" data-y="'+mo.d.getFullYear()+'" data-m="'+mo.d.getMonth()+'" title="'+(isFx?'再次点击还原':'按该月排期内容自动展开')+'" style="left:'+mo.left+'%;width:'+(mo.right-mo.left)+'%">'+(mo.d.getMonth()+1)+'月</div>';
+    mh+='<div class="month-cell '+(isAct?'month-active':'')+(isFx?' focus-expanded':'')+(isLk?' linked':'')+'" data-y="'+mo.d.getFullYear()+'" data-m="'+mo.d.getMonth()+'" title="'+(focusedProductId!==null?(isAct?'再次点击取消高亮':'定位到该月并高亮（详情轴不扩列）'):(isFx?'再次点击还原':'按该月排期内容自动展开'))+'" style="left:'+mo.left+'%;width:'+(mo.right-mo.left)+'%">'+(mo.d.getMonth()+1)+'月</div>';
   });
   // 表头节假日虚线已隐藏：节日参考由【排期日历】按日放大覆盖，产品锚定节日见行内说明（2026-11-09）
   // const holiG=holidays.filter(h=>h.d&&h.l!=='圣帕特里克节'&&ganttVisible(h.d)).filter((h,idx,arr)=>arr.findIndex(x=>x.l===h.l&&sameDay(x.d,h.d))===idx);
@@ -2008,7 +2021,10 @@ function renderGantt(){
       const id=Number(l.dataset.pid);
       if(focusedProductId!==id)ganttZoomModes[id]='all';
       focusedProductId=focusedProductId===id?null:id;
+      if(focusedProductId!==null)focusExpandMonth=null;  // 进入详情：扩列让位，月份高亮保留
+      resetFitState();
       renderGantt();
+      if(focusedProductId!==null)scrollToFocusMonth();
     };
   });
   document.querySelectorAll('#lanes [data-gantt-zoom]').forEach(button=>{
@@ -2317,7 +2333,8 @@ function marketDayLabel(h){
 function renderGanttLeft(){
   const listed=leftMarketEvents();
   let html='<div class="market-head"><div class="gl-cal-title">月份</div><div class="gl-title">市场节点（排期依据）</div></div>';
-  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已筛选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月'+(monthLink?' · 右侧表头已同步展开':'')+' · 点此清除':(monthLink?'点月份 → 右侧表头同步高亮并展开':'节点直接展示 · 点月份仅筛选右侧排期'))+'</div>';
+  const detailMode=focusedProductId!==null;
+  html+='<div class="gl-hint'+(monthFilter?' filtered':'')+'">'+(monthFilter?'已选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月'+(monthLink?(detailMode?' · 详情轴定位高亮，不扩列':' · 右侧表头已同步展开'):'')+' · 点此清除':(monthLink?(detailMode?'点月份 → 详情轴内定位高亮（不扩列）':'点月份 → 右侧表头同步高亮并展开'):'节点直接展示 · 点月份仅筛选右侧排期'))+'</div>';
   html+='<div class="market-bases">';
   HCATS.forEach(c=>{const on=activeMarketBases.has(c.key);html+='<button type="button" class="market-basis'+(on?'':' off')+'" data-basis="'+c.key+'" aria-pressed="'+on+'" style="border-color:'+c.color+';color:'+c.color+';background:'+c.bg+'">'+c.label+'</button>';});
   html+='</div><button type="button" class="market-reference-toggle" aria-pressed="'+showMarketReferences+'">'+(showMarketReferences?'隐藏待确认参考与候选窗口':'显示待确认参考与候选窗口')+'</button>';
@@ -2360,12 +2377,7 @@ function renderGanttLeft(){
     if(monthLink){setFocusMonth(y,m);return;}
     monthFilter=monthFilter&&monthFilter.y===y&&monthFilter.m===m?null:{y,m};
     renderGantt();
-    if(monthFilter){
-      const d=new Date(y,m,1);
-      const ratio=Math.max(0,Math.min(1,(d-AXIS_START)/(AXIS_END-AXIS_START)));
-      const card=document.querySelector('.gd-right > .card');
-      if(card&&card.scrollWidth>card.clientWidth)card.scrollLeft=ratio*(card.scrollWidth-card.clientWidth);
-    }
+    if(monthFilter)scrollToFocusMonth();
   }
   box.querySelectorAll('.gl-cal-cell').forEach(el=>{
     el.onclick=()=>toggleMonth(el);
