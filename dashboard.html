@@ -824,6 +824,23 @@ if(location.search.indexOf('diag')>=0){
       try{const r=await fetch(u);out.push(u+' -> HTTP '+r.status);}catch(e){out.push(u+' -> 失败: '+(e.message||e));}
     }
     out.push('脚本错误('+(window.__diagErrs.length)+'): '+(window.__diagErrs.length?window.__diagErrs.join(' | '):'无'));
+    try{
+      const chip=document.querySelector('[data-view="ops"]');
+      out.push('ops按钮存在: '+!!chip);
+      if(chip){chip.click();
+        await new Promise(r=>setTimeout(r,1200));
+        out.push('点击ops后 view-ops display: "'+document.getElementById('view-ops').style.display+'"');
+        out.push('点击ops后 view-gantt display: "'+document.getElementById('view-gantt').style.display+'"');
+        out.push('opsChart 挂载: '+!!window.opsChart);
+        out.push('导入按钮可见: '+(document.getElementById('import-btn').offsetParent!==null));
+      }
+      const wchip=document.querySelector('[data-view="weather"]');
+      if(wchip){wchip.click();
+        await new Promise(r=>setTimeout(r,3000));
+        out.push('点击weather后 view-weather display: "'+document.getElementById('view-weather').style.display+'"');
+        out.push('天气框内容: '+document.getElementById('weather-box').innerText.slice(0,80).replace(/\n/g,' '));
+      }
+    }catch(e){out.push('自动点击测试异常: '+(e.message||e));}
     const d=document.createElement('div');
     d.style.cssText='position:fixed;right:8px;top:8px;z-index:99999;background:#fffbe6;border:2px solid #BA7517;border-radius:8px;padding:10px 14px;font:12px/1.8 Consolas,monospace;color:#412402;max-width:520px;white-space:pre-wrap;';
     d.textContent='== 诊断信息 ==\n'+out.join('\n');
