@@ -134,8 +134,31 @@ function persist(next) {
   }
 }
 
-http.createServer((req, res) => {
+const weatherCache = new Map();
+const WEATHER_TTL = 10 * 60 * 1000;
+
+http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/api/weather' && req.method === 'GET') {
+    const lat = url.searchParams.get('lat'), lon = url.searchParams.get('lon');
+    const tz = url.searchParams.get('tz') || 'America/New_York';
+    if (!lat || !lon || Number.isNaN(Number(lat)) || Number.isNaN(Number(lon))) return json(res, 400, { error: 'Invalid coords' });
+    const key = lat + ',' + lon + ',' + tz;
+    const hit = weatherCache.get(key);
+    if (hit && Date.now() - hit.t < WEATHER_TTL) return json(res, 200, hit.data);
+    try {
+      const ac = new AbortController();
+      const tm = setTimeout(() => ac.abort(), 8000);
+      const apiRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current_weather=true&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=' + encodeURIComponent(tz), { signal: ac.signal });
+      clearTimeout(tm);
+      const data = await apiRes.json();
+      weatherCache.set(key, { t: Date.now(), data });
+      return json(res, 200, data);
+    } catch (error) {
+      console.error('Weather upstream failed:', error.message);
+      return json(res, 502, { error: 'Weather upstream unavailable' });
+    }
+  }
   if (url.pathname === '/api/trends' && req.method === 'GET') return json(res, 200, trendState);
   if (url.pathname === '/api/trends' && req.method === 'PUT') {
     let body = '';

@@ -2528,8 +2528,8 @@ async function renderWeather(){
 async function renderCatWeather(cat){
   const rows=await Promise.all(cat.cities.map(async([name,lat,lon])=>{
     try{
-      const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),8000);
-      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current_weather=true&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=America/New_York',{signal:ac.signal});
+      const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),10000);
+      const r=await fetch('/api/weather?lat='+lat+'&lon='+lon+'&tz=America/New_York',{signal:ac.signal});
       clearTimeout(tm);
       const j=await r.json();
       const cw=j.current_weather;
