@@ -814,6 +814,17 @@ window.__diagErrs=[];
 window.addEventListener('error',e=>{window.__diagErrs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);});
 window.addEventListener('unhandledrejection',e=>{window.__diagErrs.push('Promise: '+((e.reason&&e.reason.message)||e.reason));});
 if(location.search.indexOf('diag')>=0){
+  window.__styleLog=[];
+  try{
+    const __mo=new MutationObserver(ms=>{
+      for(const m of ms){window.__styleLog.push({id:m.target.id,old:m.oldValue,now:m.target.style.display,t:Date.now()});}
+    });
+    const wait=()=>{['view-gantt','view-cal','view-ops','view-weather'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el)__mo.observe(el,{attributes:true,attributeFilter:['style'],attributeOldValue:true});
+    });};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait);else wait();
+  }catch(e){window.__styleLog.push({id:'monitor',old:'',now:'安装失败 '+e,t:Date.now()});}
   setTimeout(async()=>{
     const out=[];
     out.push('页面版本: '+(document.getElementById('page-ver')?document.getElementById('page-ver').textContent:'未找到'));
@@ -841,6 +852,8 @@ if(location.search.indexOf('diag')>=0){
         out.push('天气框内容: '+document.getElementById('weather-box').innerText.slice(0,80).replace(/\n/g,' '));
       }
     }catch(e){out.push('自动点击测试异常: '+(e.message||e));}
+    out.push('---- display 改动记录 ----');
+    (window.__styleLog||[]).forEach((m,i)=>{out.push('#'+i+' '+(m.id==='handler'?('[处理器调用 '+m.now+']'):(m.id+' : "'+m.old+'" → "'+m.now+'"'))+'  @'+(m.t-Date.now()+99999)+'ms');});
     const d=document.createElement('div');
     d.style.cssText='position:fixed;right:8px;top:8px;z-index:99999;background:#fffbe6;border:2px solid #BA7517;border-radius:8px;padding:10px 14px;font:12px/1.8 Consolas,monospace;color:#412402;max-width:520px;white-space:pre-wrap;';
     d.textContent='== 诊断信息 ==\n'+out.join('\n');
@@ -2629,6 +2642,7 @@ document.getElementById('stage-cards').innerHTML=stages.map(s=>
 
 document.querySelectorAll('[data-view]').forEach(b=>{
   b.onclick=()=>{
+    if(window.__styleLog)window.__styleLog.push({id:'handler',old:'',now:'onclick v='+b.dataset.view,t:Date.now()});
     document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     const v=b.dataset.view;
