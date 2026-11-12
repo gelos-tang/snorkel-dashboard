@@ -234,13 +234,19 @@
   .ghead .tcol .months div.month-active{background:#FFF4DF;color:#7B4C0F;font-weight:500;box-shadow:inset 0 -3px #D38A25;}
   #view-gantt.focus #gd-left .market-row:not(.active),#view-gantt.focus #lanes .cat-group-row,#view-gantt.focus #lanes .lane:not(.selected){opacity:.38;}
   #view-gantt.focus #lanes .lane.selected{background:#E1F5EE;box-shadow:inset 3px 0 #1D9E75;opacity:1;}
-  .trend-detail{padding:12px 14px 14px 160px;border-bottom:1px solid var(--bd);background:var(--bg);}
+  .trend-detail{padding:12px 0 14px;border-bottom:1px solid var(--bd);background:var(--bg);}
   .trend-detail .trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:500;}
   .trend-detail .trend-close{background:var(--bg2);border:1px solid var(--bd);border-radius:5px;padding:3px 8px;color:var(--tx2);font-size:13px;cursor:pointer;}
   .trend-detail .trend-actions{display:flex;align-items:center;gap:6px;}
   .trend-detail .trend-replan{background:#EAF3DE;border:1px solid #C6DDB4;border-radius:5px;padding:3px 8px;color:#3B6D11;font-size:13px;cursor:pointer;white-space:nowrap;}
   .trend-detail .trend-sub,.trend-detail .trend-legend{font-size:12px;color:var(--tx3);}
   .trend-detail svg{display:block;width:100%;height:auto;max-height:210px;}
+  .trend-detail .trend-head,.trend-detail .trend-sub,.trend-detail .trend-legend,.trend-detail .trend-note,.trend-detail .supply-route-bar{margin-left:205px;margin-right:14px;}
+  .trend-chart-row{display:grid;grid-template-columns:205px minmax(0,1fr);margin:6px 0;}
+  .trend-chart-scale{position:relative;border-right:1px solid var(--bd);color:var(--tx3);font-size:11px;}
+  .trend-chart-scale span{position:absolute;right:8px;transform:translateY(-50%);}
+  .trend-chart-track{min-width:0;position:relative;}
+  .trend-detail .trend-chart-track svg text{font-size:11px;}
   .trend-detail .trend-note{font-size:12px;color:var(--tx2);background:var(--bg2);padding:5px 8px;border-radius:4px;}
   .trend-detail .trend-note div{color:#3B6D11;margin-bottom:3px;}
   .lane .bar-alt{position:absolute;top:56px;left:0;right:0;height:20px;display:none;}
@@ -400,17 +406,26 @@
   .gd-drawer .dd-prod-h .pmeta{margin-left:auto;font-size:12px;color:var(--tx3);font-weight:400;text-align:right;}
   .schedule-overlay{position:fixed;inset:0;z-index:60;background:rgba(44,44,42,.3);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;}
   .schedule-overlay.show{display:flex;}
-  .schedule-dialog{width:min(920px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.18);}
-  .schedule-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px;background:#EAF3DE;border-bottom:1px solid var(--bd);}
-  .schedule-head strong{font-size:16px;color:#3B6D11;font-weight:500;}
+  .schedule-dialog{width:min(1380px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.18);}
+  .schedule-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px;background:var(--card);border-bottom:1px solid var(--bd);flex:none;}
+  .schedule-head strong{font-size:18px;color:var(--tx1);font-weight:600;}
   .schedule-head small{display:block;margin-top:3px;font-size:12px;color:var(--tx3);}
   .schedule-head button{border:0;background:transparent;font-size:22px;color:var(--tx2);cursor:pointer;}
-  .schedule-body{display:grid;grid-template-columns:245px minmax(0,1fr);gap:14px;padding:14px 16px;}
-  .schedule-fields{display:flex;flex-direction:column;gap:8px;}
-  .schedule-field{display:block;background:var(--bg2);border-radius:5px;padding:8px;font-size:13px;color:var(--tx2);}
+  .schedule-body{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:0;overflow:auto;flex:1;}
+  .schedule-fields{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--card);border-right:1px solid var(--bd);}
+  .schedule-fields h3{margin:0;font-size:14px;font-weight:600;}
+  .schedule-result{padding:15px 16px;min-width:0;}
+  .schedule-route-label{padding:8px 9px;background:#EDF5EF;color:#366B54;border-radius:4px;font-size:12px;}
+  .schedule-side-note{margin:0;color:var(--tx3);font-size:12px;line-height:1.5;}
+  .schedule-left-more,.sw-advanced{background:var(--card);border:1px solid var(--bd);border-radius:5px;padding:9px 10px;}
+  .schedule-left-more summary,.sw-advanced summary{font-size:12px;color:var(--tx2);cursor:pointer;}
+  .schedule-left-more .schedule-field{margin-top:8px;}
+  .schedule-left-more .schedule-select-all{margin-top:8px;}
+  .schedule-field{display:block;background:var(--bg2);border-radius:5px;padding:8px;font-size:12px;color:var(--tx2);}
   .schedule-field>span{display:block;font-weight:500;color:var(--tx1);margin-bottom:4px;}
-  .schedule-field input[type=date],.schedule-field input[type=number]{box-sizing:border-box;border:1px solid var(--bd2);border-radius:4px;background:var(--bg);color:var(--tx1);font:inherit;font-size:13px;padding:4px 5px;}
+  .schedule-field input[type=date],.schedule-field input[type=number],.schedule-field select{box-sizing:border-box;border:1px solid var(--bd2);border-radius:4px;background:var(--bg);color:var(--tx1);font:inherit;font-size:13px;padding:4px 5px;}
   .schedule-field input[type=date]{width:100%;}
+  .schedule-field select{width:100%;}
   .schedule-field input[type=number]{width:68px;}
   .schedule-field input:disabled{opacity:.48;}
   .schedule-field label{display:block;margin:4px 0;}
@@ -424,9 +439,10 @@
   .schedule-result h3 span{font-size:12px;font-weight:400;color:var(--tx3);}
   .schedule-axis{position:relative;margin-left:58px;height:16px;font-size:11px;color:var(--tx3);}
   .schedule-axis span{position:absolute;white-space:nowrap;}
-  .schedule-row{display:flex;align-items:center;gap:6px;margin:5px 0;}
+  .schedule-row{display:flex;align-items:center;gap:6px;margin:0;border-top:1px solid var(--bd);background:var(--card);}
   .schedule-row-label{width:52px;flex-shrink:0;font-size:12px;color:var(--tx2);}
-  .schedule-track{height:49px;flex:1;position:relative;background:repeating-linear-gradient(to right,var(--bg) 0,var(--bg) calc(20% - 1px),var(--bd) calc(20% - 1px),var(--bd) 20%);border-bottom:1px solid var(--bd);}
+  .schedule-track{height:43px;flex:1;position:relative;background:repeating-linear-gradient(to right,var(--bg) 0,var(--bg) calc(20% - 1px),var(--bd) calc(20% - 1px),var(--bd) 20%);}
+  .schedule-row.adjusted .schedule-track{background-color:#EEF7F1;}
   .schedule-segment{position:absolute;top:8px;height:18px;line-height:18px;border-radius:3px;font-size:11px;text-align:center;overflow:hidden;white-space:nowrap;color:#0C447C;background:#B5D4F4;}
   .schedule-segment.mold{background:#85B7EB;}
   .schedule-segment.ship{background:#378ADD;color:#fff;}
@@ -440,13 +456,32 @@
   .schedule-milestones div{background:var(--bg2);border-radius:4px;padding:5px;font-size:12px;color:var(--tx3);}
   .schedule-milestones b{display:block;color:var(--tx1);font-weight:500;}
   .schedule-milestones em{color:#185FA5;font-style:normal;}
-  .sw-wrap{margin:2px 0 12px;padding:10px 12px 12px;background:var(--card);border:1px solid var(--bd);border-radius:8px;}
-  .sw-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;}
+  .schedule-chain-note{font-size:11px;color:var(--tx2);margin-top:7px;line-height:1.45;}
+  .schedule-date-details{margin-top:8px;font-size:12px;color:var(--tx2);}.schedule-date-details summary{cursor:pointer;}
+  .sw-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;}
+  .sw-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px;}
+  .sw-summary-item{background:var(--card);border:1px solid var(--bd);padding:8px 9px;border-radius:5px;min-width:0;}
+  .sw-summary-item span,.sw-summary-item small{display:block;color:var(--tx3);font-size:11px;line-height:1.45;}
+  .sw-summary-item b{display:block;margin:3px 0;font-size:15px;font-weight:600;color:var(--tx1);}
+  .sw-summary-item.warn b{color:#AC581F;}.sw-summary-item.good b{color:#187E59;}.sw-summary-item.quiet b{color:var(--tx3);}
+  .sw-work{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:12px;align-items:start;}
+  .sw-work:has(.sw-advanced[open]){grid-template-columns:minmax(0,1fr) 280px;}
+  .sw-work:has(.sw-advanced[open]) .sw-chart{grid-column:1;grid-row:1;}
+  .sw-work:has(.sw-advanced[open]) .sw-advanced{grid-column:2;grid-row:1 / span 3;}
+  .sw-work:has(.sw-advanced[open]) .sw-verdict-grid{grid-column:1;grid-row:2;}
+  .sw-work:has(.sw-advanced[open]) .schedule-compare{grid-column:1;grid-row:3;}
+  .sw-chart{background:var(--card);border:1px solid var(--bd);border-radius:5px;padding:8px;min-width:0;}
+  .sw-advanced{margin:0;min-width:0;}
+  .sw-verdict-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+  .sw-verdict-item{background:var(--card);border-left:3px solid #1D9E75;padding:7px 10px;font-size:12px;line-height:1.55;}
+  .sw-verdict-item.warn{border-color:#CF7A30;}.sw-verdict-item.bad{border-color:#C95044;}
+  .sw-verdict-item b{display:block;font-weight:600;margin-bottom:2px;}.sw-verdict-item span{color:var(--tx2);}
+  .schedule-compare{margin-top:13px;}.schedule-compare-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;}.schedule-compare-head small{font-size:11px;color:var(--tx3);}
   .sw-badges{display:flex;gap:5px;flex-wrap:wrap;}
   .sw-badge{font-size:11px;padding:2px 9px;border-radius:99px;background:#E6F1FB;color:#0C447C;border:0.5px solid #B5D4F4;}
   .sw-badge.gray{background:#F1EFE8;color:#5F5E5A;border-color:#D3D1C7;}
   .sw-badge.audit{background:#FAEEDA;color:#854F0B;border-color:#EF9F27;}
-  .sw-controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:9px 0 8px;}
+  .sw-controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:10px 0 8px;}
   .sw-ctrl{display:flex;flex-direction:column;gap:3px;}
   .sw-ctrl label{font-size:11px;color:var(--tx2);}
   .sw-ctrl input[type=range]{width:132px;}
@@ -458,13 +493,12 @@
   .sw-locknote{font-size:11px;color:var(--tx3);}
   .sw-locknote.hit{color:#854F0B;}
   .sw-svg svg{width:100%;height:auto;display:block;}
-  #sw-verdict{border-radius:7px;padding:10px 12px;font-size:12.5px;line-height:1.65;margin:8px 0;}
-  #sw-verdict.ok{background:#EAF3DE;color:#27500A;}
-  #sw-verdict.warn{background:#FAEEDA;color:#854F0B;}
-  #sw-verdict.bad{background:#FCEBEB;color:#791F1F;}
+  .sw-chart-legend{display:flex;flex-wrap:wrap;gap:4px 13px;margin:2px 0 7px;font-size:11px;color:var(--tx2);}
   #sw-audit{display:none;font-size:12px;background:#FAEEDA;color:#854F0B;border-radius:7px;padding:8px 12px;margin:7px 0;line-height:1.65;}
   #sw-supply{font-size:12px;color:var(--tx2);background:var(--bg2);border-radius:7px;padding:9px 12px;line-height:1.8;}
   #sw-supply b{color:var(--tx1);}
+  #sw-supply .sw-supply-details{margin-top:6px;border-top:1px solid var(--bd);padding-top:6px;}
+  #sw-supply .sw-supply-details summary{cursor:pointer;color:var(--tx2);}
   #sw-supply .sep{color:#B4B2A9;margin:0 6px;}
   .sw-lead-grid{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 2px;}
   .sw-lead-item{display:flex;flex-direction:column;gap:1px;}
@@ -475,9 +509,12 @@
   .schedule-error{min-height:16px;margin-top:7px;font-size:12px;color:#3B6D11;}
   .schedule-error.bad{color:#A32D2D;}
   .schedule-error.warn{color:#A86611;}
-  .schedule-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:9px 16px;font-size:12px;color:var(--tx3);}
+  .schedule-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:9px 16px;font-size:12px;color:var(--tx3);background:var(--card);flex:none;}
   .schedule-foot button{border:1px solid var(--bd2);background:var(--bg2);border-radius:4px;padding:5px 9px;font-size:13px;color:var(--tx2);cursor:pointer;}
-  .schedule-foot button.primary{background:#185FA5;color:#fff;border-color:#185FA5;}
+  .schedule-foot button.primary{background:#1D9E75;color:#fff;border-color:#1D9E75;}
+  @media(max-width:900px){.sw-work:has(.sw-advanced[open]){grid-template-columns:minmax(0,1fr)}.sw-work:has(.sw-advanced[open]) .sw-chart,.sw-work:has(.sw-advanced[open]) .sw-advanced,.sw-work:has(.sw-advanced[open]) .sw-verdict-grid,.sw-work:has(.sw-advanced[open]) .schedule-compare{grid-column:1;grid-row:auto}}
+  @media(max-width:740px){.schedule-body{grid-template-columns:1fr}.schedule-fields{border-right:0;border-bottom:1px solid var(--bd)}.sw-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:500px){.sw-summary,.sw-verdict-grid{grid-template-columns:1fr}}
   .market-editor-overlay{position:fixed;inset:0;z-index:65;background:rgba(44,44,42,.34);display:none;align-items:center;justify-content:center;padding:16px;}
   .market-editor-overlay.show{display:flex;}
   .market-editor{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.18);}
@@ -527,7 +564,6 @@
   .wrap{max-width:1600px;}
   .gd-left{width:340px;}
   .ghead .pcol,.cat-group-head,.lane .pcol{width:205px;}
-  .trend-detail{padding-left:205px;}
   .ghead .tcol .months{display:block;}
   .ghead .tcol .months .year-label,.ghead .tcol .months .month-cell{position:absolute;white-space:nowrap;}
   .ghead .tcol .months .year-label{top:0;height:19px;}
@@ -599,11 +635,34 @@
   .trend-review-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#BA7517;margin-left:5px;vertical-align:middle;}
   .trend-review-note{margin-top:7px;padding:7px 9px;background:#FAEEDA;color:#6D4710;border-left:3px solid #BA7517;font-size:12px;}
   .trend-import-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0;}
+  .trend-import-meta{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .trend-import-table .trend-import-grid{grid-template-columns:minmax(0,1fr);}
+  .trend-import-table .trend-import-grid .wide{grid-column:1;}
   .trend-import-grid label{font-size:12px;color:var(--tx2);display:flex;flex-direction:column;gap:3px;}
   .trend-import-grid input,.trend-import-grid select{font:inherit;color:var(--tx1);border:1px solid var(--bd2);border-radius:4px;background:var(--bg);padding:5px;min-width:0;}
   .trend-import-grid .wide{grid-column:span 2;}
   .trend-import-status{font-size:12px;color:var(--tx2);margin-top:6px;white-space:pre-line;}
   .trend-import-status.error{color:#A32D2D;}
+  .trend-import-modes{display:inline-flex;gap:3px;padding:3px;background:var(--bg2);border-radius:6px;margin-top:10px;}
+  .trend-import-modes button{border:0;border-radius:4px;background:transparent;padding:6px 14px;cursor:pointer;color:var(--tx2);font-size:13px;}
+  .trend-import-modes button.active{background:var(--card);color:#187E59;font-weight:600;box-shadow:0 1px 4px #0001;}
+  .trend-import-sub{padding:10px 11px;margin:8px 0;border:1px solid var(--bd);border-radius:6px;background:var(--card);}
+  .trend-import-subhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--tx2);}
+  .trend-import-subhead button{border:1px solid var(--bd2);border-radius:4px;background:var(--bg);padding:5px 8px;cursor:pointer;color:var(--tx2);}
+  .trend-import-manual{display:none;}
+  .trend-import-manual.show{display:block;}
+  .trend-manual-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:9px;}
+  .trend-manual-months label{font-size:11px;color:var(--tx2);text-align:center;min-width:0;}
+  .trend-manual-months input{display:block;width:100%;min-width:0;margin-top:3px;padding:5px 2px;border:1px solid var(--bd2);border-radius:4px;text-align:center;background:var(--bg);color:var(--tx1);font-size:12px;}
+  .trend-import-preview{display:none;border:1px solid var(--bd);border-radius:6px;background:var(--card);padding:9px 11px;margin:9px 0;}
+  .trend-import-preview.show{display:block;}
+  .trend-import-preview svg{width:100%;height:auto;max-height:220px;display:block;}
+  .trend-import-preview small{display:block;color:var(--tx3);font-size:11px;}
+  .trend-import-table{display:none;}
+  .trend-import-table.show{display:block;}
+  .trend-import-table textarea{width:100%;font-size:12px;font-family:monospace;border:1px solid var(--bd);border-radius:4px;padding:6px;resize:vertical;box-sizing:border-box;}
+  .trend-import-table details{font-size:12px;color:var(--tx2);margin-top:7px;}
+  .trend-import-table details summary{cursor:pointer;}
   .trend-mapping{display:none;}
   .trend-mapping.show{display:grid;}
   .trend-history{display:none;padding:10px 12px;margin-bottom:12px;font-size:12px;}
@@ -612,7 +671,8 @@
   .trend-history-item:first-of-type{border-top:0;}
   .trend-history-item summary{cursor:pointer;font-weight:500;}
   .trend-history-item p{color:var(--tx3);margin:3px 0 0;}
-  @media(max-width:700px){.trend-import-grid{grid-template-columns:1fr 1fr}.trend-import-grid .wide{grid-column:span 2}}
+  @media(max-width:900px){.trend-manual-months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  @media(max-width:700px){.trend-import-grid{grid-template-columns:1fr 1fr}.trend-import-grid .wide{grid-column:span 2}.trend-manual-months{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
   #ghead-months .month-cell{cursor:pointer;transition:left .28s,width .28s,background .2s;}
   #ghead-months .month-cell:hover{background:var(--bg2);}
@@ -668,7 +728,7 @@
   <div class="topbar">
     <div>
       <h1>跨境电商产品日历看板</h1>
-      <div class="sub">美国站 · 倒推排期 + 滚动排期 + 运营动作 · 多类目 · <span id="page-ver">v20261110b</span></div>
+      <div class="sub">美国站 · 倒推排期 + 滚动排期 + 运营动作 · 多类目 · <span id="page-ver">v20261112a</span></div>
     </div>
     <div class="filters">
       <span class="chip active" data-view="gantt">产品时间轴</span>
@@ -747,20 +807,22 @@
       <span class="chip" id="reset-trend-btn" style="cursor:pointer;">查看预设曲线</span>
     </div>
     <div id="import-area" style="display:none;margin-bottom:12px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:12px;">
-      <div style="font-size:13px;font-weight:500;">导入趋势数据</div>
-      <div style="font-size:12px;color:var(--tx3);">支持原有“类目名＋12个月数值”格式，也支持自有表格导出的 CSV／TSV。按列映射产品或类目、日期和数值；Excel 请先另存为 CSV。</div>
-      <div class="trend-import-grid">
+      <div style="font-size:14px;font-weight:600;">导入趋势数据</div>
+      <div style="font-size:12px;color:var(--tx3);">表格适合批量或周数据；手动调整适合单个类目逐月录入。两种方式都先检查，再确认共享。</div>
+      <div class="trend-import-modes"><button type="button" id="import-mode-table" class="active">表格导入</button><button type="button" id="import-mode-manual">手动调整</button></div>
+      <div class="trend-import-grid trend-import-meta">
         <label>数据年份<input id="import-year" type="number" min="2024" max="2035" value="2027"></label>
-        <label>数据口径<select id="import-metric"><option value="traffic">流量</option><option value="search">搜索量</option><option value="sales">销量</option></select></label>
-        <label class="wide">来源／文件说明<input id="import-source" type="text" maxlength="120" placeholder="例如：品牌分析报表 2027 春季"></label>
-        <label class="wide">CSV／TSV 文件<input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></label>
+        <label>数据口径<select id="import-metric"><option value="traffic">流量</option><option value="search">搜索量</option><option value="sales">销量</option><option value="index">参考指数 0–100</option></select></label>
+        <label class="wide">来源与版本<input id="import-source" type="text" maxlength="120" placeholder="例如：品牌分析报表 2027 春季第2版"></label>
       </div>
-      <textarea id="import-csv" rows="5" style="width:100%;font-size:12px;font-family:monospace;border:1px solid var(--bd);border-radius:4px;padding:6px;resize:vertical;" placeholder="类目,日期,流量&#10;浮潜产品,2027-03,30&#10;浮潜产品,2027-04,45"></textarea>
+      <div class="trend-import-table show" id="import-table-area"><div class="trend-import-sub"><div class="trend-import-subhead"><span>标准模板为“类目、日期、数值”三列；自有表格可在下方映射列。Excel 读取第一个工作表。</span><span><button type="button" id="import-template-xlsx">下载 Excel 模板</button> <button type="button" id="import-template-csv">下载 CSV 模板</button></span></div><div class="trend-import-grid"><label class="wide">选择 XLSX／CSV／TSV 文件<input id="import-file" type="file" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values"></label></div><details><summary>粘贴 CSV／TSV 数据</summary><textarea id="import-csv" rows="5" placeholder="类目,日期,数值&#10;浮潜产品,2027-03,30&#10;浮潜产品,2027-04,45"></textarea></details></div></div>
+      <div class="trend-import-manual" id="import-manual-area"><div class="trend-import-sub"><div class="trend-import-grid"><label>数据层级<select id="import-manual-scope"><option value="category">类目</option></select></label><label class="wide">类目<select id="import-manual-entity"></select></label></div><div class="trend-import-subhead"><span>参考指数只替换填写的月份；其余月沿用该类目预设值，输入 0 才会覆盖为 0。</span><button type="button" id="import-manual-current">填入当前已导入数据</button></div><div class="trend-manual-months" id="import-manual-months"></div><small style="color:var(--tx3);">原始流量／搜索量／销量缺少完整年度时只显示已导入点，不拼接预设指数。</small></div></div>
       <div class="trend-import-grid trend-mapping" id="import-mapping">
-        <label>产品／类目列<select id="import-entity-column"></select></label>
+        <label>类目列<select id="import-entity-column"></select></label>
         <label>日期列<select id="import-date-column"></select></label>
         <label>数值列<select id="import-value-column"></select></label>
       </div>
+      <div class="trend-import-preview" id="import-trend-preview"><strong id="import-preview-title" style="font-size:12px;">候选趋势预览</strong><svg id="import-preview-svg" viewBox="0 0 800 180" role="img" aria-label="导入数据与当前趋势对比"></svg><small id="import-preview-note"></small></div>
       <div class="trend-import-status" id="import-status" role="status">先粘贴或选择文件，再点“检查数据”。</div>
       <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         <button type="button" class="chip" id="import-preview">检查数据</button>
@@ -774,7 +836,7 @@
       <div class="ops-canvas-wrap">
         <canvas id="opsChart" role="img" aria-label="选中类目全年流量趋势对比">选中类目全年流量趋势折线图</canvas>
       </div>
-      <div class="ops-note">预设曲线仅供规划参考。已导入数据会标注来源和更新时间；产品级数据优先，类目趋势只作为参考，不直接改变排期。</div>
+      <div class="ops-note">预设曲线仅供规划参考。趋势只在类目层导入，同类目产品共用该趋势；已确认的产品排期不会自动改变。</div>
       <div id="stage-status" style="margin-top:8px;"></div>
       <div class="stage-cards" id="stage-cards"></div>
     </div></div>
@@ -789,19 +851,32 @@
   <div class="gd-drawer" id="gd-drawer"></div>
   <div class="schedule-overlay" id="schedule-overlay">
     <div class="schedule-dialog" role="dialog" aria-modal="true" aria-labelledby="schedule-title">
-      <div class="schedule-head"><div><strong id="schedule-title">调整排期</strong><small>修改参数后即时重算整条时间轴；采用前保留原排期</small></div><button type="button" id="schedule-close" aria-label="关闭调整排期">×</button></div>
+      <div class="schedule-head"><div><strong id="schedule-title">调整排期</strong><small>趋势窗口判定 · 整条排期对比</small></div><button type="button" id="schedule-close" aria-label="关闭调整排期">×</button></div>
       <div class="schedule-body">
         <div class="schedule-fields">
+          <h3>调整目标</h3>
           <label class="schedule-field"><span>目标最晚上架日</span><input id="schedule-launch" type="date"></label>
-          <div class="schedule-field" id="schedule-mold-field"><label><input id="schedule-mold-on" type="checkbox"> <strong>调整开模可选窗口</strong></label><div class="schedule-pair"><label>最晚提前天数<input id="schedule-mold-min" type="number" min="30" max="120"></label><label>最早提前天数<input id="schedule-mold-max" type="number" min="31" max="150"></label></div><small>默认：生产前 60～90 天</small></div>
-          <div class="schedule-field"><label><input id="schedule-ship-on" type="checkbox"> <strong>调整发货可选窗口</strong></label><label>窗口长度 <input id="schedule-ship-window" type="number" min="0" max="45"> 天</label><small>默认：20 天</small></div>
           <div class="schedule-field"><label><input id="schedule-buffer-on" type="checkbox"> <strong>调整到货→上架缓冲</strong></label><label>缓冲时长 <input id="schedule-buffer" type="number" min="7" max="35"> 天</label><small>默认：15 天</small></div>
           <div class="schedule-field" id="schedule-sales-field" style="display:none"><span>老品计划销售窗口</span><label>开始 <input id="schedule-sales-start" type="date"></label><label>结束 <input id="schedule-sales-end" type="date"></label><small>仅调整销售窗口不会自动移动上架日。</small></div>
-          <button type="button" class="schedule-select-all" id="schedule-select-all">同时调整可用窗口</button>
+          <label class="schedule-field"><span>供应链进度（推演）</span><select id="schedule-progress"></select><small>只用于可达性推演，不写入产品实际进度。</small></label>
+          <div class="schedule-route-label" id="schedule-route-label"></div>
+          <details class="schedule-left-more"><summary>更多排期参数</summary>
+            <div class="schedule-field" id="schedule-mold-field"><label><input id="schedule-mold-on" type="checkbox"> <strong>调整开模可选窗口</strong></label><div class="schedule-pair"><label>最晚提前天数<input id="schedule-mold-min" type="number" min="30" max="120"></label><label>最早提前天数<input id="schedule-mold-max" type="number" min="31" max="150"></label></div><small>默认：生产前 60～90 天</small></div>
+            <div class="schedule-field"><label><input id="schedule-ship-on" type="checkbox"> <strong>调整发货可选窗口</strong></label><label>窗口长度 <input id="schedule-ship-window" type="number" min="0" max="45"> 天</label><small>默认：20 天</small></div>
+            <button type="button" class="schedule-select-all" id="schedule-select-all">同时调整可用窗口</button>
+          </details>
+          <p class="schedule-side-note">输入目标日期后，只重排草案；原排期保留对照。</p>
         </div>
-        <div class="schedule-result"><div class="sw-wrap"><div class="sw-head"><strong>起势点窗口判定 · 防循环</strong><span class="sw-badges"><span class="sw-badge" id="sw-cal">口径：月阈值 N=25%</span><span class="sw-badge gray" id="sw-form"></span><span class="sw-badge gray" id="sw-sea-badge"></span><span class="sw-badge audit" id="sw-audit-badge" style="display:none">口径已调整</span></span></div><div class="sw-controls"><div class="sw-ctrl"><label>敏感度 N（峰值占比）</label><input type="range" id="sw-n" min="15" max="40"><span class="sw-locknote" id="sw-nv"></span></div><div class="sw-ctrl"><label>预热期 P（仅三档）</label><div class="sw-seg" id="sw-p"><button type="button" data-v="14">2 周</button><button type="button" data-v="21">3 周</button><button type="button" data-v="28">4 周</button></div><span class="sw-locknote">无自由拖，防洗白</span></div><div class="sw-ctrl"><label>容忍 T（可晚于起势）</label><input type="range" id="sw-t" min="0" max="30"><span class="sw-locknote" id="sw-tv"></span></div><div class="sw-ctrl"><label>海运模拟</label><div class="sw-seg" id="sw-sea"><button type="button" data-v="actual">实际路线</button><button type="button" data-v="fast">快船 20 天</button></div><span class="sw-locknote">仅影响判定链推演</span></div><div class="sw-ctrl"><label>&nbsp;</label><button type="button" class="sw-btn" id="sw-anchor">一键锚定到建议日</button></div></div><div class="sw-svg" id="sw-svg"></div><div id="sw-verdict"></div><div id="sw-audit"></div><div id="sw-supply"></div></div><h3>整条排期对比 <span>淡色原方案 · 彩色调整方案</span></h3><div class="schedule-axis" id="schedule-axis"></div><div id="schedule-comparison"></div><div class="schedule-milestones" id="schedule-milestones"></div><div class="schedule-error" id="schedule-error" role="status"></div></div>
+        <div class="schedule-result"><div class="sw-head"><strong>起势点与上架窗口</strong><span class="sw-badges"><span class="sw-badge" id="sw-cal">口径：月阈值 N=25%</span><span class="sw-badge gray" id="sw-form"></span><span class="sw-badge gray" id="sw-sea-badge"></span><span class="sw-badge audit" id="sw-audit-badge" style="display:none">口径已调整</span></span></div>
+          <div class="sw-summary" id="sw-summary"></div>
+          <div class="sw-work"><div class="sw-chart"><div class="sw-svg" id="sw-svg"></div><div class="sw-chart-legend"><span>● 与产品详情同源 · 2026/10—2028/4 · 0–100</span><span>▨ 淡橙：产品计划窗口</span><span>▨ 淡绿：建议上架窗口</span><span>│ 红线：美国市场今日</span></div></div>
+          <details class="sw-advanced"><summary>调整判定口径 · N / P / T 与快船推演</summary><div class="sw-controls"><div class="sw-ctrl"><label>敏感度 N（峰值占比）</label><input type="range" id="sw-n" min="15" max="40"><span class="sw-locknote" id="sw-nv"></span></div><div class="sw-ctrl"><label>预热期 P</label><div class="sw-seg" id="sw-p"><button type="button" data-v="14">2 周</button><button type="button" data-v="21">3 周</button><button type="button" data-v="28">4 周</button></div><span class="sw-locknote">建议最早上架 = 起势 − P</span></div><div class="sw-ctrl"><label>起势后容忍 T</label><input type="range" id="sw-t" min="0" max="30"><span class="sw-locknote" id="sw-tv"></span></div><div class="sw-ctrl"><label>海运模拟</label><div class="sw-seg" id="sw-sea"><button type="button" data-v="actual">实际路线</button><button type="button" data-v="fast">快船 20 天</button></div><span class="sw-locknote">仅影响判定链推演</span></div></div><div id="sw-audit"></div><div id="sw-supply"></div></details>
+          <div id="sw-verdict" class="sw-verdict-grid"></div>
+          <div class="schedule-compare"><div class="schedule-compare-head"><h3>整条排期对比</h3><small>淡色原方案 · 彩色调整草案 · 共用日期轴</small></div><div class="schedule-axis" id="schedule-axis"></div><div id="schedule-comparison"></div><div class="schedule-chain-note" id="schedule-chain-note"></div><details class="schedule-date-details"><summary>查看各节点倒推日期</summary><div class="schedule-milestones" id="schedule-milestones"></div></details><div class="schedule-error" id="schedule-error" role="status"></div></div>
+          </div>
+        </div>
       </div>
-      <div class="schedule-foot"><span id="schedule-save-status">预览不会修改看板</span><div><button type="button" id="schedule-restore" style="display:none">恢复初始排期</button> <button type="button" id="schedule-apply" class="primary">采用调整方案</button></div></div>
+      <div class="schedule-foot"><span id="schedule-save-status">采用前核对趋势来源与供应商交期。</span><div><button type="button" id="sw-anchor">带入建议窗口起点</button><button type="button" id="schedule-reset-draft">恢复原排期</button><button type="button" id="schedule-restore" style="display:none">清除已保存调整</button><button type="button" id="schedule-apply" class="primary">采用调整方案</button></div></div>
     </div>
   </div>
 
@@ -1952,7 +2027,7 @@ function renderNewDualLane(p,c){
       const first=stages.find(s=>s.key!=='research'&&s.key!=='wait');
       stages=[{key:'research',label:'市场调研',s:early.researchStart,e:early.researchEnd},...(first&&first.s>early.researchEnd?[{key:'wait',label:'等待/复核',s:early.researchEnd,e:first.s}]:[]),...stages.filter(s=>s.key!=='research'&&s.key!=='wait')];
     }else stages=stages.filter(s=>s.key!=='research');
-    const bars=stages.map(s=>gBlk(s.key,s.s,s.e,s.label)).join('')+gBlk('ship',plan.ship,plan.arrive)+gBlk('arrive',plan.arrive,plan.launch)+(kind==='late'&&(p.type==='A'||plan.peakStart>plan.launch)?gBlk('warm',plan.launch,plan.peakStart,p.type==='A'?'蓄势':'常态销售'):'')+(kind==='late'?gBlk('peak',plan.peakStart,plan.peakEnd,p.type==='B'?'销售窗口':'旺季'):'');
+    const bars=stages.map(s=>gBlk(s.key,s.s,s.e,s.label)).join('')+gBlk('ship',plan.ship,plan.arrive)+gBlk('arrive',plan.arrive,plan.launch)+(kind==='late'&&(p.type==='A'||plan.peakStart>plan.launch)?gBlk('warm',plan.launch,plan.peakStart,p.type==='A'?'蓄势':'常态销售'):'')+(kind==='late'?gBlk('peak',plan.peakStart,addDays(plan.peakEnd,1),p.type==='B'?'销售窗口':'旺季'):'');
     const prefix=kind==='late'?'最晚':'最早';
     const marks=[['下单',plan.prodRealStart,false],['发货',plan.ship,true],['上架',plan.launch,false]].filter(([,d])=>ganttVisible(d)).map(([label,d,lower])=>'<span class="dual-milestone'+(lower?' lower':'')+'" style="left:'+ganttPct(d)+'%" title="'+prefix+label+' '+fmtFull(d)+'"><span>'+prefix+label+' '+fmt(d)+'</span></span>').join('');
     return '<div class="dual-track '+kind+'">'+bars+marks+'</div>';
@@ -2024,7 +2099,7 @@ function renderGantt(){
       blks+=gBlk('ship',c.ship,c.arrive);
       blks+=gBlk('arrive',c.arrive,c.launch);
       if(p.type==='A'||c.peakStart>c.launch)blks+=gBlk('warm',c.launch,c.peakStart,p.type==='A'?'蓄势':'常态销售');
-      blks+=gBlk('peak',c.peakStart,c.peakEnd,p.type==='B'?'销售窗口':'旺季');
+      blks+=gBlk('peak',c.peakStart,addDays(c.peakEnd,1),p.type==='B'?'销售窗口':'旺季');
       if(ganttVisible(TODAY))blks+='<div class="today-line" style="left:'+todayX+'%"></div>';
       let alt='';
       if(p.moldType==='new'){
@@ -2083,24 +2158,30 @@ function renderGantt(){
   applyAxisWidth();
   settleFit();
 }
+function productTrendAt(p,m){
+  const cat=catMap[p.catId];
+  const t=getTrend(cat,m.d.getFullYear());
+  return t[m.d.getMonth()];
+}
 function renderProductTrend(p){
   const cat=catMap[p.catId],c=p.calc;
-  const W=760,H=185,L=34,R=12,T=17,B=30,PW=W-L-R,PH=H-T-B;
-  const px=d=>L+pct(d)*PW/100,py=v=>T+(100-v)*PH/100;
-  const trendAt=m=>{const t=window.TrendManager?.getProductMonthly(p,m.d.getFullYear())||getTrend(cat,m.d.getFullYear());return t[m.d.getMonth()];};
-  const path=monthList.map((m,i)=>(i?'L':'M')+px(m.d).toFixed(1)+' '+py(trendAt(m)).toFixed(1)).join(' ');
-  const grid=[0,50,100].map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#e6e4dc"/><text x="29" y="'+(py(v)+4)+'" text-anchor="end" fill="#888780" font-size="11">'+v+'</text>').join('');
-  const ticks=monthList.map((m,i)=>i%2===0?'<text x="'+px(m.d)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>':'').join('');
-  const points=monthList.map(m=>'<circle cx="'+px(m.d)+'" cy="'+py(trendAt(m))+'" r="2.8" fill="'+cat.color+'"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 趋势相对值 '+trendAt(m)+'/100</title></circle>').join('');
+  const W=1000,H=185,T=17,B=30,PH=H-T-B;
+  const px=d=>ganttPct(d)*W/100,py=v=>T+(100-v)*PH/100;
+  const axisMonths=ganttMonthCells();
+  const trendAt=m=>productTrendAt(p,{d:m.d});
+  const path=axisMonths.map((m,i)=>(i?'L':'M')+px(m.d).toFixed(1)+' '+py(trendAt(m)).toFixed(1)).join(' ');
+  const grid=[0,50,100].map(v=>'<line x1="0" x2="'+W+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#e6e4dc"/>').join('')+axisMonths.map(m=>'<line x1="'+px(m.d)+'" x2="'+px(m.d)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#e6e4dc" opacity=".55"/>').join('');
+  const ticks=axisMonths.map((m,i)=>i%2===0?'<text x="'+((m.left+m.right)*W/200)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>':'').join('');
+  const points=axisMonths.map(m=>'<circle cx="'+px(m.d)+'" cy="'+py(trendAt(m))+'" r="2.8" fill="'+cat.color+'"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 类目趋势相对值 '+trendAt(m)+'/100</title></circle>').join('');
   let monthBand='';
   if(monthFilter){
     const ms=new Date(monthFilter.y,monthFilter.m,1),me=new Date(monthFilter.y,monthFilter.m+1,1);
     monthBand='<rect x="'+px(ms)+'" y="'+T+'" width="'+(px(me)-px(ms))+'" height="'+PH+'" fill="#D38A25" opacity=".14"/>';
   }
-  const peakX=px(c.peakStart),peakW=Math.max(0,px(c.peakEnd)-peakX);
+  const peakX=px(c.peakStart),peakW=Math.max(0,px(addDays(c.peakEnd,1))-peakX);
   const productBand='<rect x="'+peakX+'" y="'+T+'" width="'+peakW+'" height="'+PH+'" fill="#F0997B" opacity=".16"/>';
   const suggestion=p.moldType==='reorder'?getOldSalesSuggestion(p):null;
-  const suggestionBand=suggestion?monthList.filter(m=>{
+  const suggestionBand=suggestion?axisMonths.filter(m=>{
     if(!suggestion.months.includes(m.d.getMonth()+1))return false;
     const y=c.launch.getFullYear(),mo=m.d.getMonth()+1;
     const targetYear=suggestion.wrap?(c.launch.getMonth()<3&&mo>=10?y-1:c.launch.getMonth()>=9&&mo<=3?y+1:y):y;
@@ -2109,13 +2190,14 @@ function renderProductTrend(p){
     const next=new Date(m.d.getFullYear(),m.d.getMonth()+1,1);
     return '<rect x="'+px(m.d)+'" y="'+T+'" width="'+Math.max(0,px(next)-px(m.d))+'" height="'+PH+'" fill="#639922" opacity=".13"/>';
   }).join(''):'';
-  const today=pct(TODAY)>=0&&TODAY>=AXIS_START&&TODAY<=AXIS_END?'<line x1="'+px(TODAY)+'" x2="'+px(TODAY)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#E24B4A" stroke-width="1.5"/><text x="'+(px(TODAY)+3)+'" y="'+(T+11)+'" fill="#E24B4A" font-size="10">今日</text>':'';
+  const today=TODAY>=ganttAxisStart&&TODAY<ganttAxisEnd?'<line x1="'+px(TODAY)+'" x2="'+px(TODAY)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#E24B4A" stroke-width="1.5"/><text x="'+(px(TODAY)+3)+'" y="'+(T+11)+'" fill="#E24B4A" font-size="10">今日</text>':'';
   const source=window.TrendManager?.sourceForProduct(p)||'预设';
   const note=p.type==='B'?'老品销售窗口来自计划字段，不能认定为产品实际旺季。':'产品窗口依据节日锚点和计划日期填写，未由流量曲线自动计算。';
   const recommendation=suggestion?'<div><b>建议重点销售期：'+suggestion.label+'</b> · '+suggestion.basis+' · 待产品数据验证。原计划窗口及补货排期保持不变。</div>':'';
   const routeBar=p.moldType==='new'?'<div class="supply-route-bar"><strong>新品供货路径</strong>'+[['mold','需开模生产'],['stock','供应商现货']].map(([key,label])=>'<button type="button" class="route-button '+key+'" data-supply-route="'+key+'" data-pid="'+p.id+'" aria-pressed="'+(c.supplyRoute===key)+'">'+label+'</button>').join('')+'<span>计划路径 · 两条路线共用7天市场调研；供应商库存与交期待确认</span><em class="route-status" role="status"></em></div>':'';
-  const managerNote=window.TrendManager?.detailForProduct(p)||'暂无该产品独立流量数据。';
-  return '<div class="trend-detail">'+routeBar+'<div class="trend-head"><span>'+p.name+' · 流量趋势与计划窗口</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">调整排期</button><button type="button" class="trend-close">关闭 ×</button></div></div><div class="trend-sub">'+cat.name+' · '+source+' · 相对值 0–100 · '+(monthFilter?'所选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月':'未选择月份')+'</div><svg role="img" aria-label="'+cat.name+'趋势、产品计划窗口、'+(suggestion?'建议重点销售月份、':'')+'所选月份和美国市场今日标记" viewBox="0 0 '+W+' '+H+'">'+grid+suggestionBand+productBand+monthBand+'<path d="'+path+'" fill="none" stroke="'+cat.color+'" stroke-width="2.2"/>'+points+today+ticks+'</svg><div class="trend-legend">● 趋势相对值　'+(suggestion?'<span style="color:#3B6D11">▨ 建议重点销售月</span>　':'')+'<span style="color:#A86611">▨ 所选月份</span>　<span style="color:#E24B4A">│ '+(marketZone==='east'?'美东':'美西')+'今日 '+fmtFull(TODAY)+'</span>　<span style="color:#993C1D">▨ '+(p.type==='B'?'补货':'旺季')+'计划窗口</span></div><div class="trend-note">'+recommendation+note+' '+managerNote+'</div></div>';
+  const managerNote=window.TrendManager?.detailForProduct(p)||'类目参考趋势；产品排期单独维护。';
+  const scale='<div class="trend-chart-scale"><span style="top:'+py(100)/H*100+'%">100</span><span style="top:'+py(50)/H*100+'%">50</span><span style="top:'+py(0)/H*100+'%">0</span></div>';
+  return '<div class="trend-detail">'+routeBar+'<div class="trend-head"><span>'+p.name+' · 流量趋势与计划窗口</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">调整排期</button><button type="button" class="trend-close">关闭 ×</button></div></div><div class="trend-sub">'+cat.name+' · '+source+' · 相对值 0–100 · '+(monthFilter?'所选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月':'未选择月份')+'</div><div class="trend-chart-row">'+scale+'<div class="trend-chart-track"><svg role="img" aria-label="'+cat.name+'趋势、产品计划窗口、'+(suggestion?'建议重点销售月份、':'')+'所选月份和美国市场今日标记" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grid+suggestionBand+productBand+monthBand+'<path d="'+path+'" fill="none" stroke="'+cat.color+'" stroke-width="2.2"/>'+points+today+ticks+'</svg></div></div><div class="trend-legend">● 类目趋势相对值　'+(suggestion?'<span style="color:#3B6D11">▨ 建议重点销售月</span>　':'')+'<span style="color:#A86611">▨ 所选月份</span>　<span style="color:#E24B4A">│ '+(marketZone==='east'?'美东':'美西')+'今日 '+fmtFull(TODAY)+'</span>　<span style="color:#993C1D">▨ '+(p.type==='B'?'补货':'旺季')+'计划窗口</span></div><div class="trend-note">'+recommendation+note+' '+managerNote+'</div></div>';
 }
 
 let scheduleRevision=0;
@@ -2165,6 +2247,7 @@ async function saveSupplyRoute(p,route){
 function openScheduleModal(p){
   if(!p)return;
   scheduleProduct=p;
+  SCHED_ST.progress='未启动';
   const base=getScheduleOptions(p,null),current=getScheduleOptions(p);
   document.getElementById('schedule-title').textContent='调整排期 · '+p.name;
   scheduleFields.launch.value=current.targetLaunch;
@@ -2181,6 +2264,7 @@ function openScheduleModal(p){
   document.getElementById('schedule-mold-field').style.display=p.moldType==='new'&&current.supplyRoute==='mold'?'':'none';
   document.getElementById('schedule-sales-field').style.display=p.moldType==='reorder'?'':'none';
   document.getElementById('schedule-restore').style.display=p.scheduleOverride?'':'none';
+  document.getElementById('schedule-progress').innerHTML=schedProgressOptions(schedFormOf(p,current)).map(function(label){return '<option>'+label+'</option>';}).join('');
   document.getElementById('schedule-save-status').textContent=scheduleApiReady?'预览不会修改看板':'仅可预览：排期保存服务未连接';
   scheduleOverlay.classList.add('show');
   renderSchedulePreview();
@@ -2217,9 +2301,9 @@ function renderScheduleComparison(p,original,draft){
   const start=new Date(Math.min(original.scheduleStart,draft.scheduleStart)),end=new Date(Math.max(original.peakEnd,draft.peakEnd));
   const axisStart=new Date(start.getFullYear(),start.getMonth(),1),axisEnd=new Date(end.getFullYear(),end.getMonth()+1,1);
   const scale=d=>Math.max(0,Math.min(100,(d-axisStart)/(axisEnd-axisStart)*100));
-  const seg=(label,a,b,cls='')=>{const left=scale(a),width=scale(b)-left;return width>0?'<span class="schedule-segment '+cls+'" style="left:'+left+'%;width:'+width+'%" title="'+label+' '+fmtFull(a)+'→'+fmtFull(b)+'">'+label+'</span>':'';};
-  const range=(a,b,cls='')=>'<span class="schedule-range '+cls+'" style="left:'+scale(a)+'%;width:'+Math.max(0,scale(b)-scale(a))+'%"></span>';
-  const row=(c,label,cls)=>'<div class="schedule-row '+cls+'"><span class="schedule-row-label">'+label+'</span><div class="schedule-track">'+(p.moldType==='new'&&c.supplyRoute==='mold'?range(c.moldEarliest,c.moldStart):'')+preShipStages(p,c).map(s=>seg(s.label,s.s,s.e,s.key)).join('')+seg('海运',c.ship,c.arrive,'ship')+seg('到港上架',c.arrive,c.launch,'arrive')+(p.type==='A'||c.peakStart>c.launch?seg(p.type==='A'?'蓄势':'常态销售',c.launch,c.peakStart,'arrive'):'')+seg(p.type==='A'?'旺季':'销售窗口',c.peakStart,c.peakEnd,'peak')+range(c.shipEarliest,c.ship,'ship-range')+seg('早产',c.altProdStart,c.shipEarliest,'alt')+seg('早发',c.shipEarliest,c.altArrive,'ship alt')+seg('早到港',c.altArrive,c.launch,'arrive alt')+'</div></div>';
+  const seg=(label,a,b,cls='')=>{const left=scale(a),width=scale(b)-left;return width>0?'<span class="schedule-segment '+cls+'" style="left:'+left+'%;width:'+width+'%" title="'+label+' '+fmtFull(a)+'→'+fmtFull(b)+'">'+(width>=5?label:'')+'</span>':'';};
+  const shortName={research:'调研',wait:'等待/复核',sample:'样品',stock:'备货',dev:'ID设计',mold:'开模',prod:'生产'};
+  const row=(c,label,cls)=>'<div class="schedule-row '+cls+'"><span class="schedule-row-label">'+label+'</span><div class="schedule-track">'+preShipStages(p,c).map(s=>seg(shortName[s.key]||s.label,s.s,s.e,s.key)).join('')+seg('海运',c.ship,c.arrive,'ship')+seg('上架',c.arrive,c.launch,'arrive')+(p.type==='A'||c.peakStart>c.launch?seg('蓄势',c.launch,c.peakStart,'arrive'):'')+seg(p.type==='A'?'旺季':'销售窗口',c.peakStart,c.peakEnd,'peak')+'</div></div>';
   let ticks='',index=0;
   for(let d=new Date(axisStart);d<axisEnd;d.setMonth(d.getMonth()+1),index++)if(index%2===0)ticks+='<span style="left:'+scale(d)+'%">'+d.getFullYear()+'/'+(d.getMonth()+1)+'</span>';
   document.getElementById('schedule-axis').innerHTML=ticks;
@@ -2274,10 +2358,17 @@ Object.values(scheduleSwitches).forEach(field=>field.addEventListener('change',r
 document.getElementById('schedule-select-all').onclick=()=>{if(scheduleProduct?.moldType==='new'&&getScheduleOptions(scheduleProduct).supplyRoute==='mold')scheduleSwitches.mold.checked=true;scheduleSwitches.ship.checked=true;scheduleSwitches.buffer.checked=true;renderSchedulePreview();};
 document.getElementById('schedule-apply').onclick=()=>{const opts=readScheduleDraft();if(!validateScheduleDraft(scheduleProduct,opts))persistSchedule('PUT',opts);};
 document.getElementById('schedule-restore').onclick=()=>persistSchedule('DELETE');
+document.getElementById('schedule-reset-draft').onclick=()=>{if(scheduleProduct)openScheduleModal(scheduleProduct);};
+document.getElementById('schedule-progress').onchange=function(){SCHED_ST.progress=this.value;renderSchedulePreview();};
 // ── 起势点窗口判定（防循环三道锁：窗口=[起势−P, 起势+T]，原定日不进公式；P 仅 2/3/4 周三档；T 上限=爬坡期×10 天封顶 30；锚定只移原定日）──
 const SCHED_DEF={N:25,P:14,T:7};
-const SCHED_ST={N:25,P:14,T:7,sea:'actual',anchorNote:''};
+const SCHED_ST={N:25,P:14,T:7,sea:'actual',anchorNote:'',progress:'未启动'};
 const SCHED_MN=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+function schedProgressOptions(form){
+  if(form==='stock')return['未启动','已完成调研','已确认样品','已下生产订单','已完成备货'];
+  if(form==='reorder')return['未启动','已下补货订单','已完成备货'];
+  return['未启动','已完成调研','已完成ID','已确认首版','已完成开模','已下生产订单'];
+}
 function schedFormOf(p,opts){
   if(p.moldType==='reorder')return'reorder';
   return opts.supplyRoute==='stock'?'stock':'mold';
@@ -2293,195 +2384,137 @@ function schedChain(p,opts,sea){
   else{parts=[{n:'市场调研',d:STAGE.research},{n:'ID设计',d:STAGE.dev},{n:'首版确认',d:STAGE.sample},{n:'开模',d:Number(opts.moldMin)||STAGE.mold},{n:'生产',d:STAGE.production},{n:'海运',d:seaD,sea:true},{n:'到港上架',d:buf}];orderIdx=4;}
   let full=0,order=0;
   parts.forEach(function(pt,i){full+=pt.d;if(i>=orderIdx)order+=pt.d;pt.inOrder=i>=orderIdx;});
-  return{form:form,full:full,order:order,parts:parts,seaD:seaD};
+  const plan=calcBackward(p,opts);
+  const project=form==='stock'?daysBetween(plan.researchStart,plan.launch):full;
+  const critical=form==='stock'?STAGE.research+full:full;
+  return{form:form,full:full,project:project,critical:critical,order:order,parts:parts,seaD:seaD};
+}
+function schedRemaining(c,progress){
+  const L=c.L,sea=L.seaD,buf=Number(c.plan.arrivalBuffer);
+  if(L.form==='stock')return({'未启动':L.critical,'已完成调研':L.critical-STAGE.research,'已确认样品':L.order,'已下生产订单':L.order,'已完成备货':sea+buf})[progress]??L.critical;
+  if(L.form==='reorder')return({'未启动':L.critical,'已下补货订单':L.order,'已完成备货':sea+buf})[progress]??L.critical;
+  return({'未启动':L.critical,'已完成调研':L.critical-STAGE.research,'已完成ID':L.critical-STAGE.research-STAGE.dev,'已确认首版':L.critical-STAGE.research-STAGE.dev-STAGE.sample,'已完成开模':L.order,'已下生产订单':L.order})[progress]??L.critical;
 }
 function schedAnalyze(shape,N){
   const max=Math.max.apply(null,shape),min=Math.min.apply(null,shape),th=max*N/100;
   const pk=shape.indexOf(max),mn=shape.indexOf(min);
-  let inf=mn;
+  const flat=min>=th;
+  const waves=shape.reduce(function(count,v,i){return count+(v>=th&&shape[(i+11)%12]<th?1:0);},0);
+  if(flat||waves!==1)return{inf:null,th:th,max:max,pk:pk,mn:mn,ramp:0,flat:flat,reason:flat?'全年基线高于阈值':'存在多个独立高峰'};
+  let inf=null;
   for(let i=1;i<=(pk-mn+12)%12;i++){
     const m=(mn+i)%12;
     if(shape[m]>=th){inf=m;break;}
   }
-  return{inf:inf,th:th,max:max,pk:pk,mn:mn,ramp:(pk-inf+12)%12,flat:min>=th};
+  return{inf:inf,th:th,max:max,pk:pk,mn:mn,ramp:inf===null?0:(pk-inf+12)%12,flat:flat,reason:inf===null?'谷底到峰值之间没有阈值穿越':''};
 }
 function schedCompute(p,opts,st){
   st=st||SCHED_ST;
   const cat=catMap[p.catId];
   const base=getScheduleOptions(p,null);
   const D=parsePlanDate(opts.targetLaunch);
-  const shape=window.TrendManager?.getProductMonthly(p,D.getFullYear())||getTrend(cat,D.getFullYear());
+  const shape=getTrend(cat,D.getFullYear());
   if(!shape||shape.some(function(v){return v==null||!isFinite(v);}))throw new Error('趋势数据缺失');
   const a=schedAnalyze(shape,st.N);
   const tMax=Math.min(a.ramp*10,30),Tv=Math.min(st.T,tMax);
   // 年份落点：以计划季节（原定销售起点−60 天）为参照，不依赖原定日——防循环
   const refDate=subDays(parsePlanDate(base.salesStart),60);
   let infD=null;
-  [D.getFullYear()-1,D.getFullYear(),D.getFullYear()+1].forEach(function(y){
+  if(a.inf!==null)[D.getFullYear()-1,D.getFullYear(),D.getFullYear()+1].forEach(function(y){
     const cand=new Date(y,a.inf,1);
     if(!infD||Math.abs(cand-refDate)<Math.abs(infD-refDate))infD=cand;
   });
-  const earliest=subDays(infD,st.P),latest=addDays(infD,Tv);
+  const earliest=infD?subDays(infD,st.P):null,latest=infD?addDays(infD,Tv):null;
   const L=schedChain(p,opts,st.sea);
-  const scOrder=addDays(WORK_TODAY,L.order),scFull=addDays(WORK_TODAY,L.full);
-  return{a:a,shape:shape,infYear:infD.getFullYear(),tMax:tMax,Tv:Tv,infD:infD,earliest:earliest,latest:latest,scOrder:scOrder,scFull:scFull,L:L,D:D,cat:cat,st:st};
+  const scOrder=addDays(WORK_TODAY,L.order),scFull=addDays(WORK_TODAY,L.critical);
+  const result={p:p,plan:calcBackward(p,opts),a:a,shape:shape,infYear:infD?infD.getFullYear():null,tMax:tMax,Tv:Tv,infD:infD,earliest:earliest,latest:latest,scOrder:scOrder,scFull:scFull,L:L,D:D,cat:cat,st:st};
+  result.scReady=addDays(WORK_TODAY,schedRemaining(result,st.progress||'未启动'));
+  return result;
 }
 function schedVerdictOf(c){
+  if(!c.infD)return{cls:'warn',short:'需人工选销售窗口',text:'该趋势'+c.a.reason+'，无法可靠确定单一起势月；不自动生成建议最早/最晚上架日。请结合产品销售记录或已确认活动人工确定目标日。按所选进度推演，供应链最早可上架 '+fmtFull(c.scReady)+'。'};
   const overLatest=daysBetween(c.latest,c.D);
   const overEarly=daysBetween(c.D,c.earliest);
-  const scFullLate=daysBetween(c.latest,c.scFull);
+  const preheatGap=Math.max(0,c.st.P-Math.max(0,daysBetween(c.D,c.infD)));
+  const afterRise=Math.max(0,daysBetween(c.infD,c.D));
+  const scFullLate=daysBetween(c.latest,c.scReady);
   const hasPre=c.L.full>c.L.order;
   const warnFlat=c.a.flat?'（趋势平缓：谷值已高于阈值，起势点参考性弱）':'';
   if(scFullLate>0){
     return{cls:'bad',short:'供应链来不及',
-      text:'供应链来不及'+warnFlat+'：从零启动（含开发）最早上架 '+fmtFull(c.scFull)+'（全链 '+c.L.full+' 天），比窗口最晚上架 '+fmtFull(c.latest)+' 还晚 '+scFullLate+' 天，窗口不可达 → 加急压缩海运 / 认掉本季 / 改期。'+(overLatest>0?'（目标最晚上架日 '+fmtFull(c.D)+' 本身也比窗口最晚晚 '+overLatest+' 天）':'')};
+      text:'供应链来不及'+warnFlat+'：按所选进度最早上架 '+fmtFull(c.scReady)+'，比窗口最晚上架 '+fmtFull(c.latest)+' 还晚 '+scFullLate+' 天。请核对实际进度、运输方案或目标销售期。'+(overLatest>0?'（目标最晚上架日 '+fmtFull(c.D)+' 本身也比窗口最晚晚 '+overLatest+' 天）':'')};
   }
-  if(c.D<c.scOrder){
+  if(c.D<c.scReady){
     return{cls:'bad',short:'原定日不可行',
-      text:'目标最晚上架日 '+fmtFull(c.D)+' 早于今天下生产订单最早可上架 '+fmtFull(c.scOrder)+'（下单到上架 '+c.L.order+' 天），不可行。把目标调整到 '+fmtFull(c.scOrder)+' 之后，或压缩工期。'+(hasPre?'（若开发尚未启动，最早上架为 '+fmtFull(c.scFull)+'）':'')+warnFlat};
+      text:'目标最晚上架日 '+fmtFull(c.D)+' 早于按所选进度推演的最早可上架 '+fmtFull(c.scReady)+'，不可行。请核对实际进度或调整目标日。'+warnFlat};
   }
   if(overLatest>0){
     return{cls:'warn',short:'晚于最晚 '+overLatest+' 天',
-      text:'目标最晚上架日 '+fmtFull(c.D)+' 比窗口最晚上架 '+fmtFull(c.latest)+'（= 起势 '+fmt(c.infD)+' + 容忍 '+c.Tv+' 天）晚 '+overLatest+' 天：爬坡期缺评论/排名积累。建议把目标提前到窗口 '+fmt(c.earliest)+' – '+fmt(c.latest)+' 内。'+warnFlat};
+      text:'目标最晚上架日 '+fmtFull(c.D)+' 比建议最晚上架 '+fmtFull(c.latest)+'（= 起势 '+fmt(c.infD)+' + 容忍 '+c.Tv+' 天）晚 '+overLatest+' 天；比完整预热少 '+preheatGap+' 天'+(afterRise?'，已晚于起势 '+afterRise+' 天':'')+'。建议最早上架日为 '+fmtFull(c.earliest)+'（起势 − 预热 '+c.st.P+' 天）。'+warnFlat};
   }
   if(overEarly>0){
     return{cls:'warn',short:'早于最早 '+overEarly+' 天',
       text:'目标最晚上架日 '+fmtFull(c.D)+' 比最早建议 '+fmtFull(c.earliest)+'（= 起势 '+fmt(c.infD)+' − 预热 '+c.st.P+' 天）还早 '+overEarly+' 天：偏保守，库存闲置与资金占用增加。'+warnFlat};
   }
   const margin=daysBetween(c.D,c.latest);
-  const full=c.scOrder<=c.earliest;
-  return{cls:'ok',short:'窗口内',
-    text:'目标最晚上架日 '+fmtFull(c.D)+' 落在窗口 '+fmtFull(c.earliest)+' – '+fmtFull(c.latest)+' 内（距最晚还有 '+margin+' 天）。'+(full?'今天下生产订单全窗口任选，建议锚定 '+fmtFull(c.earliest)+'（预热完成正好接放量）。':'可选段为 '+fmtFull(c.scOrder)+' – '+fmtFull(c.latest)+'（供应链最早上架截断了前段）。')+warnFlat};
+  const supplyEarliest=hasPre?c.scFull:c.scOrder;
+  const preheatNote=preheatGap?'比完整预热少 '+preheatGap+' 天'+(afterRise?'，且已晚于起势 '+afterRise+' 天':'')+'。':'可完成 '+c.st.P+' 天预热。';
+  return{cls:preheatGap?'warn':'ok',short:preheatGap?'窗口内·预热不足':'窗口内·预热充足',
+    text:'目标最晚上架日 '+fmtFull(c.D)+' 落在建议窗口 '+fmtFull(c.earliest)+' – '+fmtFull(c.latest)+' 内（距最晚还有 '+margin+' 天）；'+preheatNote+'建议最早上架日 = 起势 − 预热。若今天从零启动，供应链最早可上架 '+fmtFull(supplyEarliest)+'，需单独核对能否赶上建议窗口。'+warnFlat};
 }
-function schedSvgOf(c){
-  const a=c.a;
-  const parts=[];
-  const VW=680,VH=425;
-  parts.push('<svg viewBox="0 0 '+VW+' '+VH+'" role="img"><title>类目趋势与上架窗口</title><desc>12 个月趋势曲线（完整比例），阈值线、起势线，绿色窗口带经放大锥连接到下方建议上架窗口条；排期链右端钉在目标最晚上架日，调整上架日时整条链跟着回推移动。</desc>');
-  const DAY=86400000;
-  const fy=function(d){return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();};
-  const winDays=Math.max(1,Math.round((c.latest-c.earliest)/DAY));
-  const stripL=55,stripR=620,winY=286,winH=24,chainY=332,chainH=30;
-  // 日期轴用固定刻度（px/天恒定），锚定在窗口+全链左端留白，不随目标日变化——拖动上架日时排期链整体平移、各段宽度不变
-  const pxPerDay=(stripR-stripL)/300;
-  const spanMin=new Date(Math.min(c.earliest.getTime(),c.scOrder.getTime())-c.L.full*DAY-10*DAY);
-  const xT=function(d){return stripL+(d-spanMin)/DAY*pxPerDay;};
-  // 趋势图区域：y 20–245（225px 高度），y 轴完整映射
-  const tTop=20,tBot=245,tH=tBot-tTop;
-  const yMax=Math.max(100,a.max*1.08);
-  const yA=function(v){return tBot-(v/yMax)*tH;};
-  const xA=function(m){return 55+m*50;};
-  for(let g=0;g<=4;g++){
-    const gv=yMax*g/4,gy=yA(gv);
-    parts.push('<line x1="55" y1="'+gy.toFixed(1)+'" x2="655" y2="'+gy.toFixed(1)+'" stroke="#E4E1D8" stroke-width="0.7"/>');
-    parts.push('<text x="50" y="'+gy.toFixed(1)+'" text-anchor="end" dominant-baseline="central" fill="#B4B2A9" font-size="10">'+Math.round(gv)+'</text>');
-  }
-  let pts='';
-  for(let m=0;m<12;m++) pts+=(m?' ':'')+xA(m).toFixed(0)+','+yA(c.shape[m]).toFixed(1);
-  parts.push('<polyline points="'+pts+'" fill="none" stroke="'+c.cat.color+'" stroke-width="2.5" stroke-linejoin="round"/>');
-  for(let m=0;m<12;m++) parts.push('<circle cx="'+xA(m).toFixed(0)+'" cy="'+yA(c.shape[m]).toFixed(1)+'" r="3.5" fill="'+c.cat.color+'"/>');
-  const thY=yA(a.th).toFixed(1);
-  parts.push('<line x1="55" y1="'+thY+'" x2="655" y2="'+thY+'" stroke="#888780" stroke-width="0.8" stroke-dasharray="4 3"/>');
-  parts.push('<text x="658" y="'+thY+'" dominant-baseline="central" font-size="10" fill="#888780">阈值 '+a.th.toFixed(0)+'</text>');
-  const infX=xA(a.inf).toFixed(0);
-  parts.push('<line x1="'+infX+'" y1="'+tTop+'" x2="'+infX+'" y2="'+tBot+'" stroke="#A32D2D" stroke-width="1.2" stroke-dasharray="4 3"/>');
-  parts.push('<text x="'+infX+'" y="16" text-anchor="middle" fill="#A32D2D" font-size="11" font-weight="500">起势 '+SCHED_MN[a.inf]+'</text>');
-  // 趋势图上的绿色窗口带（标注窗口在全年中的位置）
-  const xMonth=function(d){
-    const y=d.getFullYear(),m=d.getMonth(),day=d.getDate();
-    if(y<c.infYear)return 55;
-    if(y>c.infYear)return 655;
-    const dim=new Date(c.infYear,m+1,0).getDate();
-    return 55+(m+(day-1)/dim)*50;
-  };
-  const bandL=xMonth(c.earliest),bandR=xMonth(c.latest);
-  parts.push('<rect x="'+bandL.toFixed(1)+'" y="'+tTop+'" width="'+Math.max(1,(bandR-bandL)).toFixed(1)+'" height="'+tH+'" fill="rgba(99,153,34,0.08)" stroke="rgba(99,153,34,0.25)" stroke-width="0.6" stroke-dasharray="3 2"/>');
-  // 放大锥：绿带 → 下方建议上架窗口条（梯形，垫底绘制）
-  const cbL=xT(c.earliest),cbR=xT(c.latest);
-  parts.push('<polygon points="'+bandL.toFixed(1)+','+tBot+' '+bandR.toFixed(1)+','+tBot+' '+cbR.toFixed(1)+','+winY+' '+cbL.toFixed(1)+','+winY+'" fill="rgba(99,153,34,0.07)" stroke="rgba(99,153,34,0.35)" stroke-width="0.8" stroke-dasharray="4 3"/>');
-  const coneMidX=(bandL+bandR+cbL+cbR)/4,coneMidY=(tBot+winY)/2;
-  parts.push('<text x="'+coneMidX.toFixed(0)+'" y="'+coneMidY.toFixed(0)+'" text-anchor="middle" font-size="9" fill="#3B6D11" opacity="0.9">放大</text>');
-  parts.push('<line x1="55" y1="'+tBot+'" x2="655" y2="'+tBot+'" stroke="#B4B2A9" stroke-width="0.8"/>');
-  for(let m=0;m<12;m++){
-    parts.push('<line x1="'+xA(m).toFixed(0)+'" y1="'+tBot+'" x2="'+xA(m).toFixed(0)+'" y2="'+(tBot+4)+'" stroke="#B4B2A9" stroke-width="0.8"/>');
-    parts.push('<text x="'+xA(m).toFixed(0)+'" y="'+(tBot+18)+'" text-anchor="middle" font-size="11" fill="#5F5E5A">'+SCHED_MN[m]+'</text>');
-  }
-  parts.push('<text x="55" y="272" font-size="10.5" fill="#888780">排期链 · 右端 = 目标最晚上架日，调整上架日时前面的阶段跟着平移（各段天数不变）</text>');
-  // 建议上架窗口条（放大锥落点）
-  const wL=xT(c.earliest),wR=xT(c.latest),wW=Math.max(2,wR-wL);
-  parts.push('<rect x="'+wL.toFixed(1)+'" y="'+winY+'" width="'+wW.toFixed(1)+'" height="'+winH+'" rx="4" fill="#EAF3DE" stroke="#639922" stroke-width="1"/>');
-  if(wW>=150){
-    parts.push('<text x="'+((wL+wR)/2).toFixed(1)+'" y="'+(winY+winH/2+3).toFixed(1)+'" text-anchor="middle" font-size="9" fill="#27500A">建议上架窗口 '+fmt(c.earliest)+' – '+fmt(c.latest)+'（预热 P + 容忍 T = '+winDays+' 天）</text>');
-  }else{
-    parts.push('<text x="'+((wL+wR)/2).toFixed(1)+'" y="'+(winY+winH/2+3).toFixed(1)+'" text-anchor="middle" font-size="8.5" fill="#27500A">'+fmt(c.earliest)+' – '+fmt(c.latest)+'</text>');
-  }
-  // 简单排期链：各阶段按真实天数比例排布，右端（到港上架结束）= 目标最晚上架日
-  const chainEndX=xT(c.D);
-  const chainW=c.L.full*pxPerDay;
-  let cx=chainEndX-chainW;
-  const stageCols=['#B5D4F4','#7AAFDE','#378ADD','#185FA5','#FAC775','#D3D1C7','#0C447C'];
-  c.L.parts.forEach(function(p,idx){
-    const w=Math.max(2,p.d*pxPerDay);
-    const fill=p.inOrder?stageCols[Math.min(idx,stageCols.length-2)]:'#D3D1C7';
-    parts.push('<rect x="'+cx.toFixed(1)+'" y="'+chainY+'" width="'+w.toFixed(1)+'" height="'+chainH+'" rx="2" fill="'+fill+'" stroke="#fff" stroke-width="0.8"/>');
-    const lab=(w>40)?p.n:(w>18?String(p.d):'');
-    if(lab) parts.push('<text x="'+(cx+w/2).toFixed(1)+'" y="'+(chainY+chainH/2+3).toFixed(1)+'" text-anchor="middle" font-size="8.5" fill="#22303C">'+lab+'</text>');
-    cx+=w;
-  });
-  parts.push('<text x="'+(chainEndX+6).toFixed(1)+'" y="'+(chainY+chainH/2+3).toFixed(1)+'" font-size="9" fill="#5F5E5A">全链 '+c.L.full+' 天</text>');
-  // 计划下单点（灰/蓝分界）
-  const planOrder=subDays(c.D,c.L.order);
-  const pX=chainEndX-c.L.order*pxPerDay;
-  parts.push('<line x1="'+pX.toFixed(1)+'" y1="'+(chainY-2)+'" x2="'+pX.toFixed(1)+'" y2="'+(chainY+chainH+2)+'" stroke="#185FA5" stroke-width="1.5"/>');
-  parts.push('<text x="'+(pX-3).toFixed(1)+'" y="'+(chainY-5)+'" text-anchor="end" font-size="8" fill="#185FA5">计划下单 '+fy(planOrder)+'</text>');
-  // 三条竖标记贯穿窗口条与排期链
-  const markTop=winY-2,markBot=chainY+chainH+2;
-  const iX=xT(c.infD);
-  parts.push('<line x1="'+iX.toFixed(1)+'" y1="'+markTop+'" x2="'+iX.toFixed(1)+'" y2="'+markBot+'" stroke="#A32D2D" stroke-width="1.1" stroke-dasharray="3 2"/>');
-  const sX=xT(c.scOrder);
-  parts.push('<line x1="'+sX.toFixed(1)+'" y1="'+markTop+'" x2="'+sX.toFixed(1)+'" y2="'+markBot+'" stroke="#888780" stroke-width="1" stroke-dasharray="3 3"/>');
-  const dX=xT(c.D);
-  parts.push('<line x1="'+dX.toFixed(1)+'" y1="'+markTop+'" x2="'+dX.toFixed(1)+'" y2="'+(markBot+5)+'" stroke="#BA7517" stroke-width="1.8"/>');
-  parts.push('<circle cx="'+dX.toFixed(1)+'" cy="'+(markBot+5)+'" r="3" fill="#BA7517"/>');
-  const mLab=[
-    {x:iX,tx:'起势 '+fmt(c.infD),fill:'#A32D2D'},
-    {x:sX,tx:'今天下单最早上架 '+fmt(c.scOrder),fill:'#5F5E5A'},
-    {x:dX,tx:'目标最晚上架日 '+fmt(c.D),fill:'#854F0B'}
-  ].sort(function(a2,b2){return a2.x-b2.x;});
-  let lastX=-1e9,lastLv=0;
-  mLab.forEach(function(L){
-    const lv=(L.x-lastX<110)?(lastLv===0?1:0):0;
-    lastX=L.x;lastLv=lv;
-    parts.push('<text x="'+L.x.toFixed(1)+'" y="'+(markBot+16+(lv?11:0))+'" text-anchor="middle" font-size="8.5" fill="'+L.fill+'">'+L.tx+'</text>');
-  });
-  parts.push('<text x="55" y="'+(markBot+42)+'" font-size="9" fill="#B4B2A9">淡绿锥 = 上图窗口带放大至建议上架窗口条　灰=下单前（打样/开发）　蓝=下单后（生产→海运→上架）　绿=建议上架窗口</text>');
-  parts.push('<text x="55" y="'+(markBot+53)+'" font-size="9" fill="#B4B2A9">链右端对齐橙色目标最晚上架日：改动上架日，整条链（下单/生产/海运/上架）随之平移，各段天数不变（回推排期）</text>');
-  parts.push('</svg>');
-  return parts.join('');
+function schedTrendSvgOf(c){
+  const W=900,H=document.querySelector('.sw-advanced').open?345:285,L=52,R=42,T=22,B=42,PW=W-L-R,PH=H-T-B;
+  const px=d=>L+pct(d)*PW/100,py=v=>T+(100-v)*PH/100;
+  const svg=['<svg viewBox="0 0 '+W+' '+H+'" role="img"><title>'+c.p.name+'流量趋势与计划窗口</title><desc>与产品详情共用逐月趋势数据、跨年时间轴和0至100纵轴；额外标出阈值、起势和建议上架窗口。</desc>'];
+  [0,50,100].forEach(v=>svg.push('<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#E6E4DC"/><text x="39" y="'+(py(v)+4)+'" text-anchor="end" fill="#888780" font-size="11">'+v+'</text>'));
+  const band=(start,end,fill,opacity)=>{const x=px(start);svg.push('<rect x="'+x.toFixed(1)+'" y="'+T+'" width="'+Math.max(0,px(end)-x).toFixed(1)+'" height="'+PH+'" fill="'+fill+'" opacity="'+opacity+'"/>');};
+  band(c.plan.peakStart,c.plan.peakEnd,'#F0997B','.16');
+  if(monthFilter)band(new Date(monthFilter.y,monthFilter.m,1),new Date(monthFilter.y,monthFilter.m+1,1),'#D38A25','.14');
+  if(c.earliest)band(c.earliest,c.latest,'#639922','.18');
+  svg.push('<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(c.a.th)+'" y2="'+py(c.a.th)+'" stroke="#B58559" stroke-dasharray="4 3"/>');
+  if(c.infD)svg.push('<line x1="'+px(c.infD).toFixed(1)+'" x2="'+px(c.infD).toFixed(1)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#B58559" stroke-dasharray="4 3"/>');
+  const points=monthList.map(m=>px(m.d).toFixed(1)+','+py(productTrendAt(c.p,m)).toFixed(1)).join(' ');
+  svg.push('<polyline points="'+points+'" fill="none" stroke="'+c.cat.color+'" stroke-width="3"/>');
+  monthList.forEach(m=>{const v=productTrendAt(c.p,m);svg.push('<circle cx="'+px(m.d).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="3.5" fill="'+c.cat.color+'"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 趋势相对值 '+v+'/100</title></circle>');});
+  if(TODAY>=AXIS_START&&TODAY<=AXIS_END)svg.push('<line x1="'+px(TODAY).toFixed(1)+'" x2="'+px(TODAY).toFixed(1)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#E24B4A" stroke-width="1.5"/><text x="'+(px(TODAY)+3).toFixed(1)+'" y="'+(T+11)+'" fill="#E24B4A" font-size="10">今日</text>');
+  monthList.forEach((m,i)=>{if(i%2===0)svg.push('<text x="'+px(m.d).toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>');});
+  svg.push('</svg>');
+  return svg.join('');
 }
 function renderWindowJudgment(p,opts){
   const wrap=document.getElementById('sw-svg');
   if(!wrap)return;
   if(!opts.targetLaunch||!/^\d{4}-\d{2}-\d{2}$/.test(opts.targetLaunch)){wrap.innerHTML='';return;}
   const c=schedCompute(p,opts);
-  if(SCHED_ST.T>c.tMax)SCHED_ST.T=c.tMax;
-  wrap.innerHTML=schedSvgOf(c);
-  document.getElementById('sw-cal').textContent='口径：月阈值 N='+SCHED_ST.N+'% · 起势 '+SCHED_MN[c.a.inf]+' · '+(window.TrendManager?.sourceForProduct(p)||'预设趋势');
+  if(c.a.inf!==null&&SCHED_ST.T>c.tMax)SCHED_ST.T=c.tMax;
+  wrap.innerHTML=schedTrendSvgOf(c);
+  document.getElementById('sw-cal').textContent='口径：月阈值 N='+SCHED_ST.N+'% · '+(c.a.inf===null?'未识别单一起势':'起势 '+SCHED_MN[c.a.inf])+' · '+(window.TrendManager?.sourceForProduct(p)||'预设趋势');
   const formName={stock:'新品·现货',mold:'新品·需开模',reorder:'老品补货'}[c.L.form];
-  document.getElementById('sw-form').textContent=formName+' · 全链 '+c.L.full+' 天 · 下单 '+c.L.order+' 天';
+  document.getElementById('sw-form').textContent=formName+' · '+(c.L.form==='stock'?'关键链 '+c.L.critical+' 天':'全链 '+c.L.critical+' 天')+' · 下单 '+c.L.order+' 天';
+  document.getElementById('schedule-route-label').textContent=formName+' · '+(p.shipMode==='west'?'美西':'美东')+(SCHED_ST.sea==='fast'?'快船模拟20天':'海运'+c.L.seaD+'天');
   document.getElementById('sw-sea-badge').textContent=(SCHED_ST.sea==='fast'?'快船模拟 '+c.L.seaD+' 天':(p.shipMode==='west'?'美西实际 ':'美东实际 ')+c.L.seaD+' 天');
-  document.getElementById('sw-nv').textContent=SCHED_ST.N+'% → 起势 '+SCHED_MN[c.a.inf]+'（'+c.a.th.toFixed(0)+' 分阈值）';
+  document.getElementById('sw-nv').textContent=SCHED_ST.N+'% → '+(c.a.inf===null?'需人工判断（'+c.a.reason+'）':'起势 '+SCHED_MN[c.a.inf])+'（'+c.a.th.toFixed(0)+' 分阈值）';
   const nEl=document.getElementById('sw-n');if(Number(nEl.value)!==SCHED_ST.N)nEl.value=SCHED_ST.N;
-  const tEl=document.getElementById('sw-t');tEl.max=c.tMax;if(Number(tEl.value)!==SCHED_ST.T)tEl.value=SCHED_ST.T;
+  const tEl=document.getElementById('sw-t');tEl.max=c.a.inf===null?30:c.tMax;tEl.disabled=c.a.inf===null;if(Number(tEl.value)!==SCHED_ST.T)tEl.value=SCHED_ST.T;
+  document.getElementById('sw-anchor').disabled=c.a.inf===null;
   const tvEl=document.getElementById('sw-tv');
-  tvEl.textContent='上限 '+c.tMax+' 天 = 爬坡期 '+c.a.ramp+' 个月的 1/3'+(SCHED_ST.T>=c.tMax?' · 已到品类上限':'');
-  tvEl.className='sw-locknote'+(SCHED_ST.T>=c.tMax?' hit':'');
+  tvEl.textContent=c.a.inf===null?'起势待人工确认，容忍期暂不参与计算':'上限 '+c.tMax+' 天 = 爬坡期 '+c.a.ramp+' 个月的 1/3'+(SCHED_ST.T>=c.tMax?' · 已到品类上限':'');
+  tvEl.className='sw-locknote'+(c.a.inf!==null&&SCHED_ST.T>=c.tMax?' hit':'');
   document.querySelectorAll('#sw-p button').forEach(function(b){b.classList.toggle('on',Number(b.dataset.v)===SCHED_ST.P);});
   document.querySelectorAll('#sw-sea button').forEach(function(b){b.classList.toggle('on',b.dataset.v===SCHED_ST.sea);});
   const v=schedVerdictOf(c);
-  const vEl=document.getElementById('sw-verdict');
-  vEl.className=v.cls;
-  vEl.textContent=(SCHED_ST.anchorNote||'')+v.text;
+  const preheatGap=c.infD?Math.max(0,SCHED_ST.P-Math.max(0,daysBetween(c.D,c.infD))):null;
+  const fit=!c.earliest?'需人工选择窗口':c.D<c.earliest?'早于建议窗口 '+daysBetween(c.D,c.earliest)+' 天':c.D>c.latest?'晚于建议窗口 '+daysBetween(c.latest,c.D)+' 天':'位于建议窗口';
+  const fitClass=!c.earliest?'quiet':c.D<c.earliest||c.D>c.latest||preheatGap?'warn':'good';
+  const sum=document.getElementById('sw-summary');
+  sum.innerHTML='<div class="sw-summary-item '+(!c.infD?'quiet':'')+'"><span>阈值穿越起势月</span><b>'+(c.infD?SCHED_MN[c.a.inf]:'无明确单一起势')+'</b><small>峰值 '+c.a.max+' × '+SCHED_ST.N+'% = '+c.a.th.toFixed(1)+'</small></div>'+
+    '<div class="sw-summary-item '+(!c.earliest?'quiet':'')+'"><span>建议最早上架 → 最晚上架</span><b>'+(c.earliest?fmt(c.earliest)+' → '+fmt(c.latest):'需人工选择')+'</b><small>'+(c.earliest?'起势－预热 '+SCHED_ST.P+'天 → 起势＋容忍 '+c.Tv+'天':c.a.reason)+'</small></div>'+
+    '<div class="sw-summary-item '+fitClass+'"><span>当前草案 · '+fmt(c.D)+'</span><b>'+fit+'</b><small>'+(preheatGap===null?'需求窗口待人工确认':preheatGap?'完整预热少 '+preheatGap+' 天':'可完成 '+SCHED_ST.P+' 天预热')+'</small></div>';
+  const supplyTarget=c.scReady<=c.D,supplyWindow=c.latest?c.scReady<=c.latest:null;
+  const demandText=c.earliest?'建议最早上架＝起势－预热；'+(preheatGap?'当前目标少 '+preheatGap+' 天完整预热。':'当前目标可完成完整预热。')+'起势仅判定到月份，日期按月初估算。':'全年型或多峰曲线不自动给单一上架日。';
+  const supplyText='按“'+SCHED_ST.progress+'”推演，供应链最早可上架 '+fmtFull(c.scReady)+'；与建议最早上架分别计算。'+(SCHED_ST.sea==='fast'?'快船20天仅用于推演，不改变上方原排期。':'');
+  document.getElementById('sw-verdict').innerHTML='<div class="sw-verdict-item '+(fitClass==='good'?'':fitClass==='quiet'?'warn':'warn')+'"><b>需求匹配 · '+fit+'</b><span>'+demandText+'</span></div><div class="sw-verdict-item '+(supplyTarget&&supplyWindow!==false?'':'bad')+'"><b>供应交付 · '+(supplyTarget?'当前目标可达':'当前目标不可达')+' / '+(supplyWindow===null?'窗口待定':supplyWindow?'建议窗口可达':'建议窗口不可达')+'</b><span>'+supplyText+'</span></div>';
+  if(SCHED_ST.anchorNote)document.getElementById('schedule-save-status').textContent=SCHED_ST.anchorNote;
   SCHED_ST.anchorNote='';
   const changed=(SCHED_ST.N!==SCHED_DEF.N||SCHED_ST.P!==SCHED_DEF.P||SCHED_ST.T!==SCHED_DEF.T);
   const aEl=document.getElementById('sw-audit'),ab=document.getElementById('sw-audit-badge');
@@ -2493,25 +2526,28 @@ function renderWindowJudgment(p,opts){
     if(SCHED_ST.P!==SCHED_DEF.P)diffs.push('P '+SCHED_DEF.P+'→'+SCHED_ST.P);
     if(SCHED_ST.T!==SCHED_DEF.T)diffs.push('T '+SCHED_DEF.T+'→'+SCHED_ST.T);
     aEl.style.display='block';
-    aEl.textContent='口径已调整（'+diffs.join('，')+'）。默认口径判定：'+dv.short+'（'+fmt(dc.earliest)+' – '+fmt(dc.latest)+'）→ 当前判定：'+v.short+'。原判定始终留痕，拖参数只改标准、不消灭预警。';
+    aEl.textContent='口径已调整（'+diffs.join('，')+'）。默认口径判定：'+dv.short+(dc.earliest?'（'+fmt(dc.earliest)+' – '+fmt(dc.latest)+'）':'')+' → 当前判定：'+v.short+'。N/P/T 与快船仅用于本次推演；保存排期需修改目标日期或左侧窗口字段。';
     ab.style.display='inline-block';
   }else{aEl.style.display='none';ab.style.display='none';}
   // 供应链推算：分「下单到上架」和「全链启动」两组
-  const orderDeadline=subDays(c.latest,c.L.order);
-  const idealDeadline=subDays(c.earliest,c.L.order);
-  const d1=daysBetween(WORK_TODAY,orderDeadline),d2=daysBetween(WORK_TODAY,idealDeadline);
-  const hasPre=c.L.full>c.L.order;
+  const orderDeadline=c.latest?subDays(c.latest,c.L.order):null;
+  const idealDeadline=c.earliest?subDays(c.earliest,c.L.order):null;
+  const d1=orderDeadline?daysBetween(WORK_TODAY,orderDeadline):null,d2=idealDeadline?daysBetween(WORK_TODAY,idealDeadline):null;
+  const hasPre=c.L.critical>c.L.order;
   const chainDesc=c.L.parts.map(function(x){return x.n+' '+x.d;}).join(' → ');
   let html='<div class="sw-lead-grid">';
   html+='<div class="sw-lead-item"><span class="lv order">'+c.L.order+' 天</span><span class="ll">下单到上架（生产→海运→上架）</span><span class="ld">今天下生产订单最早上架 <b>'+fmtFull(c.scOrder)+'</b></span></div>';
-  if(hasPre)html+='<div class="sw-lead-item"><span class="lv">'+c.L.full+' 天</span><span class="ll">全链启动到上架（含开发）</span><span class="ld">今天启动开发最早上架 <b>'+fmtFull(c.scFull)+'</b></span></div>';
+  if(hasPre)html+='<div class="sw-lead-item"><span class="lv">'+c.L.critical+' 天</span><span class="ll">从零启动最短关键链</span><span class="ld">今天从零启动最早上架 <b>'+fmtFull(c.scFull)+'</b></span></div>';
   html+='</div>';
-  html+='<div>'+chainDesc+' = <b>'+c.L.full+' 天</b>'+(hasPre?'（其中下单到上架 = '+c.L.order+' 天，开发期 = '+(c.L.full-c.L.order)+' 天）':'')+'</div>';
-  html+='<div>赶上最晚的最晚下单日 <b>'+fmtFull(orderDeadline)+'</b>（余 '+d1+' 天）<span class="sep">·</span>锁定理想点的最晚下单日 <b>'+fmtFull(idealDeadline)+'</b>（余 '+d2+' 天）</div>';
-  if(hasPre)html+='<div class="sw-locknote">注意：「下单」指下<b>生产订单</b>（'+c.L.order+' 天链）。若开发（调研/设计/开模）尚未启动，最早可上架为 '+fmtFull(c.scFull)+'（全链 '+c.L.full+' 天）。</div>';
+  html+='<div>'+chainDesc+' = <b>'+c.L.full+' 天</b>'+(c.L.form==='stock'?'；共用市场调研 '+STAGE.research+' 天，项目跨度 '+c.L.project+' 天包含等待，但最短关键链 '+c.L.critical+' 天。':hasPre?'（其中下单到上架 = '+c.L.order+' 天，开发期 = '+(c.L.critical-c.L.order)+' 天）':'')+'</div>';
+  html+=orderDeadline?'<div>赶上最晚的最晚下单日 <b>'+fmtFull(orderDeadline)+'</b>（余 '+d1+' 天）<span class="sep">·</span>锁定建议最早上架的最晚下单日 <b>'+fmtFull(idealDeadline)+'</b>（余 '+d2+' 天）</div>':'<div>尚无可靠单一起势，最晚下单日需在人工选定上架窗口后倒推。</div>';
+  if(hasPre)html+='<div class="sw-locknote">「下单」指下<b>生产订单</b>；当前进度“'+SCHED_ST.progress+'”只用于推演，本次不保存该进度。按所选进度最早可上架 '+fmtFull(c.scReady)+'。</div>';
+  html='<div>按当前进度最早可上架 <b>'+fmtFull(c.scReady)+'</b></div><details class="sw-supply-details"><summary>查看交期与倒推天数</summary>'+html+'</details>';
   document.getElementById('sw-supply').innerHTML=html;
+  document.getElementById('schedule-chain-note').textContent=c.L.form==='stock'?'新品现货：项目跨度 '+c.L.project+' 天（含共用调研及等待）；从零最短关键链 '+c.L.critical+' 天；生产订单到上架 '+c.L.order+' 天。':c.L.form==='reorder'?'老品补货：补货订单到上架 '+c.L.order+' 天；销售窗口可单独调整。':'新品开模：全链 '+c.L.critical+' 天；生产订单到上架 '+c.L.order+' 天。';
 }
 document.getElementById('sw-n').addEventListener('input',function(){SCHED_ST.N=Number(this.value);renderSchedulePreview();});
+document.querySelector('.sw-advanced').addEventListener('toggle',function(){if(scheduleProduct)renderSchedulePreview();});
 document.getElementById('sw-t').addEventListener('input',function(){SCHED_ST.T=Number(this.value);renderSchedulePreview();});
 document.getElementById('sw-p').addEventListener('click',function(e){const b=e.target.closest('button');if(b&&b.dataset.v){SCHED_ST.P=Number(b.dataset.v);renderSchedulePreview();}});
 document.getElementById('sw-sea').addEventListener('click',function(e){const b=e.target.closest('button');if(b&&b.dataset.v){SCHED_ST.sea=b.dataset.v;renderSchedulePreview();}});
@@ -2520,6 +2556,7 @@ document.getElementById('sw-anchor').addEventListener('click',function(){
   const opts=readScheduleDraft();
   let c;
   try{c=schedCompute(scheduleProduct,opts);}catch(e){return;}
+  if(!c.earliest)return;
   SCHED_ST.anchorNote='已锚定：目标最晚上架日 → '+fmtFull(c.earliest)+'（窗口起点 = 起势 − 预热）。窗口本身没有变——锚定只移动被评判对象，不改标准。';
   scheduleFields.launch.value=planDateString(c.earliest);
   scheduleFields.launch.dispatchEvent(new Event('input',{bubbles:true}));
@@ -2794,11 +2831,7 @@ function getOldSalesSuggestion(p){
     const months=values.flatMap((v,i)=>v>=max*.6?[i+1]:[]);
     return{months,label:months.map(m=>m+'月').join('、'),basis,wrap:[11,12,1,2].every(m=>months.includes(m))};
   };
-  if(p.monthlySales){
-    const result=fromMonthly(p.monthlySales,'产品月销量推断（峰值60%及以上）');
-    if(result)return result;
-  }
-  const imported=window.TrendManager?.getProductMonthly(p,p.calc.launch.getFullYear())||window.TrendManager?.getCategoryMonthly(cat,p.calc.launch.getFullYear());
+  const imported=window.TrendManager?.getCategoryMonthly(cat,p.calc.launch.getFullYear());
   if(imported){
     const result=fromMonthly(imported,'已导入趋势推断（峰值60%及以上）');
     if(result)return result;
@@ -2822,6 +2855,19 @@ function renderOps(){
   }
   const cats=categories.filter(c=>selectedCats.has(c.id));
   const datasets=cats.map(c=>({label:c.name+(window.TrendManager?.getCategoryMonthly(c,window.TrendManager?.viewYear)?' · 已导入':''),data:getTrend(c),borderColor:c.color,backgroundColor:c.color+'22',tension:0.35,borderWidth:2,pointRadius:0,pointHoverRadius:4,fill:cats.length===1}));
+  const partialNames=cats.filter(c=>window.TrendManager?.getCategoryPartial(c,window.TrendManager?.viewYear)).map(c=>c.name);
+  const partial=cats.length===1?window.TrendManager?.getCategoryPartial(cats[0],window.TrendManager?.viewYear):null;
+  const metricNames={traffic:'流量',search:'搜索量',sales:'销量'};
+  const sourceNote=document.querySelector('#view-ops .ops-note');
+  if(partial){
+    const filled=partial.values.map((value,i)=>value===null?'':(i+1)+'月 '+value).filter(Boolean);
+    sourceNote.textContent=cats[0].name+' · '+window.TrendManager.viewYear+'年已导入 '+filled.join('、')+'（原始'+(metricNames[partial.metric]||'数值')+'）。蓝色菱形按右侧原始值刻度显示；月份不足，绿色全年曲线仍为预设参考，不能据此自动改变排期。';
+    datasets.push({label:cats[0].name+' · 已导入原始'+(metricNames[partial.metric]||'数值'),data:partial.values,yAxisID:'yRaw',showLine:false,pointStyle:'rectRot',pointRadius:7,pointHoverRadius:9,pointBackgroundColor:'#185FA5',pointBorderColor:'#fff',pointBorderWidth:2,fill:false});
+  }else if(partialNames.length)sourceNote.textContent=partialNames.join('、')+'已有部分月份原始数据。请单选类目查看蓝色数据点；缺少完整年度数据时，全年曲线仍使用预设参考，不直接改变排期。';
+  else sourceNote.textContent='预设曲线仅供规划参考。已导入完整类目数据会换算为 0–100 相对趋势，同类目产品详情同步显示；产品排期不自动改变。';
+  const rawMax=partial?Math.max(0,...partial.values.filter(value=>value!==null)):0;
+  const rawMagnitude=10**Math.floor(Math.log10(Math.max(1,rawMax)));
+  const rawAxisMax=rawMax>=10&&rawMax<=100?100:Math.max(rawMagnitude,Math.ceil(rawMax/rawMagnitude)*rawMagnitude);
   if(opsChart)opsChart.destroy();
   opsChart=new Chart(ctx,{
     type:'line',
@@ -2829,7 +2875,7 @@ function renderOps(){
     options:{
       responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false,position:'bottom'},tooltip:{mode:'index',intersect:false}},
-      scales:{y:{min:0,max:100,ticks:{stepSize:25},grid:{color:'rgba(0,0,0,0.06)'}},x:{grid:{display:false}}},
+      scales:{y:{min:0,max:100,ticks:{stepSize:25},grid:{color:'rgba(0,0,0,0.06)'}},...(partial?{yRaw:{position:'right',min:0,max:rawAxisMax,grid:{drawOnChartArea:false},title:{display:true,text:'原始'+(metricNames[partial.metric]||'数值')}}}:{}),x:{grid:{display:false}}},
       interaction:{mode:'index',intersect:false}
     }
   });
@@ -3147,6 +3193,8 @@ setInterval(loadScheduleOverrides,30000);
 setInterval(loadMarketEvents,30000);
 setInterval(()=>syncTime(),15000);
 </script>
+<script src="vendor/jszip.min.js"></script>
+<script src="trend-xlsx.js"></script>
 <script src="trend-manager.js"></script>
 </body>
 </html>

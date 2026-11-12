@@ -5,7 +5,7 @@
     viewYear: 2027,
     viewPreset: false,
     getCategoryMonthly,
-    getProductMonthly,
+    getCategoryPartial,
     sourceForProduct,
     detailForProduct,
     decorateGantt,
@@ -15,7 +15,6 @@
   const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   const key = (scope, id, year) => `${scope}:${id}:${year}`;
   const dateText = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const dayDiff = (a, b) => Math.round((b - a) / 86400000);
   let previewRecords = null;
   let previewFingerprint = '';
   let summaryOpen = false;
@@ -23,6 +22,7 @@
   let historyOpen = false;
   let busy = false;
   let mappedHeaders = '';
+  let importMode = 'table';
 
   function recordFor(scope, id, year) { return state.records[key(scope, id, year)] || state.records[key(scope, id, year - 1)] || null; }
   function monthlyValues(record) {
@@ -44,67 +44,42 @@
   }
   function getCategoryMonthly(category, year = manager.viewYear) {
     if (manager.viewPreset) return null;
-    return monthlyFrom(state.records[key('category', category.id, year)], state.records[key('category', category.id, year - 1)]);
+    const current = state.records[key('category', category.id, year)];
+    const prior = state.records[key('category', category.id, year - 1)];
+    const indexRecord = current?.metric === 'index' ? current : !current && prior?.metric === 'index' ? prior : null;
+    if (indexRecord) {
+      const values = monthlyValues(indexRecord);
+      return category.trend.map((preset, i) => values[i] ?? preset);
+    }
+    return monthlyFrom(current, prior);
   }
-  function getProductMonthly(product, year = product.calc.launch.getFullYear()) {
-    if (manager.viewPreset) return null;
-    return monthlyFrom(state.records[key('product', product.id, year)], state.records[key('product', product.id, year - 1)]);
+  function getCategoryPartial(category, year = manager.viewYear) {
+    if (manager.viewPreset || getCategoryMonthly(category, year)) return null;
+    const record = state.records[key('category', category.id, year)];
+    if (!record) return null;
+    return { metric: record.metric, source: record.source, values: monthlyValues(record) };
   }
   function sourceForProduct(product) {
     const year = product.calc.launch.getFullYear();
-    const own = recordFor('product', product.id, year);
     const category = recordFor('category', product.catId, year);
-    const record = own || category;
-    if (!record || manager.viewPreset) return '预设趋势';
-    const level = own ? '产品级' : '类目级';
-    return `${level}已导入趋势${record.year === year ? '' : '（上年参考）'}`;
-  }
-  function riseDate(record, targetYear) {
-    if (!record || record.points.length < 26) return null;
-    const points = record.points;
-    const spacing = dayDiff(new Date(points[0].date), new Date(points[1].date));
-    if (spacing < 5 || spacing > 10 || dayDiff(new Date(points[0].date), new Date(points.at(-1).date)) < 180) return null;
-    const values = points.map(p => p.value);
-    const top = Math.max(...values);
-    if (top <= 0) return null;
-    const smooth = values.map((_, i) => values.slice(Math.max(0, i - 1), Math.min(values.length, i + 2)).reduce((a, v) => a + v, 0) / (Math.min(values.length, i + 2) - Math.max(0, i - 1)));
-    for (let i = 3; i < smooth.length - 1; i++) {
-      if (smooth[i] >= top * .4 && smooth[i] - smooth[i - 2] >= top * .12 && smooth[i + 1] >= smooth[i] * .9) {
-        const source = new Date(points[i].date + 'T12:00:00');
-        return new Date(targetYear, source.getMonth(), source.getDate());
-      }
-    }
-    return null;
-  }
-  function suggestionFor(product) {
-    const year = product.calc.launch.getFullYear();
-    const record = recordFor('product', product.id, year);
-    const rise = riseDate(record, year);
-    if (!rise) return null;
-    const target = subDays(rise, 14);
-    const days = dayDiff(target, product.calc.launch);
-    if (days < 14) return null;
-    const draft = calcBackward(product, { ...getScheduleOptions(product), targetLaunch: dateText(target) });
-    return { product, record, rise, target, days, feasible: draft.scheduleStart >= WORK_TODAY && target > TODAY };
+    if (!category || manager.viewPreset || !getCategoryMonthly(categories.find(c => c.id === product.catId), year)) return '预设类目趋势';
+    return `类目已导入趋势${category.year === year ? '' : '（上年参考）'}`;
   }
   function groups() {
     return categories.map(category => {
       const related = products.filter(p => p.catId === category.id);
-      const recordCount = Object.values(state.records).filter(r => (r.scope === 'category' && r.id === category.id) || (r.scope === 'product' && related.some(p => String(p.id) === r.id))).length;
-      const suggestions = related.map(suggestionFor).filter(Boolean);
-      return { category, related, recordCount, suggestions };
+      const recordCount = Object.values(state.records).filter(r => r.scope === 'category' && r.id === category.id).length;
+      return { category, related, recordCount };
     }).filter(g => g.recordCount);
   }
   function renderSummary() {
     const box = $('trend-summary');
     const list = groups();
     if (!list.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
-    const actionable = list.reduce((n, g) => n + g.suggestions.length, 0);
     box.classList.add('show');
-    box.innerHTML = `<div class="trend-summary-head"><strong>趋势数据已更新 · ${list.length} 类目${actionable ? ` · ${actionable} 款待核验` : ''}</strong><span>按类目汇总；产品计划待人工确认 <button type="button" id="trend-summary-toggle">${summaryOpen ? '收起' : '查看影响'}</button></span></div>` + (summaryOpen ? `<div class="trend-groups">${list.map(g => `<div class="trend-group"><strong><span style="color:${g.category.color}">●</span> ${safe(g.category.name)}</strong><small>${g.related.length} 款关联 · ${g.suggestions.length ? `${g.suggestions.length} 款需核验` : '暂无可确定的单品改期建议'}</small><button type="button" data-trend-group="${g.category.id}">${expandedCategory === g.category.id ? '收起' : '查看'}</button>${expandedCategory === g.category.id ? `<div class="trend-group-details">${g.suggestions.length ? g.suggestions.map(s => `<div><button type="button" data-trend-product="${s.product.id}">${safe(s.product.name)}</button> · 建议上架提前 ${s.days} 天 · ${s.feasible ? '待确认' : '需检查已执行阶段'}</div>`).join('') : '已导入趋势会显示在图表中；缺少足够的产品级周数据，不自动给每款产品改期。'}</div>` : ''}</div>`).join('')}</div>` : '');
+    box.innerHTML = `<div class="trend-summary-head"><strong>类目趋势已更新 · ${list.length} 类目</strong><span>关联产品共用类目趋势；排期需人工核验 <button type="button" id="trend-summary-toggle">${summaryOpen ? '收起' : '查看影响'}</button></span></div>` + (summaryOpen ? `<div class="trend-groups">${list.map(g => `<div class="trend-group"><strong><span style="color:${g.category.color}">●</span> ${safe(g.category.name)}</strong><small>${g.related.length} 款关联产品 · 排期保持原样</small><button type="button" data-trend-group="${g.category.id}">${expandedCategory === g.category.id ? '收起' : '查看'}</button>${expandedCategory === g.category.id ? `<div class="trend-group-details">类目趋势同步显示在相关产品详情中。请按需进入“调整排期”核验。</div>` : ''}</div>`).join('')}</div>` : '');
     $('trend-summary-toggle').onclick = () => { summaryOpen = !summaryOpen; renderSummary(); };
     box.querySelectorAll('[data-trend-group]').forEach(button => button.onclick = () => { expandedCategory = expandedCategory === button.dataset.trendGroup ? '' : button.dataset.trendGroup; renderSummary(); });
-    box.querySelectorAll('[data-trend-product]').forEach(button => button.onclick = () => { focusedProductId = Number(button.dataset.trendProduct); ganttZoomModes[focusedProductId] = 'all'; renderGantt(); document.querySelector(`#lanes .lane[data-pid="${focusedProductId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   }
   function renderHistory() {
     const box = $('trend-history');
@@ -114,34 +89,18 @@
     box.innerHTML = `<h3 style="margin:0 0 6px;font-weight:500;">趋势导入记录</h3>` + (records.length ? records.map(record => {
       const name = record.scope === 'category' ? categories.find(c => c.id === record.id)?.name : products.find(p => String(p.id) === record.id)?.name;
       const versions = [record, ...(record.history || [])];
-      return `<details class="trend-history-item"><summary>${safe(name || record.id)} · ${record.year} 年 · 当前第 ${record.version} 版</summary>${versions.map(v => `<p>第 ${v.version} 版 · ${safe(v.source)} · ${safe(new Date(v.updatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }))}（中国时间）· ${v.points.length} 个数据点 · ${safe(v.metric)}</p>`).join('')}</details>`;
+      return `<details class="trend-history-item"><summary>${safe(name || record.id)} · ${record.year} 年 · 当前第 ${record.version} 版${record.scope === 'product' ? ' · 历史产品数据（已停用）' : ''}</summary>${versions.map(v => `<p>第 ${v.version} 版 · ${safe(v.source)} · ${safe(new Date(v.updatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }))}（中国时间）· ${v.points.length} 个数据点 · ${safe(v.metric)}</p>`).join('')}</details>`;
     }).join('') : '<p style="color:var(--tx3);">尚无已保存趋势数据。</p>');
   }
   function decorateGantt() {
-    for (const product of products) {
-      const suggestion = suggestionFor(product);
-      if (!suggestion) continue;
-      const row = document.querySelector(`#lanes .lane[data-pid="${product.id}"]`);
-      const label = row?.querySelector('.pname');
-      if (!label) continue;
-      const dot = document.createElement('span');
-      dot.className = 'trend-review-dot';
-      dot.title = '趋势排期建议待核验';
-      label.after(dot);
-    }
+    // 类目趋势只提供参考，不自动生成单品改期提示。
   }
   function detailForProduct(product) {
     const year = product.calc.launch.getFullYear();
-    const own = recordFor('product', product.id, year);
     const category = recordFor('category', product.catId, year);
-    const suggestion = suggestionFor(product);
-    if (suggestion) {
-      const label = suggestion.feasible ? '可带入调整弹窗预览' : '原工期倒推已涉及过去日期，请先核实进度与加急方案';
-      return `<div class="trend-review-note">产品级趋势起势约 ${fmtFull(suggestion.rise)}；建议上架 ${fmtFull(suggestion.target)}，比现计划提前 ${suggestion.days} 天。${label}。来源：${safe(suggestion.record.source)} · 版本 ${suggestion.record.version}。<button type="button" class="trend-open-suggestion" data-pid="${product.id}">调整排期</button></div>`;
-    }
-    if (own) return `产品级数据：${safe(own.source)} · 版本 ${own.version}；目前没有足够证据改变上架日，原排期保持。`;
-    if (category) return `类目级数据：${safe(category.source)} · 版本 ${category.version}；仅供参考，缺少产品级需求验证，不据此自动改期。`;
-    return '暂无该产品独立流量数据。';
+    if (category && getCategoryMonthly(categories.find(c => c.id === product.catId), year)) return `类目趋势来源：${safe(category.source)} · 版本 ${category.version}；同类目产品共用这条曲线，排期仍需单独核验。`;
+    if (category) return `类目已录入部分数据：${safe(category.source)}；尚不足以形成完整趋势，当前展示预设类目曲线。`;
+    return '当前展示预设类目趋势；产品排期单独维护。';
   }
 
   function parseDelimited(text) {
@@ -171,6 +130,12 @@
   }
   function parseDate(value, year) {
     const raw = value.trim();
+    if (/^\d{5}(?:\.0+)?$/.test(raw)) {
+      const date = new Date(Date.UTC(1899, 11, 30) + Number(raw) * 86400000);
+      const result = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+      if (date.getUTCFullYear() !== year) throw new Error(`Excel 日期“${raw}”与所选年份不符`);
+      return result;
+    }
     let y = year, m, d = 1;
     let match = /^(20\d{2})[-\/年.](\d{1,2})(?:[-\/月.](\d{1,2}))?/.exec(raw);
     if (match) { y = Number(match[1]); m = Number(match[2]); if (match[3]) d = Number(match[3]); }
@@ -183,15 +148,15 @@
   }
   function entityFor(label) {
     const value = label.trim();
-    const product = products.find(p => p.name === value || String(p.id) === value);
-    if (product) return { scope: 'product', id: String(product.id) };
     const category = categories.find(c => c.name === value || c.id === value);
     if (category) return { scope: 'category', id: category.id };
-    throw new Error(`无法匹配产品或类目“${value}”；请使用看板中的名称或产品 ID`);
+    throw new Error(`无法匹配类目“${value}”；趋势数据只能按看板类目导入`);
   }
   function buildRecords(rows) {
     const year = selectedYear();
-    const source = $('import-source').value.trim() || $('import-file').files[0]?.name || '手工导入';
+    const source = $('import-source').value.trim();
+    if (!source) throw new Error('请填写来源与版本，便于日后核对');
+    if (/[<>&]/.test(source)) throw new Error('来源说明不能包含 <、>、& 符号');
     const metric = $('import-metric').value;
     const legacy = rows.every(row => row.length >= 13 && categories.some(c => c.name === row[0] || c.id === row[0]));
     const wideMonths = legacy ? [] : rows[0].map((header, index) => ({ index, month: Number((/^(\d{1,2})月$/.exec(header) || /^20\d{2}[-\/](\d{1,2})$/.exec(header) || [])[1]) })).filter(item => item.month >= 1 && item.month <= 12);
@@ -199,6 +164,7 @@
     const grouped = new Map();
     if (legacy) {
       $('import-mapping').classList.remove('show');
+      $('import-mapping').dataset.available = 'false';
       for (const row of rows) {
         const entity = entityFor(row[0]);
         const points = row.slice(1, 13).map((raw, index) => ({ date: `${year}-${String(index + 1).padStart(2, '0')}-01`, value: Number(raw) }));
@@ -209,12 +175,13 @@
       }
     } else if (wide) {
       $('import-mapping').classList.remove('show');
+      $('import-mapping').dataset.available = 'false';
       rows.slice(1).forEach((row, index) => {
         const entity = entityFor(row[0] || '');
         const points = wideMonths.map(item => ({ date: `${year}-${String(item.month).padStart(2, '0')}-01`, value: Number(row[item.index]) }));
         if (wideMonths.some(item => !row[item.index]) || points.some(point => !Number.isFinite(point.value) || point.value < 0)) throw new Error(`第 ${index + 2} 行存在空白或无效数值`);
         const itemKey = key(entity.scope, entity.id, year);
-        if (grouped.has(itemKey)) throw new Error(`第 ${index + 2} 行产品或类目重复`);
+        if (grouped.has(itemKey)) throw new Error(`第 ${index + 2} 行类目重复`);
         grouped.set(itemKey, { ...entity, year, metric, source, points });
       });
     } else {
@@ -222,8 +189,9 @@
       const headers = rows[0];
       if (mappedHeaders !== JSON.stringify(headers)) setMappings(headers);
       $('import-mapping').classList.add('show');
+      $('import-mapping').dataset.available = 'true';
       const [entityCol, dateCol, valueCol] = ['import-entity-column', 'import-date-column', 'import-value-column'].map(id => Number($(id).value));
-      if (new Set([entityCol, dateCol, valueCol]).size !== 3) throw new Error('产品／类目、日期和数值必须选择不同列');
+      if (new Set([entityCol, dateCol, valueCol]).size !== 3) throw new Error('类目、日期和数值必须选择不同列');
       rows.slice(1).forEach((row, index) => {
         try {
           const entity = entityFor(row[entityCol] || '');
@@ -238,38 +206,131 @@
       });
     }
     const records = [...grouped.values()];
-    if (!records.length || records.length > 40 || records.some(r => r.points.length < 2)) throw new Error('每个产品或类目至少需要两个不同日期的数据点，单次最多 40 组');
+    if (!records.length || records.length > 40 || records.some(r => r.points.length < 2)) throw new Error('每个类目至少需要两个不同日期的数据点，单次最多 40 组');
+    if (metric === 'index' && records.some(r => r.points.some(point => point.value > 100))) throw new Error('参考指数只能填写 0–100');
+    if (records.some(r => !r.points.some(point => point.value > 0))) throw new Error('每组数据不能全部为 0');
     return records;
   }
   function setMappings(headers) {
     mappedHeaders = JSON.stringify(headers);
     const find = pattern => Math.max(0, headers.findIndex(h => pattern.test(h)));
-    const guesses = [find(/产品|商品|类目|分类|product|category|name|sku/i), find(/日期|月份|周|date|month|week/i), find(/流量|搜索|销量|订单|traffic|search|sales|value/i)];
+    const guesses = [find(/类目|分类|category|name/i), find(/日期|月份|周|date|month|week/i), find(/数值|流量|搜索|销量|订单|traffic|search|sales|value/i)];
     ['import-entity-column', 'import-date-column', 'import-value-column'].forEach((id, index) => {
       $(id).innerHTML = headers.map((header, i) => `<option value="${i}">${safe(header || `第 ${i + 1} 列`)}</option>`).join('');
       $(id).value = String(guesses[index]);
     });
   }
-  function invalidatePreview() { previewRecords = null; $('import-confirm').disabled = true; }
+  function manualEntity() {
+    const id = $('import-manual-entity').value;
+    return { scope: 'category', id, name: categories.find(c => c.id === id)?.name };
+  }
+  function populateManualEntities() {
+    const list = categories.map(c => [c.id, c.name]);
+    $('import-manual-entity').innerHTML = list.map(([id, name]) => `<option value="${safe(id)}">${safe(name)}</option>`).join('');
+    invalidatePreview();
+  }
+  function buildManualInputs() {
+    $('import-manual-months').innerHTML = Array.from({ length: 12 }, (_, i) => `<label>${i + 1}月<input type="number" min="0" max="1000000000" step="any" data-month="${i + 1}" placeholder="—"></label>`).join('');
+    $('import-manual-months').addEventListener('input', invalidatePreview);
+  }
+  function buildManualRecord() {
+    const year = selectedYear(), source = $('import-source').value.trim(), metric = $('import-metric').value;
+    if (!source) throw new Error('请填写来源与版本，便于日后核对');
+    if (/[<>&]/.test(source)) throw new Error('来源说明不能包含 <、>、& 符号');
+    const entity = manualEntity();
+    if (!entity.name) throw new Error('请选择类目');
+    const inputs = [...$('import-manual-months').querySelectorAll('input')];
+    const entered = inputs.flatMap((input, index) => {
+      const raw = input.value.trim();
+      return raw === '' ? [] : [{ date: `${year}-${String(index + 1).padStart(2, '0')}-01`, value: Number(raw) }];
+    });
+    if (!entered.length) throw new Error('请至少填写一个月份；空白月份不会覆盖原数据');
+    const limit = metric === 'index' ? 100 : 1e9;
+    if (entered.some(point => !Number.isFinite(point.value) || point.value < 0 || point.value > limit)) throw new Error(`月份数值须为 0 到 ${metric === 'index' ? '100' : '10 亿'} 之间的数字`);
+    const previous = state.records[key(entity.scope, entity.id, year)];
+    if (previous && previous.metric !== metric) throw new Error('现有记录的数据口径不同；请先选择相同口径，避免混合流量、搜索量或销量');
+    if (previous?.points.some(point => !/^-\d{2}-01$/.test(point.date.slice(4)))) throw new Error('现有记录含周/日数据，不能直接用月值覆盖；请使用同口径表格导入');
+    const replacements = new Map(entered.map(point => [point.date, point]));
+    const points = [...(previous?.points || []).filter(point => !replacements.has(point.date)), ...entered].sort((a, b) => a.date.localeCompare(b.date));
+    if (!points.some(point => point.value > 0)) throw new Error('保存后的全年数值不能全部为 0');
+    return [{ scope: entity.scope, id: entity.id, year, metric, source, points }];
+  }
+  function currentManualValues() {
+    const entity = manualEntity(), record = state.records[key(entity.scope, entity.id, selectedYear())];
+    if (!record) return showImportStatus('该对象和年份没有已导入数据；可直接填写需要录入的月份', true);
+    if (record.metric !== $('import-metric').value) return showImportStatus('当前记录的数据口径不同，请切换口径后再载入', true);
+    const values = monthlyValues(record);
+    $('import-manual-months').querySelectorAll('input').forEach((input, i) => { input.value = values[i] ?? ''; });
+    invalidatePreview();
+    showImportStatus('已填入当前已导入记录；核对来源后修改月份，再检查数据。');
+  }
+  function importFingerprint() {
+    return [importMode, $('import-csv').value.trim(), $('import-year').value, $('import-metric').value, $('import-source').value,
+      ...['import-entity-column', 'import-date-column', 'import-value-column'].map(id => $(id).value),
+      $('import-manual-scope').value, $('import-manual-entity').value,
+      ...[...$('import-manual-months').querySelectorAll('input')].map(input => input.value)].join('\u0001');
+  }
+  function setImportMode(mode) {
+    importMode = mode;
+    $('import-metric').value = mode === 'manual' ? 'index' : 'traffic';
+    $('import-mode-table').classList.toggle('active', mode === 'table');
+    $('import-mode-manual').classList.toggle('active', mode === 'manual');
+    $('import-table-area').classList.toggle('show', mode === 'table');
+    $('import-manual-area').classList.toggle('show', mode === 'manual');
+    $('import-mapping').classList.toggle('show', mode === 'table' && $('import-mapping').dataset.available === 'true');
+    invalidatePreview();
+    showImportStatus(mode === 'table' ? '选择表格或粘贴类目数据，再点“检查数据”。' : '默认按参考指数 0–100 调整类目月份，只填写需要更新的月份。');
+  }
+  function renderImportPreview(records) {
+    const panel = $('import-trend-preview');
+    if (!records?.length) { panel.classList.remove('show'); return; }
+    const record = records[0], entity = categories.find(c => c.id === record.id);
+    const current = state.records[key(record.scope, record.id, record.year)];
+    const indexMode = record.metric === 'index';
+    const oldRaw = current?.metric === record.metric ? monthlyValues(current) : Array(12).fill(null);
+    const newRaw = monthlyValues(record);
+    const oldValues = indexMode ? entity.trend.map((preset, i) => oldRaw[i] ?? preset) : oldRaw;
+    const newValues = indexMode ? entity.trend.map((preset, i) => newRaw[i] ?? preset) : newRaw;
+    const rawMax = Math.max(0, ...oldValues.filter(v => v !== null), ...newValues.filter(v => v !== null));
+    const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, rawMax)));
+    const axisMax = rawMax >= 10 && rawMax <= 100 ? 100 : Math.max(magnitude, Math.ceil(rawMax / magnitude) * magnitude);
+    const axisLabel = value => Number(value.toFixed(2)).toLocaleString('zh-CN');
+    const W = 800, H = 180, left = 32, step = 67, top = 12, height = 126;
+    const xy = (v, i) => `${left + i * step},${(top + height - v * height / axisMax).toFixed(1)}`;
+    const path = values => values.map((v, i) => v === null ? null : `${i && values[i - 1] !== null ? 'L' : 'M'}${xy(v, i)}`).filter(Boolean).join(' ');
+    let svg = [0, axisMax / 2, axisMax].map(v => `<line x1="${left}" x2="${W - 18}" y1="${top + height - v * height / axisMax}" y2="${top + height - v * height / axisMax}" stroke="#E6E4DC"/><text x="26" y="${top + height - v * height / axisMax + 4}" text-anchor="end" fill="#888780" font-size="10">${axisLabel(v)}</text>`).join('');
+    svg += `<path d="${path(oldValues)}" fill="none" stroke="#1D9E75" stroke-width="2" opacity=".5"/><path d="${path(newValues)}" fill="none" stroke="#185FA5" stroke-width="2.5"/>`;
+    svg += newValues.map((value, i) => value === null ? '' : `<circle cx="${left + i * step}" cy="${top + height - value * height / axisMax}" r="3" fill="#185FA5"><title>${i + 1}月：${axisLabel(value)}</title></circle>`).join('');
+    svg += Array.from({ length: 12 }, (_, i) => `<text x="${left + i * step}" y="165" text-anchor="middle" fill="#888780" font-size="10">${i + 1}月</text>`).join('');
+    $('import-preview-svg').innerHTML = svg;
+    $('import-preview-title').textContent = `${entity?.name || record.id} · ${record.year} 年候选原始数据`;
+    $('import-preview-note').textContent = `${current?.metric === record.metric ? '淡绿：当前已导入值；' : '暂无同口径旧值；'}蓝色：本次候选值。${record.metric === 'index' ? '参考指数按 0–100 直接覆盖填写月份，空白月沿用类目预设值。' : '此处纵轴显示原始数值；完整数据才换算为正式 0–100 趋势。'}${records.length > 1 ? `表格共 ${records.length} 组，图中展示首组。` : record.points.length < 12 && record.metric !== 'index' ? '未填写月份保留原值，仍缺数据的月份不补零。' : ''}`;
+    panel.classList.add('show');
+  }
+  function invalidatePreview() { previewRecords = null; $('import-confirm').disabled = true; $('import-trend-preview').classList.remove('show'); }
   function showImportStatus(message, error = false) { const node = $('import-status'); node.textContent = message; node.classList.toggle('error', error); }
   function previewImport() {
     invalidatePreview();
     try {
-      const text = $('import-csv').value.trim();
-      if (!text) throw new Error('请粘贴或选择 CSV／TSV 数据');
-      const rows = parseDelimited(text);
-      const records = buildRecords(rows);
+      let records;
+      if (importMode === 'manual') records = buildManualRecord();
+      else {
+        const text = $('import-csv').value.trim();
+        if (!text) throw new Error('请粘贴或选择 XLSX／CSV／TSV 数据');
+        records = buildRecords(parseDelimited(text));
+      }
       previewRecords = records;
-      previewFingerprint = [text, $('import-year').value, $('import-metric').value, $('import-source').value, ...['import-entity-column', 'import-date-column', 'import-value-column'].map(id => $(id).value)].join('\u0001');
+      previewFingerprint = importFingerprint();
       $('import-confirm').disabled = false;
+      renderImportPreview(records);
       const categoriesCount = records.filter(r => r.scope === 'category').length;
-      const productsCount = records.filter(r => r.scope === 'product').length;
-      showImportStatus(`检查通过：${categoriesCount} 组类目、${productsCount} 组产品，共 ${records.reduce((n, r) => n + r.points.length, 0)} 条日期记录。确认后覆盖同对象同年份的上一版，旧版保留在历史记录中。`);
+      const enteredCount = importMode === 'manual' ? [...$('import-manual-months').querySelectorAll('input')].filter(input => input.value.trim() !== '').length : 0;
+      showImportStatus(`检查通过：${categoriesCount} 组类目，${importMode === 'manual' ? `本次更新 ${enteredCount} 个月；空白月保留原值` : `共 ${records.reduce((n, r) => n + r.points.length, 0)} 条日期记录`}。确认后生成新版本，旧版保留在历史记录中；相关产品详情读取类目趋势，排期不自动改变。${importMode === 'manual' && records[0].points.length < 2 && records[0].metric !== 'index' ? '当前只有一个原始数据点，尚不足以形成趋势曲线。' : ''}`);
     } catch (error) { showImportStatus(error.message, true); }
   }
   async function saveImport() {
     if (!previewRecords || busy) return;
-    const currentFingerprint = [$('import-csv').value.trim(), $('import-year').value, $('import-metric').value, $('import-source').value, ...['import-entity-column', 'import-date-column', 'import-value-column'].map(id => $(id).value)].join('\u0001');
+    const currentFingerprint = importFingerprint();
     if (currentFingerprint !== previewFingerprint) { invalidatePreview(); return showImportStatus('数据或映射已改变，请重新检查', true); }
     busy = true;
     $('import-confirm').disabled = true;
@@ -299,34 +360,52 @@
       if ($('import-area').style.display !== 'none') showImportStatus('趋势服务不可用，请通过局域网服务器打开看板', true);
     }
   }
-  $('import-btn').onclick = () => { $('import-area').style.display = ''; showImportStatus('先粘贴或选择文件，再点“检查数据”。'); };
+  buildManualInputs();
+  populateManualEntities();
+  $('import-btn').onclick = () => { $('import-area').style.display = ''; showImportStatus(importMode === 'table' ? '选择表格或粘贴数据，再点“检查数据”。' : '只填写需要更新的月份，再点“检查数据”。'); };
   $('import-cancel').onclick = () => { $('import-area').style.display = 'none'; };
+  $('import-mode-table').onclick = () => setImportMode('table');
+  $('import-mode-manual').onclick = () => setImportMode('manual');
+  $('import-manual-entity').onchange = invalidatePreview;
+  $('import-manual-current').onclick = currentManualValues;
   $('import-preview').onclick = previewImport;
   $('import-confirm').onclick = saveImport;
   $('trend-history-btn').onclick = () => { historyOpen = !historyOpen; renderHistory(); };
+  $('import-template-csv').onclick = () => {
+    const year = selectedYear();
+    const entity = categories.find(c => selectedCats.has(c.id))?.name || categories[0].name;
+    const text = '\uFEFF类目,日期,数值\r\n' + Array.from({ length: 12 }, (_, i) => `${entity},${year}-${String(i + 1).padStart(2, '0')},`).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    link.download = `趋势导入模板_${year}.csv`;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showImportStatus('已生成 CSV 模板；填入原始数值后上传。');
+  };
+  $('import-template-xlsx').onclick = async () => {
+    try {
+      const entity = categories.find(c => selectedCats.has(c.id))?.name || categories[0].name;
+      await window.TrendWorkbook.downloadTemplate(entity, selectedYear());
+      showImportStatus('已生成 Excel 模板；填入原始数值后上传。');
+    } catch (error) { showImportStatus(error.message, true); }
+  };
   $('import-file').onchange = async () => {
     const file = $('import-file').files[0];
     if (!file) return;
-    if (file.size > 1024 * 1024) return showImportStatus('文件超过 1 MB，请分批导入', true);
-    $('import-csv').value = await file.text();
-    invalidatePreview(); showImportStatus(`已读取 ${file.name}；请检查列映射。`);
+    try {
+      const isXlsx = /\.xlsx$/i.test(file.name);
+      if (file.size > (isXlsx ? 5 : 1) * 1024 * 1024) throw new Error('文件过大，请拆分后导入');
+      if (isXlsx) {
+        const rows = await window.TrendWorkbook.rowsFromXlsx(file);
+        $('import-csv').value = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\n');
+      } else $('import-csv').value = await file.text();
+      invalidatePreview(); showImportStatus(`已读取 ${file.name}；请填写来源并检查数据与列映射。`);
+    } catch (error) { invalidatePreview(); showImportStatus(error.message, true); }
   };
   $('import-csv').addEventListener('input', invalidatePreview);
   ['import-year', 'import-metric', 'import-source', 'import-entity-column', 'import-date-column', 'import-value-column'].forEach(id => $(id).addEventListener('change', invalidatePreview));
   $('trend-view-year').onchange = () => { manager.viewYear = Number($('trend-view-year').value); renderOps(); };
   $('reset-trend-btn').onclick = () => { manager.viewPreset = !manager.viewPreset; $('reset-trend-btn').textContent = manager.viewPreset ? '查看已导入曲线' : '查看预设曲线'; renderOps(); renderGantt(); };
-  document.getElementById('view-gantt').addEventListener('click', event => {
-    const button = event.target.closest('.trend-open-suggestion');
-    if (!button) return;
-    const product = products.find(p => p.id === Number(button.dataset.pid));
-    const suggestion = product && suggestionFor(product);
-    if (!suggestion) return;
-    openScheduleModal(product);
-    if (suggestion.feasible) {
-      scheduleFields.launch.value = dateText(suggestion.target);
-      scheduleFields.launch.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-  });
   load();
   setInterval(load, 30000);
 })();

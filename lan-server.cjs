@@ -8,7 +8,6 @@ const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-prev
 const scheduleFile = path.join(root, 'schedule-overrides.json');
 const marketEventFile = path.join(root, 'market-events.json');
 const trendFile = path.join(root, 'trend-data.json');
-const productIds = new Set(Array.from({ length: 13 }, (_, i) => String(i + 1)));
 const categoryIds = new Set(['snorkel', 'swim', 'heat', 'pumpkin', 'snow', 'ski', 'vacuum']);
 
 function readSchedules() {
@@ -35,13 +34,13 @@ let trendState = readTrends();
 
 function validTrendRecord(record) {
   if (!record || typeof record !== 'object' || Array.isArray(record)) return false;
-  if (!['category', 'product'].includes(record.scope) || !Number.isInteger(record.year) || record.year < 2024 || record.year > 2035) return false;
-  if (record.scope === 'category' ? !categoryIds.has(String(record.id)) : !productIds.has(String(record.id))) return false;
-  if (!['traffic', 'search', 'sales'].includes(record.metric) || typeof record.source !== 'string' || !record.source.trim() || record.source.length > 120 || /[<>&]/.test(record.source)) return false;
-  if (!Array.isArray(record.points) || record.points.length < 2 || record.points.length > 366) return false;
+  if (record.scope !== 'category' || !Number.isInteger(record.year) || record.year < 2024 || record.year > 2035) return false;
+  if (!categoryIds.has(String(record.id))) return false;
+  if (!['traffic', 'search', 'sales', 'index'].includes(record.metric) || typeof record.source !== 'string' || !record.source.trim() || record.source.length > 120 || /[<>&]/.test(record.source)) return false;
+  if (!Array.isArray(record.points) || record.points.length < 1 || record.points.length > 366) return false;
   const dates = new Set();
   for (const point of record.points) {
-    if (!point || !validDate(point.date) || Number(point.date.slice(0, 4)) !== record.year || !Number.isFinite(point.value) || point.value < 0 || point.value > 1e9 || dates.has(point.date)) return false;
+    if (!point || !validDate(point.date) || Number(point.date.slice(0, 4)) !== record.year || !Number.isFinite(point.value) || point.value < 0 || point.value > (record.metric === 'index' ? 100 : 1e9) || dates.has(point.date)) return false;
     dates.add(point.date);
   }
   return true;
@@ -239,7 +238,7 @@ http.createServer(async (req, res) => {
     return;
   }
   const page = url.pathname === '/' ? 'dashboard.html' : url.pathname.slice(1);
-  if (page === 'trend-manager.js' || page === 'chart.umd.js') {
+  if (page === 'trend-manager.js' || page === 'trend-xlsx.js' || page === 'vendor/jszip.min.js' || page === 'chart.umd.js') {
     fs.readFile(path.join(root, page), (error, data) => {
       if (error) return json(res, 500, { error: 'Unable to read script file' });
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
