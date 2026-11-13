@@ -8,6 +8,7 @@ const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-prev
 const scheduleFile = path.join(root, 'schedule-overrides.json');
 const marketEventFile = path.join(root, 'market-events.json');
 const trendFile = path.join(root, 'trend-data.json');
+const productIds = new Set(Array.from({ length: 13 }, (_, i) => String(i + 1)));
 const categoryIds = new Set(['snorkel', 'swim', 'heat', 'pumpkin', 'snow', 'ski', 'vacuum']);
 
 function readSchedules() {
