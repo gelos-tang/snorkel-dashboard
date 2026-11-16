@@ -35,6 +35,13 @@ let trendState = readTrends();
 
 function validTrendRecord(record) {
   if (!record || typeof record !== 'object' || Array.isArray(record)) return false;
+  if (record.scope === 'cycle') {
+    return categoryIds.has(String(record.id)) && record.metric === 'index' &&
+      typeof record.source === 'string' && !!record.source.trim() && record.source.length <= 120 && !/[<>&]/.test(record.source) &&
+      Array.isArray(record.values) && record.values.length === 12 &&
+      record.values.every(value => Number.isFinite(value) && value >= 0 && value <= 100) &&
+      record.values.some(value => value > 0);
+  }
   if (record.scope !== 'category' || !Number.isInteger(record.year) || record.year < 2024 || record.year > 2035) return false;
   if (!categoryIds.has(String(record.id))) return false;
   if (!['traffic', 'search', 'sales', 'index'].includes(record.metric) || typeof record.source !== 'string' || !record.source.trim() || record.source.length > 120 || /[<>&]/.test(record.source)) return false;
@@ -172,14 +179,15 @@ http.createServer(async (req, res) => {
       const records = { ...trendState.records };
       const keys = new Set();
       for (const input of payload.records) {
-        const key = input.scope + ':' + input.id + ':' + input.year;
+        const key = input.scope === 'cycle' ? 'cycle:' + input.id : input.scope + ':' + input.id + ':' + input.year;
         if (keys.has(key)) return json(res, 400, { error: 'Duplicate trend record' });
         keys.add(key);
-        const points = [...input.points].sort((a, b) => a.date.localeCompare(b.date));
         const previous = records[key];
-        const current = { scope: input.scope, id: String(input.id), year: input.year, metric: input.metric,
-          source: input.source.trim(), points, updatedAt: new Date().toISOString(), version: (previous?.version || 0) + 1 };
-        current.history = previous ? [{ metric: previous.metric, source: previous.source, points: previous.points,
+        const current = input.scope === 'cycle'
+          ? { scope: 'cycle', id: String(input.id), metric: 'index', source: input.source.trim(), values: input.values.slice(), updatedAt: new Date().toISOString(), version: (previous?.version || 0) + 1 }
+          : { scope: input.scope, id: String(input.id), year: input.year, metric: input.metric,
+            source: input.source.trim(), points: [...input.points].sort((a, b) => a.date.localeCompare(b.date)), updatedAt: new Date().toISOString(), version: (previous?.version || 0) + 1 };
+        current.history = previous ? [{ metric: previous.metric, source: previous.source, points: previous.points, values: previous.values,
           updatedAt: previous.updatedAt, version: previous.version }, ...(previous.history || [])].slice(0, 4) : [];
         records[key] = current;
       }

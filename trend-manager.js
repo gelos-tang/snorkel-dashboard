@@ -42,33 +42,42 @@
     if (!Number.isFinite(top) || top <= 0) return null;
     return values.map(v => v === null ? 0 : Math.round(v / top * 100));
   }
+  function cycleRecord(category) { return state.records[`cycle:${category.id}`]; }
+  function cycleValues(category) {
+    const cycle = cycleRecord(category);
+    if (cycle) return cycle.values.slice();
+    const legacy = Object.values(state.records).filter(r => r.scope === 'category' && r.id === category.id).sort((a, b) => a.year - b.year);
+    let values = category.trend.slice();
+    for (const record of legacy) {
+      const monthly = monthlyValues(record);
+      if (monthly.every(v => v !== null)) {
+        if (record.metric === 'index') values = monthly.slice();
+        else {
+          const top = Math.max(...monthly);
+          if (top > 0) values = monthly.map(v => Math.round(v / top * 100));
+        }
+      } else if (record.metric === 'index') values = values.map((v, i) => monthly[i] ?? v);
+    }
+    return values;
+  }
   function getCategoryMonthly(category, year = manager.viewYear) {
     if (manager.viewPreset) return null;
-    const current = state.records[key('category', category.id, year)];
-    const prior = state.records[key('category', category.id, year - 1)];
-    const indexRecord = current?.metric === 'index' ? current : !current && prior?.metric === 'index' ? prior : null;
-    if (indexRecord) {
-      const values = monthlyValues(indexRecord);
-      return category.trend.map((preset, i) => values[i] ?? preset);
-    }
-    return monthlyFrom(current, prior);
+    if (cycleRecord(category)) return cycleValues(category);
+    if (Object.values(state.records).some(r => r.scope === 'category' && r.id === category.id)) return cycleValues(category);
+    return null;
   }
   function getCategoryPartial(category, year = manager.viewYear) {
-    if (manager.viewPreset || getCategoryMonthly(category, year)) return null;
-    const record = state.records[key('category', category.id, year)];
-    if (!record) return null;
-    return { metric: record.metric, source: record.source, values: monthlyValues(record) };
+    return null;
   }
   function sourceForProduct(product) {
-    const year = product.calc.launch.getFullYear();
-    const category = recordFor('category', product.catId, year);
-    if (!category || manager.viewPreset || !getCategoryMonthly(categories.find(c => c.id === product.catId), year)) return '预设类目趋势';
-    return `类目已导入趋势${category.year === year ? '' : '（上年参考）'}`;
+    if (manager.viewPreset) return '预设类目趋势';
+    if (state.records[`cycle:${product.catId}`]) return '已导入年度循环趋势';
+    return Object.values(state.records).some(r => r.scope === 'category' && r.id === product.catId) ? '历史导入趋势 · 年度循环参考' : '预设类目趋势';
   }
   function groups() {
     return categories.map(category => {
       const related = products.filter(p => p.catId === category.id);
-      const recordCount = Object.values(state.records).filter(r => r.scope === 'category' && r.id === category.id).length;
+      const recordCount = Object.values(state.records).filter(r => (r.scope === 'category' || r.scope === 'cycle') && r.id === category.id).length;
       return { category, related, recordCount };
     }).filter(g => g.recordCount);
   }
@@ -87,19 +96,18 @@
     if (!historyOpen) return;
     const records = Object.values(state.records).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     box.innerHTML = `<h3 style="margin:0 0 6px;font-weight:500;">趋势导入记录</h3>` + (records.length ? records.map(record => {
-      const name = record.scope === 'category' ? categories.find(c => c.id === record.id)?.name : products.find(p => String(p.id) === record.id)?.name;
+      const name = record.scope === 'category' || record.scope === 'cycle' ? categories.find(c => c.id === record.id)?.name : products.find(p => String(p.id) === record.id)?.name;
       const versions = [record, ...(record.history || [])];
-      return `<details class="trend-history-item"><summary>${safe(name || record.id)} · ${record.year} 年 · 当前第 ${record.version} 版${record.scope === 'product' ? ' · 历史产品数据（已停用）' : ''}</summary>${versions.map(v => `<p>第 ${v.version} 版 · ${safe(v.source)} · ${safe(new Date(v.updatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }))}（中国时间）· ${v.points.length} 个数据点 · ${safe(v.metric)}</p>`).join('')}</details>`;
+      return `<details class="trend-history-item"><summary>${safe(name || record.id)} · ${record.scope === 'cycle' ? '年度循环' : record.year + ' 年'} · 当前第 ${record.version} 版${record.scope === 'product' ? ' · 历史产品数据（已停用）' : ''}</summary>${versions.map(v => `<p>第 ${v.version} 版 · ${safe(v.source)} · ${safe(new Date(v.updatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }))}（中国时间）· ${v.values ? '12 个月参考指数' : v.points.length + ' 个数据点'} · ${safe(v.metric)}</p>`).join('')}</details>`;
     }).join('') : '<p style="color:var(--tx3);">尚无已保存趋势数据。</p>');
   }
   function decorateGantt() {
     // 类目趋势只提供参考，不自动生成单品改期提示。
   }
   function detailForProduct(product) {
-    const year = product.calc.launch.getFullYear();
-    const category = recordFor('category', product.catId, year);
-    if (category && getCategoryMonthly(categories.find(c => c.id === product.catId), year)) return `类目趋势来源：${safe(category.source)} · 版本 ${category.version}；同类目产品共用这条曲线，排期仍需单独核验。`;
-    if (category) return `类目已录入部分数据：${safe(category.source)}；尚不足以形成完整趋势，当前展示预设类目曲线。`;
+    const cycle = state.records[`cycle:${product.catId}`];
+    if (cycle && !manager.viewPreset) return `年度循环类目趋势：${safe(cycle.source)} · 版本 ${cycle.version}；各年同月共用参考值，排期仍需单独核验。`;
+    if (Object.values(state.records).some(r => r.scope === 'category' && r.id === product.catId) && !manager.viewPreset) return '历史年度数据已折算为循环参考；请在运营动作中核对并保存新的年度版本。';
     return '当前展示预设类目趋势；产品排期单独维护。';
   }
 
@@ -211,6 +219,30 @@
     if (records.some(r => !r.points.some(point => point.value > 0))) throw new Error('每组数据不能全部为 0');
     return records;
   }
+  function buildCycleRecords(rows) {
+    const source = $('import-source').value.trim();
+    if (!source || source.length > 120 || /[<>&]/.test(source)) throw new Error('请填写有效的来源与版本');
+    const header = rows[0] || [];
+    const monthColumns = Array.from({ length: 12 }, (_, i) => header.findIndex(cell => cell === `${i + 1}月` || cell === String(i + 1)));
+    if (header[0] !== '类目' || monthColumns.some(i => i < 1) || new Set(monthColumns).size !== 12) throw new Error('表头需要“类目、1月…12月”；请下载新版模板');
+    const records = rows.slice(1).map((row, rowIndex) => {
+      const entity = entityFor(row[0] || '');
+      const category = categories.find(c => c.id === entity.id);
+      const values = cycleValues(category);
+      let entered = 0;
+      monthColumns.forEach((column, month) => {
+        const raw = (row[column] || '').trim();
+        if (raw === '') return;
+        const value = Number(raw);
+        if (!Number.isFinite(value) || value < 0 || value > 100) throw new Error(`第 ${rowIndex + 2} 行 ${month + 1} 月需为 0–100`);
+        values[month] = value; entered++;
+      });
+      if (!entered || !values.some(v => v > 0)) throw new Error(`第 ${rowIndex + 2} 行没有有效更新`);
+      return { scope: 'cycle', id: entity.id, metric: 'index', source, values };
+    });
+    if (!records.length || records.length > 40 || new Set(records.map(r => r.id)).size !== records.length) throw new Error('请填写 1–40 个不重复类目');
+    return records;
+  }
   function setMappings(headers) {
     mappedHeaders = JSON.stringify(headers);
     const find = pattern => Math.max(0, headers.findIndex(h => pattern.test(h)));
@@ -230,8 +262,25 @@
     invalidatePreview();
   }
   function buildManualInputs() {
-    $('import-manual-months').innerHTML = Array.from({ length: 12 }, (_, i) => `<label>${i + 1}月<input type="number" min="0" max="1000000000" step="any" data-month="${i + 1}" placeholder="—"></label>`).join('');
+    $('import-manual-months').innerHTML = Array.from({ length: 12 }, (_, i) => `<label>${i + 1}月<input type="number" min="0" max="100" step="any" data-month="${i + 1}" placeholder="—"></label>`).join('');
     $('import-manual-months').addEventListener('input', invalidatePreview);
+  }
+  function buildCycleManual() {
+    const source = $('import-source').value.trim();
+    if (!source || source.length > 120 || /[<>&]/.test(source)) throw new Error('请填写有效的来源与版本');
+    const entity = manualEntity(), category = categories.find(c => c.id === entity.id);
+    if (!category) throw new Error('请选择类目');
+    const values = cycleValues(category);
+    let entered = 0;
+    [...$('import-manual-months').querySelectorAll('input')].forEach((input, month) => {
+      const raw = input.value.trim();
+      if (raw === '') return;
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value < 0 || value > 100) throw new Error(`${month + 1}月需为 0–100`);
+      values[month] = value; entered++;
+    });
+    if (!entered || !values.some(v => v > 0)) throw new Error('至少填写一个月份，全年不能全部为 0');
+    return [{ scope: 'cycle', id: entity.id, metric: 'index', source, values }];
   }
   function buildManualRecord() {
     const year = selectedYear(), source = $('import-source').value.trim(), metric = $('import-metric').value;
@@ -256,30 +305,25 @@
     return [{ scope: entity.scope, id: entity.id, year, metric, source, points }];
   }
   function currentManualValues() {
-    const entity = manualEntity(), record = state.records[key(entity.scope, entity.id, selectedYear())];
-    if (!record) return showImportStatus('该对象和年份没有已导入数据；可直接填写需要录入的月份', true);
-    if (record.metric !== $('import-metric').value) return showImportStatus('当前记录的数据口径不同，请切换口径后再载入', true);
-    const values = monthlyValues(record);
-    $('import-manual-months').querySelectorAll('input').forEach((input, i) => { input.value = values[i] ?? ''; });
+    const entity = manualEntity(), category = categories.find(c => c.id === entity.id);
+    const values = cycleValues(category);
+    $('import-manual-months').querySelectorAll('input').forEach((input, i) => { input.value = values[i]; });
     invalidatePreview();
-    showImportStatus('已填入当前已导入记录；核对来源后修改月份，再检查数据。');
+    showImportStatus('已填入当前年度参考值；修改月份后检查数据。');
   }
   function importFingerprint() {
-    return [importMode, $('import-csv').value.trim(), $('import-year').value, $('import-metric').value, $('import-source').value,
-      ...['import-entity-column', 'import-date-column', 'import-value-column'].map(id => $(id).value),
-      $('import-manual-scope').value, $('import-manual-entity').value,
+    return [importMode, $('import-csv').value.trim(), $('import-source').value, $('import-manual-entity').value,
       ...[...$('import-manual-months').querySelectorAll('input')].map(input => input.value)].join('\u0001');
   }
   function setImportMode(mode) {
     importMode = mode;
-    $('import-metric').value = mode === 'manual' ? 'index' : 'traffic';
     $('import-mode-table').classList.toggle('active', mode === 'table');
     $('import-mode-manual').classList.toggle('active', mode === 'manual');
     $('import-table-area').classList.toggle('show', mode === 'table');
     $('import-manual-area').classList.toggle('show', mode === 'manual');
-    $('import-mapping').classList.toggle('show', mode === 'table' && $('import-mapping').dataset.available === 'true');
+    $('import-mapping').classList.remove('show');
     invalidatePreview();
-    showImportStatus(mode === 'table' ? '选择表格或粘贴类目数据，再点“检查数据”。' : '默认按参考指数 0–100 调整类目月份，只填写需要更新的月份。');
+    showImportStatus(mode === 'table' ? '选择表格或粘贴类目数据，再点“检查数据”。' : '只填写需要更新的月份；跨年共用同一条类目曲线。');
   }
   function renderImportPreview(records) {
     const panel = $('import-trend-preview');
@@ -307,25 +351,46 @@
     $('import-preview-note').textContent = `${current?.metric === record.metric ? '淡绿：当前已导入值；' : '暂无同口径旧值；'}蓝色：本次候选值。${record.metric === 'index' ? '参考指数按 0–100 直接覆盖填写月份，空白月沿用类目预设值。' : '此处纵轴显示原始数值；完整数据才换算为正式 0–100 趋势。'}${records.length > 1 ? `表格共 ${records.length} 组，图中展示首组。` : record.points.length < 12 && record.metric !== 'index' ? '未填写月份保留原值，仍缺数据的月份不补零。' : ''}`;
     panel.classList.add('show');
   }
-  function invalidatePreview() { previewRecords = null; $('import-confirm').disabled = true; $('import-trend-preview').classList.remove('show'); }
+  function renderCycleImportPreview(records) {
+    const record = records[0], category = categories.find(c => c.id === record.id);
+    const oldValues = cycleValues(category), values = record.values;
+    const W = 800, left = 32, step = 67, top = 12, height = 126;
+    const xy = (value, i) => `${left + i * step},${(top + height - value * height / 100).toFixed(1)}`;
+    const path = series => series.map((v, i) => `${i ? 'L' : 'M'}${xy(v, i)}`).join(' ');
+    let svg = [0, 50, 100].map(v => `<line x1="${left}" x2="${W - 18}" y1="${top + height - v * height / 100}" y2="${top + height - v * height / 100}" stroke="#E6E4DC"/><text x="26" y="${top + height - v * height / 100 + 4}" text-anchor="end" fill="#888780" font-size="10">${v}</text>`).join('');
+    svg += `<path d="${path(oldValues)}" fill="none" stroke="#1D9E75" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(values)}" fill="none" stroke="#185FA5" stroke-width="2.5"/>`;
+    svg += values.map((v, i) => `<circle cx="${left + i * step}" cy="${top + height - v * height / 100}" r="3" fill="#185FA5"><title>${i + 1}月：${v}/100</title></circle><text x="${left + i * step}" y="165" text-anchor="middle" fill="#888780" font-size="10">${i + 1}月</text>`).join('');
+    $('import-preview-svg').innerHTML = svg;
+    $('import-preview-title').textContent = `${category.name} · 年度循环候选趋势`;
+    $('import-preview-note').textContent = `虚线：当前参考；蓝线：候选值。各年同月同步引用；${records.length > 1 ? `表格共 ${records.length} 个类目，图中展示首组。` : '正式排期不自动改变。'}`;
+    $('import-trend-preview').classList.add('show');
+  }
+  function invalidatePreview() {
+    previewRecords = null;
+    $('import-confirm').disabled = true;
+    $('import-trend-preview').classList.remove('show');
+    if (importMode === 'manual' && $('import-area').style.display !== 'none') {
+      try { renderCycleImportPreview(buildCycleManual()); } catch (_) {}
+    }
+  }
   function showImportStatus(message, error = false) { const node = $('import-status'); node.textContent = message; node.classList.toggle('error', error); }
   function previewImport() {
     invalidatePreview();
     try {
       let records;
-      if (importMode === 'manual') records = buildManualRecord();
+      if (importMode === 'manual') records = buildCycleManual();
       else {
         const text = $('import-csv').value.trim();
         if (!text) throw new Error('请粘贴或选择 XLSX／CSV／TSV 数据');
-        records = buildRecords(parseDelimited(text));
+        records = buildCycleRecords(parseDelimited(text));
       }
       previewRecords = records;
       previewFingerprint = importFingerprint();
       $('import-confirm').disabled = false;
-      renderImportPreview(records);
+      renderCycleImportPreview(records);
       const categoriesCount = records.filter(r => r.scope === 'category').length;
       const enteredCount = importMode === 'manual' ? [...$('import-manual-months').querySelectorAll('input')].filter(input => input.value.trim() !== '').length : 0;
-      showImportStatus(`检查通过：${categoriesCount} 组类目，${importMode === 'manual' ? `本次更新 ${enteredCount} 个月；空白月保留原值` : `共 ${records.reduce((n, r) => n + r.points.length, 0)} 条日期记录`}。确认后生成新版本，旧版保留在历史记录中；相关产品详情读取类目趋势，排期不自动改变。${importMode === 'manual' && records[0].points.length < 2 && records[0].metric !== 'index' ? '当前只有一个原始数据点，尚不足以形成趋势曲线。' : ''}`);
+      showImportStatus(`检查通过：${categoriesCount} 个类目${importMode === 'manual' ? `，本次填写 ${enteredCount} 个月；空白月保留原值` : '，每类目形成 12 个月循环参考'}。确认后生成新版本，历史版本留档；产品详情同步读取，正式排期不自动改变。`);
     } catch (error) { showImportStatus(error.message, true); }
   }
   async function saveImport() {
@@ -345,7 +410,7 @@
       manager.viewPreset = false;
       $('reset-trend-btn').textContent = '查看预设曲线';
       renderSummary(); renderHistory(); renderOps(); renderGantt();
-    } catch (error) { showImportStatus(error.message, true); }
+    } catch (error) { showImportStatus(error.message, true); if (previewRecords) $('import-confirm').disabled = false; }
     finally { busy = false; }
   }
   async function load() {
@@ -372,21 +437,20 @@
   $('import-confirm').onclick = saveImport;
   $('trend-history-btn').onclick = () => { historyOpen = !historyOpen; renderHistory(); };
   $('import-template-csv').onclick = () => {
-    const year = selectedYear();
     const entity = categories.find(c => selectedCats.has(c.id))?.name || categories[0].name;
-    const text = '\uFEFF类目,日期,数值\r\n' + Array.from({ length: 12 }, (_, i) => `${entity},${year}-${String(i + 1).padStart(2, '0')},`).join('\r\n');
+    const text = '\uFEFF类目,' + Array.from({ length: 12 }, (_, i) => `${i + 1}月`).join(',') + '\r\n' + entity + Array(12).fill('').map(() => ',').join('') + '\r\n';
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-    link.download = `趋势导入模板_${year}.csv`;
+    link.download = '年度循环趋势导入模板.csv';
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    showImportStatus('已生成 CSV 模板；填入原始数值后上传。');
+    showImportStatus('已生成 CSV 模板；只填写需要更新的月份。');
   };
   $('import-template-xlsx').onclick = async () => {
     try {
       const entity = categories.find(c => selectedCats.has(c.id))?.name || categories[0].name;
-      await window.TrendWorkbook.downloadTemplate(entity, selectedYear());
-      showImportStatus('已生成 Excel 模板；填入原始数值后上传。');
+      await window.TrendWorkbook.downloadTemplate(entity);
+      showImportStatus('已生成 Excel 模板；只填写需要更新的月份。');
     } catch (error) { showImportStatus(error.message, true); }
   };
   $('import-file').onchange = async () => {
@@ -399,12 +463,11 @@
         const rows = await window.TrendWorkbook.rowsFromXlsx(file);
         $('import-csv').value = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\n');
       } else $('import-csv').value = await file.text();
-      invalidatePreview(); showImportStatus(`已读取 ${file.name}；请填写来源并检查数据与列映射。`);
+      invalidatePreview(); showImportStatus(`已读取 ${file.name}；请填写来源并检查 12 个月数据。`);
     } catch (error) { invalidatePreview(); showImportStatus(error.message, true); }
   };
   $('import-csv').addEventListener('input', invalidatePreview);
-  ['import-year', 'import-metric', 'import-source', 'import-entity-column', 'import-date-column', 'import-value-column'].forEach(id => $(id).addEventListener('change', invalidatePreview));
-  $('trend-view-year').onchange = () => { manager.viewYear = Number($('trend-view-year').value); renderOps(); };
+  $('import-source').addEventListener('input', invalidatePreview);
   $('reset-trend-btn').onclick = () => { manager.viewPreset = !manager.viewPreset; $('reset-trend-btn').textContent = manager.viewPreset ? '查看已导入曲线' : '查看预设曲线'; renderOps(); renderGantt(); };
   load();
   setInterval(load, 30000);

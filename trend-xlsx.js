@@ -41,15 +41,12 @@
       return Array.from({ length: cells.length }, (_, i) => String(cells[i] ?? '').trim());
     }).filter(row => row.some(Boolean));
   }
-  async function downloadTemplate(entity, year) {
+  async function downloadTemplate(entity) {
     if (!window.JSZip) throw new Error('本地 Excel 组件未加载，请刷新页面');
     const zip = new JSZip();
     const cell = (ref, value) => `<c r="${ref}" t="inlineStr"><is><t>${esc(value)}</t></is></c>`;
-    const rows = [`<row r="1">${cell('A1','类目')}${cell('B1','日期')}${cell('C1','数值')}</row>`];
-    for (let month = 1; month <= 12; month++) {
-      const row = month + 1;
-      rows.push(`<row r="${row}">${cell(`A${row}`,entity)}${cell(`B${row}`,`${year}-${String(month).padStart(2,'0')}`)}</row>`);
-    }
+    const columns = 'ABCDEFGHIJKLM';
+    const rows = [`<row r="1">${columns.split('').map((col, index) => cell(`${col}1`, index ? `${index}月` : '类目')).join('')}</row>`, `<row r="2">${cell('A2',entity)}</row>`];
     zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
     zip.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
     zip.file('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="趋势数据" sheetId="1" r:id="rId1"/></sheets></workbook>');
@@ -58,7 +55,7 @@
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `趋势导入模板_${year}.xlsx`;
+    link.download = '年度循环趋势导入模板.xlsx';
     document.body.appendChild(link);
     link.click();
     link.remove();
