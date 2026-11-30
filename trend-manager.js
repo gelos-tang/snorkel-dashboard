@@ -3,11 +3,12 @@
   const state = { revision: 0, records: {}, updatedAt: '' };
   const manager = {
     viewYear: 2027,
-    viewPreset: false,
+    viewPreset: true,
+    getImportedCategoryTrend,
+    setViewPreset,
     getCategoryMonthly,
     getCategoryPartial,
-    sourceForProduct,
-    detailForProduct,
+    describeScheduleTrend,
     decorateGantt,
   };
   window.TrendManager = manager;
@@ -17,8 +18,6 @@
   const dateText = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   let previewRecords = null;
   let previewFingerprint = '';
-  let summaryOpen = false;
-  let expandedCategory = '';
   let historyOpen = false;
   let busy = false;
   let mappedHeaders = '';
@@ -43,10 +42,24 @@
     return values.map(v => v === null ? 0 : Math.round(v / top * 100));
   }
   function cycleRecord(category) { return state.records[`cycle:${category.id}`]; }
+  function legacyCategoryRecords(category) {
+    return Object.values(state.records).filter(r => r.scope === 'category' && r.id === category.id).sort((a, b) => a.year - b.year);
+  }
+  function hasCategoryImport(category) {
+    return !!cycleRecord(category) || legacyCategoryRecords(category).length > 0;
+  }
+  function getImportedCategoryTrend(category) {
+    const cycle = cycleRecord(category);
+    if (cycle) return { values: cycle.values.slice(), version: `v${cycle.version}`, label: '已导入年度循环趋势', source: cycle.source };
+    const legacy = legacyCategoryRecords(category);
+    if (!legacy.length) return null;
+    const version = legacy.map(record => `${record.year}-v${record.version}`).join('+');
+    return { values: cycleValues(category), version, label: '历史导入趋势 · 年度循环参考' };
+  }
   function cycleValues(category) {
     const cycle = cycleRecord(category);
     if (cycle) return cycle.values.slice();
-    const legacy = Object.values(state.records).filter(r => r.scope === 'category' && r.id === category.id).sort((a, b) => a.year - b.year);
+    const legacy = legacyCategoryRecords(category);
     let values = category.trend.slice();
     for (const record of legacy) {
       const monthly = monthlyValues(record);
@@ -61,34 +74,20 @@
     return values;
   }
   function getCategoryMonthly(category, year = manager.viewYear) {
-    if (manager.viewPreset) return null;
-    if (cycleRecord(category)) return cycleValues(category);
-    if (Object.values(state.records).some(r => r.scope === 'category' && r.id === category.id)) return cycleValues(category);
-    return null;
+    return !manager.viewPreset && hasCategoryImport(category) ? cycleValues(category) : null;
+  }
+  function setViewPreset(showPreset) {
+    manager.viewPreset = showPreset;
+    $('reset-trend-btn').textContent = showPreset ? '查看已导入曲线' : '查看预设曲线';
+    refreshTrendViews();
+  }
+  function refreshTrendViews() {
+    renderOps();
+    renderGantt();
+    renderSchedulePreview();
   }
   function getCategoryPartial(category, year = manager.viewYear) {
     return null;
-  }
-  function sourceForProduct(product) {
-    if (manager.viewPreset) return '预设类目趋势';
-    if (state.records[`cycle:${product.catId}`]) return '已导入年度循环趋势';
-    return Object.values(state.records).some(r => r.scope === 'category' && r.id === product.catId) ? '历史导入趋势 · 年度循环参考' : '预设类目趋势';
-  }
-  function groups() {
-    return categories.map(category => {
-      const related = products.filter(p => p.catId === category.id);
-      const recordCount = Object.values(state.records).filter(r => (r.scope === 'category' || r.scope === 'cycle') && r.id === category.id).length;
-      return { category, related, recordCount };
-    }).filter(g => g.recordCount);
-  }
-  function renderSummary() {
-    const box = $('trend-summary');
-    const list = groups();
-    if (!list.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
-    box.classList.add('show');
-    box.innerHTML = `<div class="trend-summary-head"><strong>类目趋势已更新 · ${list.length} 类目</strong><span>关联产品共用类目趋势；排期需人工核验 <button type="button" id="trend-summary-toggle">${summaryOpen ? '收起' : '查看影响'}</button></span></div>` + (summaryOpen ? `<div class="trend-groups">${list.map(g => `<div class="trend-group"><strong><span style="color:${g.category.color}">●</span> ${safe(g.category.name)}</strong><small>${g.related.length} 款关联产品 · 排期保持原样</small><button type="button" data-trend-group="${g.category.id}">${expandedCategory === g.category.id ? '收起' : '查看'}</button>${expandedCategory === g.category.id ? `<div class="trend-group-details">类目趋势同步显示在相关产品详情中。请按需进入“调整排期”核验。</div>` : ''}</div>`).join('')}</div>` : '');
-    $('trend-summary-toggle').onclick = () => { summaryOpen = !summaryOpen; renderSummary(); };
-    box.querySelectorAll('[data-trend-group]').forEach(button => button.onclick = () => { expandedCategory = expandedCategory === button.dataset.trendGroup ? '' : button.dataset.trendGroup; renderSummary(); });
   }
   function renderHistory() {
     const box = $('trend-history');
@@ -104,10 +103,9 @@
   function decorateGantt() {
     // 类目趋势只提供参考，不自动生成单品改期提示。
   }
-  function detailForProduct(product) {
-    const cycle = state.records[`cycle:${product.catId}`];
-    if (cycle && !manager.viewPreset) return `年度循环类目趋势：${safe(cycle.source)} · 版本 ${cycle.version}；各年同月共用参考值，排期仍需单独核验。`;
-    if (Object.values(state.records).some(r => r.scope === 'category' && r.id === product.catId) && !manager.viewPreset) return '历史年度数据已折算为循环参考；请在运营动作中核对并保存新的年度版本。';
+  function describeScheduleTrend(imported) {
+    if (imported?.source) return `数据来源：${safe(imported.source)}。各年同月共用参考值，排期仍需单独核验。`;
+    if (imported) return '历史年度数据已折算为循环参考，可在运营动作中核对。';
     return '当前展示预设类目趋势；产品排期单独维护。';
   }
 
@@ -407,9 +405,7 @@
       Object.assign(state, result);
       previewRecords = null;
       $('import-area').style.display = 'none';
-      manager.viewPreset = false;
-      $('reset-trend-btn').textContent = '查看预设曲线';
-      renderSummary(); renderHistory(); renderOps(); renderGantt();
+      renderHistory(); setViewPreset(false);
     } catch (error) { showImportStatus(error.message, true); if (previewRecords) $('import-confirm').disabled = false; }
     finally { busy = false; }
   }
@@ -420,7 +416,7 @@
       const latest = await response.json();
       if (latest.revision === state.revision && latest.updatedAt === state.updatedAt) return;
       Object.assign(state, latest);
-      renderSummary(); renderHistory(); renderOps(); renderGantt();
+      renderHistory(); refreshTrendViews();
     } catch (error) {
       if ($('import-area').style.display !== 'none') showImportStatus('趋势服务不可用，请通过局域网服务器打开看板', true);
     }
@@ -468,7 +464,7 @@
   };
   $('import-csv').addEventListener('input', invalidatePreview);
   $('import-source').addEventListener('input', invalidatePreview);
-  $('reset-trend-btn').onclick = () => { manager.viewPreset = !manager.viewPreset; $('reset-trend-btn').textContent = manager.viewPreset ? '查看已导入曲线' : '查看预设曲线'; renderOps(); renderGantt(); };
+  $('reset-trend-btn').onclick = () => setViewPreset(!manager.viewPreset);
   load();
   setInterval(load, 30000);
 })();

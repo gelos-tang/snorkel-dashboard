@@ -60,6 +60,20 @@ test('schedule PUT stays available and persists a valid draft', async () => {
     assert.deepEqual(saved.schedules['1'], options);
     assert.equal((await fetch(`${base}/api/schedules`)).status, 200);
     assert.equal(JSON.parse(fs.readFileSync(path.join(tempRoot, 'schedule-overrides.json'), 'utf8')).revision, 1);
+
+    const put = (baseRevision, next) => fetch(`${base}/api/schedules/1`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ baseRevision, options: next }),
+    });
+    assert.equal((await put(1, { ...options, trendVersion: 'invalid' })).status, 400);
+    const imported = { ...options, trendVersion: 'v1' };
+    assert.equal((await put(1, imported)).status, 200);
+    const disk = JSON.parse(fs.readFileSync(path.join(tempRoot, 'schedule-overrides.json'), 'utf8'));
+    assert.deepEqual(disk.schedules['1'], imported);
+    assert.equal((await put(2, options)).status, 200);
+    const reread = await (await fetch(`${base}/api/schedules`)).json();
+    assert.deepEqual(reread.schedules['1'], options);
   } finally {
     if (child && child.exitCode === null) {
       child.kill();

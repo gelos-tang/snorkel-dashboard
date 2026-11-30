@@ -119,9 +119,11 @@ function validDate(value) {
 function validOptions(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
   const keys = ['targetLaunch', 'moldMin', 'moldMax', 'shipWindow', 'arrivalBuffer', 'salesStart', 'salesEnd'];
-  const allowed = new Set([...keys, 'supplyRoute']);
+  const allowed = new Set([...keys, 'supplyRoute', 'trendVersion']);
   if (keys.some(k => !(k in o)) || Object.keys(o).some(k => !allowed.has(k))) return false;
   if (o.supplyRoute !== undefined && !['stock', 'mold', 'reorder'].includes(o.supplyRoute)) return false;
+  if (o.trendVersion !== undefined && (typeof o.trendVersion !== 'string' || o.trendVersion.length > 512 ||
+    !/^(?:v[1-9]\d*|20\d\d-v[1-9]\d*(?:\+20\d\d-v[1-9]\d*)*)$/.test(o.trendVersion))) return false;
   if (![o.targetLaunch, o.salesStart, o.salesEnd].every(validDate)) return false;
   if (o.targetLaunch > o.salesStart || o.salesStart > o.salesEnd) return false;
   return Number.isInteger(o.moldMin) && o.moldMin >= 30 && o.moldMin <= 120 &&
