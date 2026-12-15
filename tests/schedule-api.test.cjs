@@ -23,6 +23,7 @@ test('schedule PUT stays available and persists a valid draft', async () => {
   try {
     fs.copyFileSync(path.join(__dirname, '..', 'lan-server.cjs'), path.join(tempRoot, 'lan-server.cjs'));
     fs.copyFileSync(path.join(__dirname, '..', 'market-events.json'), path.join(tempRoot, 'market-events.json'));
+    fs.copyFileSync(path.join(__dirname, '..', 'preview-candidate-plans.js'), path.join(tempRoot, 'preview-candidate-plans.js'));
     fs.writeFileSync(path.join(tempRoot, 'schedule-overrides.json'), JSON.stringify({ revision: 0, schedules: {} }));
     const port = await freePort();
     const base = `http://127.0.0.1:${port}`;
@@ -74,6 +75,30 @@ test('schedule PUT stays available and persists a valid draft', async () => {
     assert.equal((await put(2, options)).status, 200);
     const reread = await (await fetch(`${base}/api/schedules`)).json();
     assert.deepEqual(reread.schedules['1'], options);
+    const candidate = await fetch(`${base}/api/schedules/101`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ baseRevision: reread.revision, options }),
+    });
+    assert.equal(candidate.status, 200);
+    assert.deepEqual((await candidate.json()).schedules['101'], options);
+
+    const seasonalBasis = {
+      anchor: '万圣节', date: '2027-10-31', source: 'spider-web-market', version: 'v1',
+      from: '2024-07-28', to: '2025-11-16', method: 'trend', threshold: 25, preheat: 14,
+    };
+    const seasonalOptions = { ...options, seasonalBasis };
+    const putHalloween = next => fetch(`${base}/api/schedules/110`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ baseRevision: reread.revision + 1, options: next }),
+    });
+    assert.equal((await putHalloween({ ...options, seasonalBasis: { ...seasonalBasis, anchor: '返校季' } })).status, 400);
+    assert.equal((await putHalloween({ ...options, seasonalBasis: { ...seasonalBasis, preheat: 99 } })).status, 400);
+    assert.equal((await putHalloween(seasonalOptions)).status, 200);
+    const schedules = await (await fetch(`${base}/api/schedules`)).json();
+    assert.deepEqual(schedules.schedules['110'], seasonalOptions);
+
   } finally {
     if (child && child.exitCode === null) {
       child.kill();

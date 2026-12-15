@@ -23,6 +23,7 @@ test('annual category trend persists without replacing legacy years and keeps re
   try {
     fs.copyFileSync(path.join(__dirname, '..', 'lan-server.cjs'), path.join(tempRoot, 'lan-server.cjs'));
     fs.copyFileSync(path.join(__dirname, '..', 'market-events.json'), path.join(tempRoot, 'market-events.json'));
+    fs.copyFileSync(path.join(__dirname, '..', 'preview-candidate-plans.js'), path.join(tempRoot, 'preview-candidate-plans.js'));
     const legacy = { scope: 'category', id: 'snorkel', year: 2026, metric: 'index', source: '历史', points: [{ date: '2026-03-01', value: 40 }], updatedAt: '2026-01-01T00:00:00.000Z', version: 1, history: [] };
     fs.writeFileSync(path.join(tempRoot, 'trend-data.json'), JSON.stringify({ revision: 0, records: { 'category:snorkel:2026': legacy } }));
     const port = await freePort(), base = `http://127.0.0.1:${port}`;

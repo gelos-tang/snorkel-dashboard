@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>跨境电商产品日历看板 · 美国站</title>
+<title>跨境电商产品日历看板</title>
+<link rel="stylesheet" href="category-filter.css">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=fav1">
 <link rel="shortcut icon" href="favicon.svg?v=fav1">
 <style>
@@ -501,7 +502,6 @@
   .sw-btn:hover{background:#E6F1FB;}
   .sw-locknote{font-size:11px;color:var(--tx3);}
   .sw-locknote.hit{color:#854F0B;}
-  .sw-svg svg{width:100%;height:auto;display:block;}
   .sw-chart-legend{display:flex;flex-wrap:wrap;gap:4px 13px;margin:2px 0 7px;font-size:11px;color:var(--tx2);}
   #sw-audit{display:none;font-size:12px;background:#FAEEDA;color:#854F0B;border-radius:7px;padding:8px 12px;margin:7px 0;line-height:1.65;}
   #sw-supply{font-size:12px;color:var(--tx2);background:var(--bg2);border-radius:7px;padding:9px 12px;line-height:1.8;}
@@ -728,7 +728,7 @@
   <div class="topbar">
     <div>
       <h1>跨境电商产品日历看板</h1>
-      <div class="sub">美国站 · 倒推排期 + 滚动排期 + 运营动作 · 多类目 · <span id="page-ver">v20261112a</span></div>
+      <div class="sub">美国站 · 倒推排期 + 滚动排期 + 运营动作 · 多类目 · <span id="page-ver">v20261215</span></div>
     </div>
     <div class="filters">
       <span class="chip active" data-view="gantt">产品时间轴</span>
@@ -738,8 +738,35 @@
     </div>
   </div>
 
-  <div class="cat-filter" id="cat-filter">
-    <span class="lbl">类目筛选：</span>
+  <div class="cat-filter category-bar" id="cat-filter">
+    <span class="lbl">类目筛选</span>
+    <div class="category-picker">
+      <button type="button" id="category-trigger" class="category-trigger" aria-expanded="false" aria-controls="category-panel"><span class="category-trigger-label">全部类目</span><span class="category-chevron" aria-hidden="true"></span></button>
+      <section class="category-panel" id="category-panel" aria-label="大小类筛选" hidden>
+        <div class="category-panel-tools">
+          <input id="category-search" class="category-search" type="search" autocomplete="off" placeholder="搜索大类或小类" aria-label="搜索大类或小类">
+          <button type="button" class="category-action" id="category-clear">清空</button>
+        </div>
+        <div class="category-columns">
+          <section class="category-column" aria-labelledby="category-major-title">
+            <div class="category-column-title" id="category-major-title">大类</div>
+            <label class="category-item"><input id="category-all" type="checkbox">全选</label>
+            <div class="category-list" id="category-majors"></div>
+          </section>
+          <section class="category-column" id="category-minor-column" aria-labelledby="category-minor-title">
+            <div class="category-column-title" id="category-minor-title">小类</div>
+            <div class="category-list" id="category-minors"></div>
+          </section>
+        </div>
+        <div class="category-panel-foot">
+          <span id="category-status" role="status"></span>
+          <div class="category-panel-actions">
+            <button type="button" id="category-detail-toggle" class="category-action" aria-expanded="false" aria-controls="category-minor-column">按小类细筛</button>
+            <button type="button" id="category-done" class="category-action">完成</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
   <div class="timebar">
     <div class="clocks" id="clocks" aria-live="polite"></div>
@@ -783,6 +810,11 @@
       <div class="fit-status" id="fit-status">正在计算…</div>
       <div class="fit-legend"><i></i>红框 = 该进度条内文字未显示完；所选月份展开后，该月红框全部消失，其余月份仍保留　·　蓝框 = 文字需求超出列宽上限（约 5×）的排期，按文字最小宽度单独撑开　·　其余月份宽度不变，时间轴向右延伸，拖拉条固定在屏幕底部</div>
     <div class="section-title">产品时间轴 <span class="cnt">左侧市场节点用于排期评估 · 点节点查看关联产品和新品评估 · 新品展示开发链，老品纯返单从补货确认开始 · 点产品行展开双排期与趋势 · 红线=美国市场今天</span></div>
+    <div class="gantt-schedule-scope">
+      <label><input type="checkbox" id="gantt-show-drafts" checked> 显示待确认草案</label>
+      <span id="gantt-schedule-count" aria-live="polite"></span>
+      <span class="gantt-schedule-hint">草案确认后进入排期日历和发货预警</span>
+    </div>
     <div class="card gd-alert" id="gd-alert"></div>
     <div class="gd-layout">
       <div class="gd-left card" id="gd-left"></div>
@@ -799,7 +831,27 @@
   </div>
 
   <div id="view-ops" style="display:none;">
-    <div class="section-title">全年流量趋势 × 运营动作 <span class="cnt">按选中类目 · 下降期触发阶梯降投</span>
+
+    <section class="card major-trend" aria-labelledby="major-trend-title">
+      <div class="major-trend-heading">
+        <div><h2 id="major-trend-title">全年流量趋势 × 新品排期</h2><p>美国公开搜索参考 · 各代表词按样本最高值换算为 100，缺失月份留空</p></div>
+        <div class="major-trend-heading-tools"><span id="major-trend-count" class="major-trend-count"></span><button type="button" id="major-trend-compare" aria-pressed="false">比较已选大类</button></div>
+      </div>
+      <div class="major-trend-layout">
+        <div class="major-trend-list" id="major-trend-list" role="group" aria-label="查看大类趋势"></div>
+        <div class="major-trend-detail">
+          <h3 id="major-trend-name"></h3>
+          <p id="major-trend-scope"></p>
+          <div id="major-trend-chart-wrap" hidden><canvas id="opsChart" role="img" aria-label="大类美国搜索与新品计划月份"></canvas></div>
+          <div id="major-trend-blank" class="major-trend-blank" hidden></div>
+          <div id="major-trend-months" class="major-trend-months"></div>
+          <div class="trend-plan-list" id="major-trend-plan"></div>
+        </div>
+      </div>
+    </section>
+    <details class="ops-legacy" id="ops-legacy"><summary class="ops-legacy-summary">原业务类目曲线与导入记录</summary>
+    <p class="category-preview-note" role="status"></p>
+    <div class="section-title">原业务类目参考 <span class="cnt">产品排期与投放参考</span>
       <span class="chip" id="trend-view-year" aria-label="年度循环趋势">年度循环 · 1–12月</span>
       <span class="chip" id="import-btn" style="margin-left:auto;cursor:pointer;">导入流量数据</span>
       <span class="chip" id="trend-history-btn" style="cursor:pointer;">导入记录</span>
@@ -832,15 +884,17 @@
     <div class="card trend-history" id="trend-history"></div>
     <div class="card"><div class="ops-wrap">
       <div class="ops-canvas-wrap">
-        <canvas id="opsChart" role="img" aria-label="选中类目全年流量趋势对比">选中类目全年流量趋势折线图</canvas>
+        <canvas id="opsLegacyChart" role="img" aria-label="原业务类目全年流量趋势对比">选中类目全年流量趋势折线图</canvas>
       </div>
       <div class="ops-note">预设曲线仅供规划参考。趋势只在类目层导入，同类目产品共用该趋势；已确认的产品排期不会自动改变。</div>
       <div id="stage-status" style="margin-top:8px;"></div>
       <div class="stage-cards" id="stage-cards"></div>
     </div></div>
+    </details>
   </div>
 
   <div id="view-weather" style="display:none;">
+    <p class="category-preview-note" role="status"></p>
     <div class="section-title">天气参考 · 优先级信号 <span class="cnt">优先级 = 需求指数 × 阶段系数 · 推荐位门槛 ≥50（最多 3 个）· 指数口径：分段响应 + 城市共识 + 品类敏感度天花板 · Open-Meteo 实时 + 16 天预报</span></div>
     <div id="weather-box" style="font-size:12px;color:var(--tx3);padding:20px;">加载中…</div>
   </div>
@@ -855,7 +909,7 @@
           <h3>调整目标</h3>
           <label class="schedule-field"><span>目标最晚上架日</span><input id="schedule-launch" type="date"></label>
           <div class="schedule-field"><label><input id="schedule-buffer-on" type="checkbox"> <strong>调整到货→上架缓冲</strong></label><label>缓冲时长 <input id="schedule-buffer" type="number" min="7" max="35"> 天</label><small>默认：15 天</small></div>
-          <div class="schedule-field" id="schedule-sales-field" style="display:none"><span>老品计划销售窗口</span><label>开始 <input id="schedule-sales-start" type="date"></label><label>结束 <input id="schedule-sales-end" type="date"></label><small>仅调整销售窗口不会自动移动上架日。</small></div>
+          <div class="schedule-field" id="schedule-sales-field" style="display:none"><span>计划销售窗口</span><label>开始 <input id="schedule-sales-start" type="date"></label><label>结束 <input id="schedule-sales-end" type="date"></label><small>仅调整销售窗口不会自动移动上架日。</small></div>
           <label class="schedule-field"><span>供应链进度（推演）</span><select id="schedule-progress"></select><small>只用于可达性推演，不写入产品实际进度。</small></label>
           <div class="schedule-route-label" id="schedule-route-label"></div>
           <details class="schedule-left-more"><summary>更多排期参数</summary>
@@ -866,10 +920,10 @@
           <p class="schedule-side-note">输入目标日期后，只重排草案；原排期保留对照。</p>
         </div>
         <div class="schedule-result"><div class="sw-head"><strong>起势点与上架窗口</strong><span class="sw-badges"><span class="sw-badge" id="sw-cal">口径：月阈值 N=25%</span><span class="sw-badge gray" id="sw-form"></span><span class="sw-badge gray" id="sw-sea-badge"></span><span class="sw-badge audit" id="sw-audit-badge" style="display:none">口径已调整</span></span></div>
-          <div class="sw-seg" id="sw-trend-source" role="group" aria-label="排期趋势来源" style="width:fit-content;margin:8px 0"><button type="button" data-trend-source="preset" aria-pressed="true">预设曲线</button><button type="button" data-trend-source="imported" aria-pressed="false">已导入曲线</button></div>
-          <div class="sw-dual-note" id="sw-trend-update" role="status" hidden></div>
+          <details id="sw-source-tools" class="trend-data-details" hidden><summary>类目数据设置</summary><div class="sw-seg" id="sw-trend-source" role="group" aria-label="排期趋势来源" style="width:fit-content;margin:8px 0"><button type="button" data-trend-source="preset" aria-pressed="true">预设曲线</button><button type="button" data-trend-source="imported" aria-pressed="false">已导入曲线</button></div>
+          <div class="sw-dual-note" id="sw-trend-update" role="status" hidden></div></details>
           <div class="sw-summary" id="sw-summary"></div>
-          <div class="sw-work"><div class="sw-chart"><div class="sw-svg" id="sw-svg"></div><div class="sw-chart-legend"><span>● 类目月度参考指数 · 0–100</span><span>▨ 淡橙：产品计划窗口</span><span>▨ 淡绿：建议主窗口</span><span id="sw-early-legend" style="display:none">▨ 淡蓝：早春试销</span><span>│ 红线：美国市场今日</span></div><div class="sw-dual" id="sw-dual"></div></div>
+          <div class="sw-work"><div class="sw-chart"><div id="sw-seasonal"></div><details id="sw-major-reference" hidden><summary>查看大类全年趋势</summary><div id="sw-major-content"></div></details><div class="sw-dual" id="sw-dual"></div></div>
           <details class="sw-advanced"><summary>调整判定口径 · N / P / T 与快船推演</summary><div class="sw-controls"><div class="sw-ctrl"><label>敏感度 N（峰值占比）</label><input type="range" id="sw-n" min="15" max="40"><span class="sw-locknote" id="sw-nv"></span><span class="sw-locknote" id="sw-n-dual"></span></div><div class="sw-ctrl"><label>预热期 P</label><div class="sw-seg" id="sw-p"><button type="button" data-v="14">2 周</button><button type="button" data-v="21">3 周</button><button type="button" data-v="28">4 周</button></div><span class="sw-locknote">建议最早上架 = 起势 − P</span></div><div class="sw-ctrl"><label>起势后容忍 T</label><input type="range" id="sw-t" min="0" max="30"><span class="sw-locknote" id="sw-tv"></span></div><div class="sw-ctrl"><label>海运模拟</label><div class="sw-seg" id="sw-sea"><button type="button" data-v="actual">实际路线</button><button type="button" data-v="fast">快船 20 天</button></div><span class="sw-locknote">仅影响判定链推演</span></div></div><div id="sw-audit"></div><div id="sw-supply"></div></details>
           <div id="sw-verdict" class="sw-verdict-grid"></div>
           <div class="schedule-compare"><div class="schedule-compare-head"><h3>整条排期对比</h3><small>淡色原方案 · 彩色调整草案 · 共用日期轴</small></div><div class="schedule-axis" id="schedule-axis"></div><div id="schedule-comparison"></div><div class="schedule-chain-note" id="schedule-chain-note"></div><details class="schedule-date-details"><summary>查看各节点倒推日期</summary><div class="schedule-milestones" id="schedule-milestones"></div></details><div class="schedule-error" id="schedule-error" role="status"></div></div>
@@ -917,6 +971,9 @@
   <div class="hint">默认工期：开发2周 · 打样3周 · 开模60天(新品) · 生产30天 · 海运美西35天/美东45天 · 到港到上架15天 · 蓄势3周。默认发货窗口20天；已采用的产品调整以弹窗参数为准。排期日历标关键节点+四类市场节点；点开某天看mini甘特进度条，hover显示环节日期。</div>
 </div>
 
+<script src="category-taxonomy.js"></script>
+<script src="category-filter.js"></script>
+<script src="preview-candidate-plans.js"></script>
 <script src="chart.umd.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';document.head.appendChild(s);"></script>
 <script>
 window.__diagErrs=[];
@@ -1017,23 +1074,12 @@ const categories=[
 const catMap={};categories.forEach(c=>catMap[c.id]=c);
 
 const products=[
-  {id:1,catId:'snorkel',name:'干式呼吸管套装',type:'A',moldType:'new',supplyRoute:'stock',shipMode:'west',anchor:'阵亡将士纪念日',targetLaunch:'2027-04-25',peakStart:'2027-05-31',peakEnd:'2027-09-05'},
-  {id:2,catId:'snorkel',name:'浮潜脚蹼专业款',type:'A',moldType:'new',shipMode:'east',anchor:'独立日',targetLaunch:'2027-05-30',peakStart:'2027-06-25',peakEnd:'2027-08-15'},
-  {id:3,catId:'snorkel',name:'基础面镜',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-02-10',peakStart:'2027-02-10',peakEnd:'2027-03-20'},
-  {id:4,catId:'snorkel',name:'浮潜排水管',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-04-05',peakStart:'2027-04-05',peakEnd:'2027-05-20'},
-  {id:5,catId:'swim',name:'游泳眼镜专业款',type:'A',moldType:'new',shipMode:'west',anchor:'阵亡将士纪念日',targetLaunch:'2027-04-25',peakStart:'2027-05-31',peakEnd:'2027-09-05'},
   {id:6,catId:'swim',name:'防雾泳镜',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-03-15',peakStart:'2027-03-15',peakEnd:'2027-04-30'},
-  {id:7,catId:'heat',name:'颈部加热按摩仪',type:'A',moldType:'new',shipMode:'west',anchor:'黑五',targetLaunch:'2027-10-25',peakStart:'2027-11-20',peakEnd:'2027-12-20'},
-  {id:8,catId:'heat',name:'筋膜枪',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-01-20',peakStart:'2027-01-20',peakEnd:'2027-02-28'},
-  {id:9,catId:'pumpkin',name:'南瓜雕刻刀套装',type:'A',moldType:'new',shipMode:'west',anchor:'万圣节',targetLaunch:'2027-09-01',peakStart:'2027-09-15',peakEnd:'2027-10-25'},
-  {id:10,catId:'snow',name:'汽车雪档刮冰器',type:'A',moldType:'new',shipMode:'east',anchor:'感恩节',targetLaunch:'2027-10-20',peakStart:'2027-11-15',peakEnd:'2028-03-15'},
-  {id:11,catId:'ski',name:'双层滑雪护目镜',type:'A',moldType:'new',shipMode:'west',anchor:'圣诞',targetLaunch:'2027-11-05',peakStart:'2027-12-01',peakEnd:'2028-03-31'},
-  {id:12,catId:'vacuum',name:'电动真空收纳泵',type:'A',moldType:'new',shipMode:'west',anchor:'黑五',targetLaunch:'2027-10-25',peakStart:'2027-11-20',peakEnd:'2027-12-20'},
   {id:13,catId:'vacuum',name:'便携收纳泵',type:'B',moldType:'reorder',shipMode:'west',anchor:'滚动补货',targetLaunch:'2027-03-10',peakStart:'2027-03-10',peakEnd:'2027-04-20'},
 ];
-const linkCount={12:2};
+const linkCount={};
 
-function getScheduleOptions(p,override=p.scheduleOverride){
+function getScheduleOptions(p,override=p.scheduleOverride||(p.previewSupplyRoute?{supplyRoute:p.previewSupplyRoute}:null)){
   return{
     targetLaunch:override?.targetLaunch||p.targetLaunch,
     supplyRoute:p.moldType==='new'?(override?.supplyRoute||p.supplyRoute||'mold'):'reorder',
@@ -1045,7 +1091,7 @@ function getScheduleOptions(p,override=p.scheduleOverride){
     salesEnd:override?.salesEnd||p.peakEnd,
   };
 }
-function calcBackward(p,override=p.scheduleOverride){
+function calcBackward(p,override){
   const opts=getScheduleOptions(p,override);
   const launch=parsePlanDate(opts.targetLaunch);
   const arrive=subDays(launch,opts.arrivalBuffer);
@@ -1129,7 +1175,7 @@ const marketReferences=Array.from({length:8},(_,i)=>2025+i).flatMap(y=>[
   {dStart:new Date(y,2,1),dEnd:new Date(y,3,15),l:'春假出游需求',cat:'season',scope:['snorkel','swim'],when:'3—4月',reference:true,detail:'候选 · 需按产品搜索与销量验证'},
   {dStart:new Date(y,2,20),dEnd:new Date(y,2,31),l:'春季大促参考',cat:'platform',when:'3月下旬',reference:true,detail:'历史月份参考 · 待官方确认'},
   {dStart:new Date(y,5,20),dEnd:new Date(y,6,15),l:'Prime会员日参考窗口',cat:'platform',when:'6—7月',reference:true,detail:'历史月份参考 · 待官方确认'},
-  {dStart:new Date(y,6,15),dEnd:new Date(y,8,5),l:'返校季',cat:'season',scope:['vacuum'],when:'7—9月',reference:true,detail:'候选 · 收纳场景需产品数据验证'},
+  {dStart:new Date(y,6,15),dEnd:new Date(y,8,5),l:'返校季',cat:'season',scope:['vacuum','AL'],when:'7—9月',reference:true,detail:'候选 · 收纳场景需产品数据验证'},
   {dStart:new Date(y,9,1),dEnd:new Date(y,9,15),l:'Prime会员大促日参考',cat:'platform',when:'10月上旬',reference:true,detail:'历史月份参考 · 待官方确认'},
 ]);
 function leftMarketEvents(){
@@ -1264,8 +1310,8 @@ function getProductNodes(p){
     {date:c.ship,stage:'最晚发船',icon:'⚓'},
     {date:c.arrive,stage:'到港',icon:'▲'},
     {date:c.launch,stage:p.type==='B'?(c.peakStart>c.launch?'上架·常态销售':'上架·销售窗口开始'):'上架',icon:'★'},
-    ...(p.type==='A'?[{date:c.peakStart,stage:'旺季开始',icon:'★'}]:c.peakStart>c.launch?[{date:c.peakStart,stage:'重点销售窗口开始',icon:'★'}]:[]),
-    {date:c.peakEnd,stage:p.type==='B'?'销售窗口结束':'旺季结束·降投',icon:'▼'},
+    ...(p.type==='A'?[{date:c.peakStart,stage:p.candidate?'候选销售窗口开始':'旺季开始',icon:'★'}]:c.peakStart>c.launch?[{date:c.peakStart,stage:'重点销售窗口开始',icon:'★'}]:[]),
+    {date:c.peakEnd,stage:p.candidate?'候选销售窗口结束':p.type==='B'?'销售窗口结束':'旺季结束·降投',icon:'▼'},
   ];
   const col=catMap[p.catId].color;
   return base.map(n=>({...n,pid:p.id,pname:p.name,color:col,catId:p.catId,calc:c,moldType:p.moldType,anchor:p.anchor,shipMode:p.shipMode}));
@@ -1297,15 +1343,70 @@ function getNodeOnDate(p,date){
     {date:c.ship,stage:'最晚发船',icon:'⚓'},
     {date:c.arrive,stage:'到港',icon:'▲'},
     {date:c.launch,stage:p.type==='B'?(c.peakStart>c.launch?'上架·常态销售':'上架·销售窗口开始'):'上架',icon:'★'},
-    ...(p.type==='A'?[{date:c.peakStart,stage:'旺季开始',icon:'★'}]:c.peakStart>c.launch?[{date:c.peakStart,stage:'重点销售窗口开始',icon:'★'}]:[]),
-    {date:c.peakEnd,stage:p.type==='B'?'销售窗口结束':'旺季结束·降投',icon:'▼'},
+    ...(p.type==='A'?[{date:c.peakStart,stage:p.candidate?'候选销售窗口开始':'旺季开始',icon:'★'}]:c.peakStart>c.launch?[{date:c.peakStart,stage:'重点销售窗口开始',icon:'★'}]:[]),
+    {date:c.peakEnd,stage:p.candidate?'候选销售窗口结束':p.type==='B'?'销售窗口结束':'旺季结束·降投',icon:'▼'},
   ];
   return ns.find(n=>sameDay(n.date,date));
 }
 
-let selectedCats=new Set(categories.map(c=>c.id));
-let productFilter='all';
-function filteredProducts(){return products.filter(p=>selectedCats.has(p.catId)&&(productFilter==='all'||(productFilter==='new'&&p.moldType==='new')||(productFilter==='old'&&p.moldType==='reorder')));}
+const productCategoryCodes = new Map([[6,'AA-07'],[13,'AH-02'],...previewCandidateSpecs.map(item=>[item.id,item.code])]);
+const categoryPreviewGroups=categoryTaxonomy;
+const categoryPreviewIndex = new Map(categoryPreviewGroups.flatMap(group =>
+  group.children.map(child => [child.code,{group,child}])
+));
+const majorColors={AA:'#19765e',AB:'#3a69aa',AC:'#326e82',AD:'#776131',AE:'#815f9d',AF:'#ba5226',
+  AG:'#535d99',AH:'#4b7625',AJ:'#8d5176',AK:'#a3401e',AL:'#1a6683',AM:'#92612c',
+  AN:'#4e6774',AP:'#a84b4a',AQ:'#9a4c71',AR:'#287e72',AS:'#6b5892',AT:'#1e629a'};
+const legacyCategoryScopes={
+  snorkel:['AA-01','AA-02','AA-03','AA-04','AA-05','AA-06','AA-10','AA-12'],
+  swim:['AA-07','AA-08','AA-09','AA-13','AA-14'],
+  heat:['AP'],pumpkin:['AM-02'],snow:['AG-01'],ski:['AB-01'],vacuum:['AH-01','AH-02','AH-03'],
+};
+function legacyCategoriesForSelection(selection){
+  return new Set(Object.entries(legacyCategoryScopes).filter(([,scopes])=>
+    [...selection].some(code=>scopes.some(scope=>code===scope||code.startsWith(scope+'-')))
+  ).map(([id])=>id));
+}
+let selectedCategoryCodes = new Set(categoryPreviewIndex.keys());
+let categoryPicker;
+let selectedCats = new Set(categories.map(c=>c.id));
+
+function productCategoryLabel(product, includeMajor = true) {
+  const {group,child} = categoryPreviewIndex.get(productCategoryCodes.get(product.id));
+  return includeMajor ? group.name + ' / ' + child.name : child.name;
+}
+
+function isScheduleDraft(p) {
+  return p.candidate&&!p.scheduleOverride;
+}
+
+function isSelectedMajor(group){
+  return group.children.some(child=>selectedCategoryCodes.has(child.code));
+}
+
+function filteredProducts({includeDrafts=false}={}) {
+  return products.filter(p=>selectedCategoryCodes.has(productCategoryCodes.get(p.id))&&(includeDrafts||!isScheduleDraft(p)));
+}
+
+function categoryPreviewNote(box, type, selection=selectedCategoryCodes, legacy=selectedCats) {
+  if (!selection.size) {
+    box.textContent = type==='trend'?'请先在顶部选择大类。':'请先在顶部选择大类或小类。';
+    return;
+  }
+  if (type==='trend') {
+    box.textContent = legacy.size
+      ? '原业务类目曲线用于现有产品排期。可在下方切换预设与已导入曲线。'
+      : '当前筛选暂无可关联的原业务类目参考曲线。';
+    return;
+  }
+  if (!selectedCats.size) {
+    box.textContent = '当前所选类目暂无关注城市和天气规则。';
+    return;
+  }
+  const represented = new Set([...selectedCategoryCodes].filter(code=>legacyCategoriesForSelection(new Set([code])).size));
+  const missing = Array.from(selectedCategoryCodes).filter(code=>!represented.has(code)).length;
+  box.textContent = '下方显示现有业务类目的关注城市与规则。' + (missing ? ' 当前所选小类中有 ' + missing + ' 个暂未接入。' : '');
+}
 function productTypeBadge(p){return '<span class="product-type '+(p.moldType==='new'?'new':'old')+'">'+(p.moldType==='new'?'新品':'老品')+'</span>';}
 function rangeOverlapsMonth(s,e){
   if(!monthFilter)return false;
@@ -1313,66 +1414,35 @@ function rangeOverlapsMonth(s,e){
   const me=new Date(monthFilter.y,monthFilter.m+1,0,23,59,59);
   return s<=me&&e>=ms;
 }
-function getStageInMonth(p){
-  if(!monthFilter)return null;
+function getStageInMonth(p,month=monthFilter){
+  if(!month)return null;
   const c=p.calc;
-  const ms=new Date(monthFilter.y,monthFilter.m,1);
-  const me=new Date(monthFilter.y,monthFilter.m+1,0,23,59,59);
+  const ms=new Date(month.y,month.m,1);
+  const me=new Date(month.y,month.m+1,1);
   const segs=[
     ...preShipStages(p,c),
     {key:'ship',s:c.ship,e:c.arrive},
     {key:'arrive',s:c.arrive,e:c.launch},
     ...(p.type==='A'||c.peakStart>c.launch?[{key:'warm',s:c.launch,e:c.peakStart}]:[]),
-    {key:'peak',s:c.peakStart,e:c.peakEnd},
+    {key:'peak',s:c.peakStart,e:addDays(c.peakEnd,1)},
   ];
-  for(const seg of segs){if(seg.s<=me&&seg.e>=ms)return seg.key;}
+  for(const seg of segs){if(seg.s<me&&seg.e>ms&&seg.e>seg.s)return seg.key;}
   return null;
 }
 function hasScheduleInMonth(p){return getStageInMonth(p)!==null;}
 function filteredNodes(){let a=[];filteredProducts().forEach(p=>a=a.concat(getProductNodes(p)));return a;}
 
-function renderCatChips(){
-  let h='<span class="lbl">类目筛选：</span>';
-  h+='<span class="cat-chip '+(selectedCats.size===categories.length?'on':'')+'" style="background:'+(selectedCats.size===categories.length?'#2c2c2a':'')+'" data-cat="all"><span class="cdot" style="background:'+(selectedCats.size===categories.length?'#fff':'#888780')+'"></span>全部</span>';
-  categories.forEach(c=>{
-    const on=selectedCats.has(c.id);
-    h+='<span class="cat-chip '+(on?'on':'')+'" style="'+(on?'background:'+c.color+';border-color:'+c.color:'')+'" data-cat="'+c.id+'"><span class="cdot" style="background:'+(on?'#fff':c.color)+'"></span>'+c.name+'</span>';
+function initializeCategoryPreview() {
+  categoryPicker=createCategoryFilter(document.getElementById('cat-filter'),categoryPreviewGroups,selection=>{
+    selectedCategoryCodes=selection;
+    selectedCats=legacyCategoriesForSelection(selection);
+    const view=document.querySelector('[data-view].active').dataset.view;
+    closeDrawer();
+    if(view==='cal')renderCal();
+    if(view==='gantt')renderGantt();
+    if(view==='ops')renderOps();
+    if(view==='weather')renderWeather();
   });
-  h+='<div class="pf-toggle" style="margin-left:auto"><span class="pf-opt '+(productFilter==='all'?'active':'')+'" data-pf="all">全部</span><span class="pf-opt '+(productFilter==='new'?'active':'')+'" data-pf="new">新品</span><span class="pf-opt '+(productFilter==='old'?'active':'')+'" data-pf="old">老品</span></div>';
-  document.getElementById('cat-filter').innerHTML=h;
-  document.querySelectorAll('.cat-chip').forEach(ch=>{
-    ch.onclick=()=>{
-      const id=ch.dataset.cat;
-      if(id==='all'){
-        if(selectedCats.size===categories.length)selectedCats.clear();
-        else selectedCats=new Set(categories.map(c=>c.id));
-      }else{
-        if(selectedCats.has(id))selectedCats.delete(id);
-        else selectedCats.add(id);
-      }
-      onCatsChange();
-    };
-  });
-  document.querySelectorAll('.pf-opt').forEach(o=>{
-    o.onclick=()=>{
-      document.querySelectorAll('.pf-opt').forEach(x=>x.classList.remove('active'));
-      o.classList.add('active');
-      productFilter=o.dataset.pf;
-      monthFilter=null;
-      if(typeof closeDrawer==='function')closeDrawer();
-      renderCal();
-      renderGantt();
-    };
-  });
-}
-
-function onCatsChange(){
-  closeDrawer();
-  renderCatChips();
-  renderCal();
-  renderGantt();
-  renderOps();
-  if(document.getElementById('view-weather').style.display!=='none')renderWeather();
 }
 
 let calYear=TODAY.getFullYear(),calMonth=TODAY.getMonth();
@@ -1459,7 +1529,7 @@ function calStages(p){
     ['ship','海运',c.ship,c.arrive],
     ['arrive','到港上架',c.arrive,c.launch],
     ...(p.type==='A'?[['warm','蓄势',c.launch,c.peakStart]]:c.peakStart>c.launch?[['warm','常态销售',c.launch,c.peakStart]]:[]),
-    ['peak',p.type==='B'?'销售窗口':'旺季',c.peakStart,addDays(c.peakEnd,1)],
+    ['peak',p.candidate?(p.provisional?'试销窗口':'计划销售窗口'):p.type==='B'?'销售窗口':'旺季',c.peakStart,addDays(c.peakEnd,1)],
   ];
 }
 function calDecor(){
@@ -1467,7 +1537,7 @@ function calDecor(){
 }
 function calMarketEvents(){
   const end=calEnd();
-  const refs=showMarketReferences?marketReferences.filter(h=>(!h.scope||h.scope.some(id=>selectedCats.has(id)))&&!referenceConfirmed(h)):[];
+  const refs=showMarketReferences?marketReferences.filter(h=>(!h.scope||h.scope.some(id=>selectedCats.has(id)||[...selectedCategoryCodes].some(code=>code.startsWith(id+'-'))))&&!referenceConfirmed(h)):[];
   return [...holidays,...refs].filter(h=>h.d?h.d>=calStart&&h.d<end:h.dStart<end&&h.dEnd>=calStart).sort((a,b)=>(a.d||a.dStart)-(b.d||b.dStart));
 }
 function calLabelWidth(text){return [...text].reduce((width,ch)=>width+(ch.charCodeAt(0)>255?11:7),0)+8;}
@@ -1484,10 +1554,10 @@ function buildCalStructure(fps){
     else html+='<button type="button" class="cal-season-bar'+(h.reference?' reference':'')+'" data-cal-season-bar="'+i+'" data-cal-event="'+i+'" title="'+h.l+' · '+fmtFull(h.dStart)+'—'+fmtFull(h.dEnd)+(h.reference?' · '+h.detail:'')+'"></button><button type="button" class="cal-season-label'+(h.reference?' reference':'')+'" data-cal-season-label="'+i+'" data-cal-event="'+i+'">'+h.l+'</button>';
   });
   html+='</div></div>';
-  if(!fps.length)html+='<div class="cal-board-empty">当前筛选下无产品排期。可在顶部选择类目或产品类型。</div>';
+  if(!fps.length)html+='<div class="cal-board-empty">当前筛选下暂无已确认的产品排期。新品草案可在运营动作查看。</div>';
   fps.forEach(p=>{
     const cat=catMap[p.catId];
-    html+='<div class="cal-board-row cal-product-row" data-cal-product-row="'+p.id+'"><div class="cal-board-label"><span class="cal-cat-dot" style="background:'+cat.color+'"></span><span class="label-stack"><b>'+p.name+'</b><small><span class="cal-category-tag" style="color:'+cat.color+';border-color:'+cat.color+'">'+cat.name+'</span><span class="cal-route"> · '+(p.shipMode==='west'?'美西':'美东')+'</span></small></span>'+productTypeBadge(p)+'</div><div class="cal-board-track">'+calDecor();
+    html+='<div class="cal-board-row cal-product-row" data-cal-product-row="'+p.id+'"><div class="cal-board-label"><span class="cal-cat-dot" style="background:'+cat.color+'"></span><span class="label-stack">'+(p.candidate?'<button type="button" class="cal-festival-link" data-cal-seasonal="'+p.id+'">'+p.name+'</button>':'<b>'+p.name+'</b>')+'<small><span class="cal-category-tag" style="color:'+cat.color+';border-color:'+cat.color+'">'+productCategoryLabel(p)+'</span><span class="cal-route"> · '+(p.shipMode==='west'?'美西':'美东')+'</span></small></span>'+productTypeBadge(p)+'</div><div class="cal-board-track">'+calDecor();
     calStages(p).forEach(([key,label,s,e],i)=>{const style=stageStyles[key];html+='<div class="cal-stage-bar" data-cal-stage="'+i+'" style="background:'+style.bg+';color:'+style.tx+';border:1px solid '+style.bd+'" title="'+label+' · '+fmtFull(s)+'—'+fmtFull(key==='peak'?subDays(e,1):e)+'">'+label+'</div>';});
     html+='</div></div>';
   });
@@ -1676,7 +1746,7 @@ function renderDetail(){
       const posLabel=node?(node.icon+' '+node.stage+'（节点日）'):(pos.stage+' 第'+pos.dayIdx+'/'+pos.dayTotal+'天');
       html+='<div class="di"><div class="dih"><span class="didot" style="background:'+col+'"></span>'+p.name+'<span class="didate">'+fmt(d)+'</span></div>';
       html+='<div style="margin-bottom:6px;"><span style="display:inline-block;font-size:11px;padding:3px 10px;border-radius:11px;background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB;">当天位置：'+posLabel+'</span></div>';
-      html+='<div class="link-note">'+catMap[p.catId].name+' · '+catMap[p.catId].peak+' · 海运'+(p.shipMode==='west'?'美西35天':'美东45天')+(lnk?(' · '+lnk+'条链接'):'')+'</div>';
+      html+='<div class="link-note">'+productCategoryLabel(p)+' · '+catMap[p.catId].peak+' · 海运'+(p.shipMode==='west'?'美西35天':'美东45天')+(lnk?(' · '+lnk+'条链接'):'')+'</div>';
       if(anchorNode)html+='<div class="anchor-note">倒推锚点：◆'+anchorNode.l+' '+fmtFull(anchorNode.d)+' · 产品计划旺季起点 '+fmtFull(c.peakStart)+'</div>';
       html+=renderMiniGantt(p,d);
       html+='</div>';
@@ -1731,6 +1801,8 @@ function renderMiniGantt(n,refDate){
 }
 
 document.getElementById('cal-board').addEventListener('click',e=>{
+  const festival=e.target.closest('[data-cal-seasonal]');
+  if(festival){openFestivalProduct(products.find(p=>p.id===Number(festival.dataset.calSeasonal)));return;}
   const button=e.target.closest('button');
   if(!button)return;
   if(button.dataset.calQuarter!==undefined){
@@ -2036,9 +2108,15 @@ function renderNewDualLane(p,c){
 }
 
 function renderGantt(){
+  const previousSeason=document.querySelector('#lanes [data-gantt-seasonal]');
+  if(previousSeason)destroyFestivalMount(previousSeason);
   renderGanttLeft();
   renderShipAlert();
-  const fps=filteredProducts();
+  const includeDrafts=document.getElementById('gantt-show-drafts').checked;
+  const fps=filteredProducts({includeDrafts});
+  const draftCount=fps.filter(isScheduleDraft).length;
+  const majorCount=new Set(fps.map(p=>categoryPreviewIndex.get(productCategoryCodes.get(p.id)).group.code)).size;
+  document.getElementById('gantt-schedule-count').textContent=majorCount+' 个大类 · '+(fps.length-draftCount)+' 款执行排期'+(includeDrafts?' · '+draftCount+' 款待确认草案':'');
   if(focusedProductId!==null&&!fps.some(p=>p.id===focusedProductId))focusedProductId=null;
   const focused=fps.find(p=>p.id===focusedProductId)||null;
   ganttFocusedId=focused?.id||null;
@@ -2068,21 +2146,27 @@ function renderGantt(){
   document.getElementById('ghead-months').innerHTML=mh;
 
   const todayX=ganttPct(TODAY);
-  const catsShown=categories.filter(c=>selectedCats.has(c.id));
   let html='';
-  catsShown.forEach(cat=>{
-    const cps=fps.filter(p=>p.catId===cat.id);
+  categoryPreviewGroups.forEach(group=>{
+    const cps=group.children.flatMap(child=>fps.filter(p=>productCategoryCodes.get(p.id)===child.code));
     if(!cps.length)return;
-    html+='<div class="cat-group-row" style="display:flex;"><div class="cat-group-head"><span class="cdot" style="background:'+cat.color+'"></span>'+cat.name+'<span style="color:var(--tx3);font-weight:400">'+cat.peak+'</span></div><div class="cat-group-track">'+ganttMonthFocusBand()+'</div></div>';
+    html+='<div class="cat-group-row" style="display:flex;"><div class="cat-group-head"><span class="cdot" style="background:'+majorColors[group.code]+'"></span>'+group.name+'<span style="color:var(--tx3);font-weight:400">'+cps.length+' 品</span></div><div class="cat-group-track">'+ganttMonthFocusBand()+'</div></div>';
     cps.forEach(p=>{
       const c=p.calc;
-      const productMeta=p.moldType==='new'?'节日倒排 · '+p.anchor+' · '+(p.shipMode==='west'?'美西':'美东'):'最晚上架 '+fmt(c.launch)+' · '+(p.shipMode==='west'?'美西':'美东');
+      const productMeta=p.moldType==='new'?p.anchor+' · '+(p.shipMode==='west'?'美西':'美东')+(p.provisional?' · 试销待验证':''):'最晚上架 '+fmt(c.launch)+' · '+(p.shipMode==='west'?'美西':'美东');
+      const selected=focusedProductId===p.id;
       const dimmed=monthFilter&&!hasScheduleInMonth(p);
-      const stageInM=getStageInMonth(p);
+      const badgeMonth=monthFilter||(selected?{y:TODAY.getFullYear(),m:TODAY.getMonth()}:null);
       let badge='';
-      if(monthFilter){
-        if(stageInM){const ss=stageStyles[stageInM];badge='<span class="month-badge" style="background:'+ss.bg+';color:'+ss.bd+'">'+(monthFilter.m+1)+'月·'+(stageInM==='peak'&&p.type==='B'?'销售窗口':stageInM==='warm'&&p.type==='B'?'常态销售':stageLabels[stageInM])+'</span>';}
-        else{badge='<span class="month-badge" style="background:#f1efe8;color:#888780">'+(monthFilter.m+1)+'月·无排期</span>';}
+      if(badgeMonth){
+        const stage=getStageInMonth(p,badgeMonth);
+        if(stage||monthFilter){
+          const style=stageStyles[stage]||{bg:'#f1efe8',tx:'#626158'};
+          const label=stage==='peak'&&p.type==='B'?'销售窗口':stage==='warm'&&p.type==='B'?'常态销售':stageLabels[stage]||'无排期';
+          badge='<span class="month-badge" title="'+badgeMonth.y+'年'+(badgeMonth.m+1)+'月 · '+label+'" style="background:'+style.bg+';color:'+style.tx+'">'+(badgeMonth.m+1)+'月 · '+label+'</span>';
+        }else{
+          badge='<span class="month-badge month-badge-hint">点选月份查看工序</span>';
+        }
       }
       let blks='';
       blks+=ganttMonthFocusBand();
@@ -2113,16 +2197,17 @@ function renderGantt(){
         alt+=gBlkAlt('ship',c.shipEarliest,c.altArrive);
         alt+=gBlkAlt('arrive',c.altArrive,c.launch);
       }
-      const selected=focusedProductId===p.id;
       const dual=selected&&p.moldType==='new';
       if(dual){blks=ganttMonthFocusBand()+renderNewDualLane(p,c);if(ganttVisible(TODAY))blks+='<div class="today-line" style="left:'+todayX+'%"></div>';}
       const grid='<div class="grid-bg">'+axisMonths.map(m=>'<div style="left:'+m.right+'%"></div>').join('')+'</div>';
       const routeChip=p.moldType==='new'?'<span class="supply-chip '+c.supplyRoute+'" title="计划供货路径，供应商库存与交期仍需确认">'+(c.supplyRoute==='stock'?'现货':'开模')+'</span>':'';
-      html+='<div class="lane'+(dimmed?' dimmed':'')+(monthFilter?' has-badge':'')+(selected?' selected expanded':'')+(dual?' dual-expanded':'')+'" data-pid="'+p.id+'"><div class="pcol"><div class="pname-row"><span class="pname" title="'+p.name+'">'+p.name+'</span>'+productTypeBadge(p)+routeChip+'<span class="expand">'+(selected?'▴':'▾')+'</span></div><span class="ptype">'+productMeta+'</span>'+(badge?badge:'')+(dual?'<div class="dual-exec-labels"><span>最晚执行 · 完整流程</span><span>最早执行 · 至上架</span></div>':'')+'</div><div class="tcol">'+grid+blks+(dual?'':'<div class="bar-alt">'+alt+'</div>')+(selected?ganttZoomButtons(p):'')+'</div></div>';
+      const draft=isScheduleDraft(p);
+      const statusBadge=p.candidate?'<span class="gantt-plan-status '+(draft?'draft':'confirmed')+'">'+(draft?'待确认':'已确认')+'</span>':'';
+      html+='<div class="lane'+(draft?' is-draft':'')+(dimmed?' dimmed':'')+(badge?' has-badge':'')+(selected?' selected expanded':'')+(dual?' dual-expanded':'')+'" data-pid="'+p.id+'"><div class="pcol"><div class="pname-row"><span class="pname" title="'+p.name+'">'+p.name+'</span>'+productTypeBadge(p)+routeChip+'<span class="expand">'+(selected?'▴':'▾')+'</span></div><div class="gantt-product-meta">'+statusBadge+'<span class="ptype category-breadcrumb" title="'+productCategoryLabel(p)+' · '+productMeta+'">'+productCategoryLabel(p,false)+' · '+productMeta+'</span></div>'+(badge?badge:'')+(dual?'<div class="dual-exec-labels"><span>最晚执行 · 完整流程</span><span>最早执行 · 至上架</span></div>':'')+'</div><div class="tcol">'+grid+blks+(dual?'':'<div class="bar-alt">'+alt+'</div>')+(selected?ganttZoomButtons(p):'')+'</div></div>';
       if(selected)html+=renderProductTrend(p);
     });
   });
-  if(!html)html='<div style="padding:30px;text-align:center;color:var(--tx3);font-size:12px;">请至少选择一个类目</div>';
+  if(!html)html='<div style="padding:30px;text-align:center;color:var(--tx3);font-size:12px;">'+(selectedCategoryCodes.size?(includeDrafts?'当前类目暂无产品排期。':'当前类目暂无已确认排期，可勾选「显示待确认草案」。'):'请先在顶部选择大类或小类')+'</div>';
   html+='<div class="gantt-filler"><div class="pcol">'+(fps.length?'当前筛选产品已全部展示':'')+'</div><div class="tcol"><div class="grid-bg">'+axisMonths.map(m=>'<div style="left:'+m.right+'%"></div>').join('')+'</div>'+ganttMonthFocusBand()+'</div></div>';
   document.getElementById('lanes').innerHTML=html;
   document.querySelectorAll('#ghead-months .month-cell').forEach(el=>{
@@ -2148,10 +2233,12 @@ function renderGantt(){
     };
   });
   document.querySelectorAll('#lanes [data-supply-route]').forEach(button=>{
-    button.onclick=()=>saveSupplyRoute(products.find(p=>p.id===Number(button.dataset.pid)),button.dataset.supplyRoute);
+    button.onclick=()=>changeSupplyRoute(products.find(p=>p.id===Number(button.dataset.pid)),button.dataset.supplyRoute);
   });
   const close=document.querySelector('#lanes .trend-close');
   if(close)close.onclick=()=>{focusedProductId=null;renderGantt();};
+  const season=document.querySelector('#lanes [data-gantt-seasonal]');
+  if(season)mountFestival(season,products.find(p=>p.id===Number(season.dataset.ganttSeasonal)));
   const replan=document.querySelector('#lanes .trend-replan');
   if(replan)replan.onclick=()=>openScheduleModal(products.find(p=>p.id===Number(replan.dataset.pid)));
   window.TrendManager?.decorateGantt();
@@ -2159,50 +2246,14 @@ function renderGantt(){
   settleFit();
 }
 function renderProductTrend(p){
-  const cat=catMap[p.catId],c=p.calc;
-  const {values,imported}=resolveProductScheduleTrend(p);
-  const W=1000,H=185,T=17,B=30,PH=H-T-B;
-  const px=d=>ganttPct(d)*W/100,py=v=>T+(100-v)*PH/100;
-  const axisMonths=ganttMonthCells();
-  const trendAt=m=>values[m.d.getMonth()];
-  const trendX=axisMonths.map(m=>(m.left+m.right)*W/200);
-  const trendY=axisMonths.map(m=>py(trendAt(m)));
-  const trendSlopes=trendX.slice(1).map((x,i)=>(trendY[i+1]-trendY[i])/(x-trendX[i]));
-  const tangent=trendY.map((_,i)=>i===0?trendSlopes[0]:i===trendY.length-1?trendSlopes.at(-1):trendSlopes[i-1]*trendSlopes[i]<=0?0:2*trendSlopes[i-1]*trendSlopes[i]/(trendSlopes[i-1]+trendSlopes[i]));
-  let path=trendX.length?'M'+(axisMonths[0].left*W/100)+' '+trendY[0]+' L'+trendX[0]+' '+trendY[0]:'';
-  for(let i=0;i<trendX.length-1;i++){
-    const dx=trendX[i+1]-trendX[i];
-    path+=' C'+(trendX[i]+dx/3)+' '+(trendY[i]+tangent[i]*dx/3)+' '+(trendX[i+1]-dx/3)+' '+(trendY[i+1]-tangent[i+1]*dx/3)+' '+trendX[i+1]+' '+trendY[i+1];
-  }
-  if(trendX.length)path+=' L'+(axisMonths.at(-1).right*W/100)+' '+trendY.at(-1);
-  const grid=[0,50,100].map(v=>'<line x1="0" x2="'+W+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#e6e4dc"/>').join('')+axisMonths.map(m=>'<line x1="'+px(m.d)+'" x2="'+px(m.d)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#e6e4dc" opacity=".55"/>').join('');
-  const ticks=axisMonths.map((m,i)=>i%2===0?'<text x="'+((m.left+m.right)*W/200)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>':'').join('');
-  const monthHits=axisMonths.map(m=>'<rect x="'+(m.left*W/100)+'" y="'+T+'" width="'+((m.right-m.left)*W/100)+'" height="'+PH+'" fill="transparent"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 类目趋势相对值 '+trendAt(m)+'/100</title></rect>').join('');
-  let monthBand='';
-  if(monthFilter){
-    const ms=new Date(monthFilter.y,monthFilter.m,1),me=new Date(monthFilter.y,monthFilter.m+1,1);
-    monthBand='<rect x="'+px(ms)+'" y="'+T+'" width="'+(px(me)-px(ms))+'" height="'+PH+'" fill="#D38A25" opacity=".14"/>';
-  }
-  const peakX=px(c.peakStart),peakW=Math.max(0,px(addDays(c.peakEnd,1))-peakX);
-  const productBand='<rect x="'+peakX+'" y="'+T+'" width="'+peakW+'" height="'+PH+'" fill="#F0997B" opacity=".16"/>';
-  const suggestion=p.moldType==='reorder'?getOldSalesSuggestion(p,imported?.values):null;
-  const suggestionBand=suggestion?axisMonths.filter(m=>{
-    if(!suggestion.months.includes(m.d.getMonth()+1))return false;
-    const y=c.launch.getFullYear(),mo=m.d.getMonth()+1;
-    const targetYear=suggestion.wrap?(c.launch.getMonth()<3&&mo>=10?y-1:c.launch.getMonth()>=9&&mo<=3?y+1:y):y;
-    return m.d.getFullYear()===targetYear;
-  }).map(m=>{
-    const next=new Date(m.d.getFullYear(),m.d.getMonth()+1,1);
-    return '<rect x="'+px(m.d)+'" y="'+T+'" width="'+Math.max(0,px(next)-px(m.d))+'" height="'+PH+'" fill="#639922" opacity=".13"/>';
-  }).join(''):'';
-  const today=TODAY>=ganttAxisStart&&TODAY<ganttAxisEnd?'<line x1="'+px(TODAY)+'" x2="'+px(TODAY)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#E24B4A" stroke-width="1.5"/><text x="'+(px(TODAY)+3)+'" y="'+(T+11)+'" fill="#E24B4A" font-size="10">今日</text>':'';
-  const source=productScheduleTrendLabel(imported);
-  const note=p.type==='B'?'老品销售窗口来自计划字段，不能认定为产品实际旺季。':'产品窗口依据节日锚点和计划日期填写，未由流量曲线自动计算。';
-  const recommendation=suggestion?'<div><b>建议重点销售期：'+suggestion.label+'</b> · '+suggestion.basis+' · 待产品数据验证。原计划窗口及补货排期保持不变。</div>':'';
-  const routeBar=p.moldType==='new'?'<div class="supply-route-bar"><strong>新品供货路径</strong>'+[['mold','需开模生产'],['stock','供应商现货']].map(([key,label])=>'<button type="button" class="route-button '+key+'" data-supply-route="'+key+'" data-pid="'+p.id+'" aria-pressed="'+(c.supplyRoute===key)+'">'+label+'</button>').join('')+'<span>计划路径 · 两条路线共用7天市场调研；供应商库存与交期待确认</span><em class="route-status" role="status"></em></div>':'';
-  const managerNote=window.TrendManager?.describeScheduleTrend(imported)||'类目参考趋势；产品排期单独维护。';
-  const scale='<div class="trend-chart-scale"><span style="top:'+py(100)/H*100+'%">100</span><span style="top:'+py(50)/H*100+'%">50</span><span style="top:'+py(0)/H*100+'%">0</span></div>';
-  return '<div class="trend-detail">'+routeBar+'<div class="trend-head"><span>'+p.name+' · 流量趋势与计划窗口</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">调整排期</button><button type="button" class="trend-close">关闭 ×</button></div></div><div class="trend-sub">'+cat.name+' · '+source+' · 相对值 0–100 · '+(monthFilter?'所选 '+monthFilter.y+'年'+(monthFilter.m+1)+'月':'未选择月份')+'</div><div class="trend-chart-row">'+scale+'<div class="trend-chart-track"><svg role="img" aria-label="'+cat.name+'趋势、产品计划窗口、'+(suggestion?'建议重点销售月份、':'')+'所选月份和美国市场今日标记" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grid+suggestionBand+productBand+monthBand+'<path d="'+path+'" fill="none" stroke="'+cat.color+'" stroke-width="2.2"/>'+monthHits+today+ticks+'</svg></div></div><div class="trend-legend">— 类目趋势相对值　'+(suggestion?'<span style="color:#3B6D11">▨ 建议重点销售月</span>　':'')+'<span style="color:#A86611">▨ 所选月份</span>　<span style="color:#E24B4A">│ '+(marketZone==='east'?'美东':'美西')+'今日 '+fmtFull(TODAY)+'</span>　<span style="color:#993C1D">▨ '+(p.type==='B'?'补货':'旺季')+'计划窗口</span></div><div class="trend-note">'+recommendation+note+' '+managerNote+'</div></div>';
+  const c=p.calc;
+  const draft=isScheduleDraft(p);
+  const routeBar=p.moldType==='new'?'<div class="supply-route-bar"><strong>新品供货路径</strong>'+[['mold','需开模生产'],['stock','供应商现货']].map(([key,label])=>'<button type="button" class="route-button '+key+'" data-supply-route="'+key+'" data-pid="'+p.id+'" aria-pressed="'+(c.supplyRoute===key)+'">'+label+'</button>').join('')+'<span>'+(draft?'草案试算 · 确认排期后采用该路径':'计划路径 · 供应商库存与交期待确认')+' · 两条路线共用 7 天市场调研</span><em class="route-status" role="status"></em></div>':'';
+  const status=p.candidate?(draft?'排期草案 · 待确认':'已确认排期'):'老品 · 补货排期';
+  const action=draft?'预览并确认排期':'调整排期';
+  const basis=p.candidate?(draft?p.anchor:confirmedSeasonLabel(p)):'补货窗口';
+  const heading='<div class="trend-head"><span>'+p.name+' · '+status+'</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">'+action+'</button><button type="button" class="trend-close">关闭 ×</button></div></div>';
+  return '<div class="trend-detail">'+routeBar+heading+'<div class="trend-sub">'+basis+' · 销售至 '+fmtFull(c.peakEnd)+'</div><div data-gantt-seasonal="'+p.id+'"></div></div>';
 }
 
 let scheduleRevision=0;
@@ -2210,6 +2261,9 @@ let scheduleApiReady=false;
 let scheduleProduct=null;
 let scheduleSaving=false;
 let scheduleTrendSource='preset';
+let adoptedSeason=null;
+const scheduleSeasonal=document.getElementById('sw-seasonal');
+const scheduleMajorReference=document.getElementById('sw-major-reference');
 const scheduleOverlay=document.getElementById('schedule-overlay');
 const scheduleFields={launch:document.getElementById('schedule-launch'),moldMin:document.getElementById('schedule-mold-min'),moldMax:document.getElementById('schedule-mold-max'),shipWindow:document.getElementById('schedule-ship-window'),arrivalBuffer:document.getElementById('schedule-buffer'),salesStart:document.getElementById('schedule-sales-start'),salesEnd:document.getElementById('schedule-sales-end')};
 const scheduleSwitches={mold:document.getElementById('schedule-mold-on'),ship:document.getElementById('schedule-ship-on'),buffer:document.getElementById('schedule-buffer-on')};
@@ -2230,18 +2284,31 @@ async function loadScheduleOverrides(){
     scheduleApiReady=true;
     if(saved.revision===scheduleRevision)return;
     scheduleRevision=saved.revision;
-    products.forEach(p=>{p.scheduleOverride=saved.schedules[String(p.id)]||null;p.calc=calcBackward(p);});
+    products.forEach(p=>{
+      p.scheduleOverride=saved.schedules[String(p.id)]||null;
+      if(p.scheduleOverride)delete p.previewSupplyRoute;
+      p.calc=calcBackward(p);
+    });
     refreshScheduleViews();
   }catch(e){scheduleApiReady=false;}
 }
-async function saveSupplyRoute(p,route){
+async function changeSupplyRoute(p,route){
   if(!p||p.moldType!=='new'||!['stock','mold'].includes(route)||p.calc.supplyRoute===route)return;
+  if(isScheduleDraft(p)){
+    p.previewSupplyRoute=route;
+    p.calc=calcBackward(p);
+    resetFitState();
+    renderGantt();
+    document.querySelector('#lanes [data-supply-route="'+route+'"]')?.focus({preventScroll:true});
+    return;
+  }
   const status=document.querySelector('#lanes .route-status');
   if(!scheduleApiReady){if(status)status.textContent='排期保存服务未连接，请刷新后重试';return;}
   if(status)status.textContent='正在保存并重算…';
   try{
     const options={...getScheduleOptions(p),supplyRoute:route};
     if(p.scheduleOverride?.trendVersion)options.trendVersion=p.scheduleOverride.trendVersion;
+    if(p.scheduleOverride?.seasonalBasis)options.seasonalBasis=p.scheduleOverride.seasonalBasis;
     const response=await fetch('/api/schedules/'+p.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseRevision:scheduleRevision,options})});
     const saved=await response.json();
     if(!response.ok)throw new Error(response.status===409?'排期已被其他浏览器修改，请刷新后重试':saved.error||'保存失败');
@@ -2251,29 +2318,35 @@ async function saveSupplyRoute(p,route){
     refreshScheduleViews();
   }catch(error){if(status)status.textContent=error.message;}
 }
-function openScheduleModal(p){
+function openScheduleModal(p,proposed=null){
   if(!p)return;
   scheduleProduct=p;
   scheduleTrendSource=defaultProductScheduleTrendSource(p);
+  adoptedSeason=proposed?.method==='trend'?{
+    launch:proposed.targetLaunch,source:festivalSelection(p).current?.key,params:{...SCHED_DEF},
+  }:null;
+  scheduleMajorReference.open=false;
+  document.getElementById('sw-source-tools').open=false;
+  drawScheduleMajorReference(null);
   SCHED_ST.progress='未启动';
   const base=getScheduleOptions(p,null),current=getScheduleOptions(p);
   document.getElementById('schedule-title').textContent='调整排期 · '+p.name;
-  scheduleFields.launch.value=current.targetLaunch;
+  scheduleFields.launch.value=proposed?.targetLaunch||current.targetLaunch;
   scheduleFields.moldMin.value=current.moldMin;
   scheduleFields.moldMax.value=current.moldMax;
   scheduleFields.shipWindow.value=current.shipWindow;
   scheduleFields.arrivalBuffer.value=current.arrivalBuffer;
-  scheduleFields.salesStart.value=current.salesStart;
+  scheduleFields.salesStart.value=proposed?.salesStart||current.salesStart;
   scheduleFields.salesEnd.value=current.salesEnd;
   schedulePreviousLaunch=current.targetLaunch;
   scheduleSwitches.mold.checked=p.moldType==='new'&&current.supplyRoute==='mold'&&(current.moldMin!==base.moldMin||current.moldMax!==base.moldMax);
   scheduleSwitches.ship.checked=current.shipWindow!==base.shipWindow;
   scheduleSwitches.buffer.checked=current.arrivalBuffer!==base.arrivalBuffer;
   document.getElementById('schedule-mold-field').style.display=p.moldType==='new'&&current.supplyRoute==='mold'?'':'none';
-  document.getElementById('schedule-sales-field').style.display=p.moldType==='reorder'?'':'none';
+  document.getElementById('schedule-sales-field').style.display=p.candidate||p.moldType==='reorder'?'':'none';
   document.getElementById('schedule-restore').style.display=p.scheduleOverride?'':'none';
   document.getElementById('schedule-progress').innerHTML=schedProgressOptions(schedFormOf(p,current)).map(function(label){return '<option>'+label+'</option>';}).join('');
-  document.getElementById('schedule-save-status').textContent=scheduleApiReady?'预览不会修改看板':'仅可预览：排期保存服务未连接';
+  document.getElementById('schedule-save-status').textContent=scheduleApiReady?(p.candidate?'确认后同步到产品时间轴和排期日历。':'预览不会修改看板'):'仅可预览：排期保存服务未连接';
   scheduleOverlay.classList.add('show');
   renderSchedulePreview();
   scheduleFields.launch.focus();
@@ -2288,12 +2361,11 @@ function resolveProductScheduleTrend(p,source=defaultProductScheduleTrendSource(
   const imported=source==='imported'?getScheduleImport(p):null;
   return{values:imported?.values||catMap[p.catId].trend,imported};
 }
-function productScheduleTrendLabel(imported){
-  return imported?imported.label+' '+imported.version:'预设类目趋势';
-}
 function closeScheduleModal(){
   if(scheduleSaving)return;
   scheduleOverlay.classList.remove('show');
+  destroyFestivalMount(scheduleSeasonal);
+  drawScheduleMajorReference(null);
   scheduleProduct=null;
 }
 function readScheduleDraft(){
@@ -2305,10 +2377,32 @@ function readScheduleDraft(){
     moldMax:p.moldType==='new'&&getScheduleOptions(p).supplyRoute==='mold'&&scheduleSwitches.mold.checked?Number(scheduleFields.moldMax.value):base.moldMax,
     shipWindow:scheduleSwitches.ship.checked?Number(scheduleFields.shipWindow.value):base.shipWindow,
     arrivalBuffer:scheduleSwitches.buffer.checked?Number(scheduleFields.arrivalBuffer.value):base.arrivalBuffer,
-    salesStart:p.moldType==='reorder'?scheduleFields.salesStart.value:base.salesStart,
-    salesEnd:p.moldType==='reorder'?scheduleFields.salesEnd.value:base.salesEnd,
+    salesStart:p.candidate||p.moldType==='reorder'?scheduleFields.salesStart.value:base.salesStart,
+    salesEnd:p.candidate||p.moldType==='reorder'?scheduleFields.salesEnd.value:base.salesEnd,
   };
 }
+
+function scheduleSeasonalBasis(p,opts){
+  const {config,current}=festivalSelection(p),previous=p.scheduleOverride?.seasonalBasis;
+  const saved=getScheduleOptions(p);
+  const sameWindow=opts.targetLaunch===saved.targetLaunch&&opts.salesStart===saved.salesStart&&opts.salesEnd===saved.salesEnd;
+  const matchingAdoption=adoptedSeason?.launch===opts.targetLaunch&&adoptedSeason?.source===current?.key;
+  if(!matchingAdoption&&sameWindow&&previous?.anchor===p.anchor)return previous;
+  const alignment=festivalPlanningDate(config,p,parsePlanDate(opts.salesStart));
+  const method=matchingAdoption?'trend':
+    opts.targetLaunch===p.targetLaunch&&opts.salesStart===p.peakStart&&opts.salesEnd===p.peakEnd?(p.trendBasis?'category':'anchor'):'manual';
+  return {anchor:p.anchor,date:planDateString(alignment),source:current?.key||'pending',method,
+    ...(current?{version:current.version,from:current.values[0][0],to:current.values.at(-1)[0]}:{}),
+    ...(matchingAdoption?{threshold:adoptedSeason.params.N,preheat:adoptedSeason.params.P}:{}),
+  };
+}
+
+function confirmedSeasonLabel(p){
+  const basis=p.scheduleOverride?.seasonalBasis;
+  if(!basis)return '排期锚点 '+p.anchor;
+  return {trend:'按历史起量倒排',anchor:'按档期倒排',category:'按大类趋势倒排',manual:'人工调整日期'}[basis.method];
+}
+
 function validateScheduleDraft(p,opts){
   const validDate=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&planDateString(parsePlanDate(s))===s;
   if(![opts.targetLaunch,opts.salesStart,opts.salesEnd].every(validDate))return'请填写有效的上架日和销售窗口日期。';
@@ -2332,10 +2426,17 @@ function renderScheduleComparison(p,original,draft){
   const milestone=(label,a,b)=>'<div><b>'+label+'</b>原 '+fmt(a)+' → <em>'+fmt(b)+'</em></div>';
   document.getElementById('schedule-milestones').innerHTML=(p.moldType==='new'?original.supplyRoute==='stock'?milestone('最晚下单',original.prodRealStart,draft.prodRealStart):milestone('最晚开模',original.moldStart,draft.moldStart):milestone('补货确认',original.prodRealStart,draft.prodRealStart))+milestone('最早发货',original.shipEarliest,draft.shipEarliest)+milestone('最晚发货',original.ship,draft.ship)+milestone('到港',original.arrive,draft.arrive)+milestone('最晚上架',original.launch,draft.launch)+milestone(p.type==='A'?'旺季开始':'销售窗口开始',original.peakStart,draft.peakStart);
 }
+function unchangedSchedule(p,opts){
+  if(p.candidate&&(!p.scheduleOverride||!p.scheduleOverride.seasonalBasis))return false;
+  if(JSON.stringify(opts)!==JSON.stringify(getScheduleOptions(p)))return false;
+  return !p.candidate||JSON.stringify(scheduleSeasonalBasis(p,opts))===JSON.stringify(p.scheduleOverride.seasonalBasis);
+}
 function renderSchedulePreview(){
   if(!scheduleProduct)return;
   const p=scheduleProduct,base=getScheduleOptions(p,null);
-  const imported=getScheduleImport(p);
+  const imported=p.candidate?null:getScheduleImport(p);
+  document.getElementById('sw-source-tools').hidden=p.candidate||(!imported&&!p.scheduleOverride?.trendVersion);
+  scheduleMajorReference.hidden=!festivalSelection(p).current;
   const usesPreset=!imported||scheduleTrendSource==='preset';
   document.querySelectorAll('#sw-trend-source button').forEach(button=>{
     const preset=button.dataset.trendSource==='preset';
@@ -2346,22 +2447,32 @@ function renderSchedulePreview(){
   });
   const savedVersion=p.scheduleOverride?.trendVersion;
   const update=document.getElementById('sw-trend-update');
-  let notice='';
-  if(savedVersion&&!imported)notice='当前排期依据 '+savedVersion+'。暂时无法读取导入趋势，使用预设曲线推演。';
-  else if(savedVersion&&savedVersion!==imported.version)notice='当前排期依据 '+savedVersion+'，最新导入趋势为 '+imported.version+'。可重新推演，已保存排期保持原样。';
+  let notice=p.candidate&&p.scheduleOverride?confirmedSeasonLabel(p):'';
+  if(!p.candidate&&savedVersion&&!imported)notice='当前排期依据 '+savedVersion+'。暂时无法读取导入趋势，使用预设曲线推演。';
+  else if(!p.candidate&&savedVersion&&savedVersion!==imported?.version)notice='当前排期依据 '+savedVersion+'，最新导入趋势为 '+imported.version+'。可重新推演，已保存排期保持原样。';
   update.textContent=notice;
   update.hidden=!notice;
   scheduleFields.moldMin.disabled=scheduleFields.moldMax.disabled=!scheduleSwitches.mold.checked||p.moldType!=='new'||getScheduleOptions(p).supplyRoute!=='mold';
   scheduleFields.shipWindow.disabled=!scheduleSwitches.ship.checked;
   scheduleFields.arrivalBuffer.disabled=!scheduleSwitches.buffer.checked;
   const opts=readScheduleDraft(),error=validateScheduleDraft(p,opts),errorBox=document.getElementById('schedule-error'),apply=document.getElementById('schedule-apply');
+  const launch=parsePlanDate(opts.targetLaunch||base.targetLaunch);
+  const salesStart=parsePlanDate(opts.salesStart||base.salesStart);
+  const source=scheduleTrendSource,threshold=SCHED_ST.N,preheat=SCHED_ST.P;
+  const mounted=festivalMounts.get(scheduleSeasonal);
+  if(mounted?.p!==p||+mounted.options.launch!==+launch||+mounted.options.salesStart!==+salesStart||
+    mounted.options.source!==source||mounted.options.threshold!==threshold||mounted.options.preheat!==preheat){
+    mountFestival(scheduleSeasonal,p,{launch,salesStart,source,threshold,preheat});
+  }
   let warning='';
   if(!error){try{const c=calcBackward(p,opts);if(c.scheduleStart<AXIS_START||c.peakEnd>AXIS_END)warning='提醒：调整后排期部分超出看板时间轴显示范围，甘特图边缘可能截断，不影响保存采用。';renderScheduleComparison(p,p.calc,c);}catch(e){}}
-  if(!error){try{renderWindowJudgment(p,opts);}catch(e){const w=document.getElementById('sw-svg');if(w)w.innerHTML='';}}
+  if(!error)renderWindowJudgment(p,opts);
   errorBox.classList.toggle('bad',!!error);
   errorBox.classList.toggle('warn',!error&&!!warning);
   errorBox.textContent=error||warning||'整条排期已按当前参数重算；下方淡色原方案仅供对照。';
-  apply.disabled=!!error||!scheduleApiReady||scheduleSaving||JSON.stringify(opts)===JSON.stringify(getScheduleOptions(p));
+  apply.textContent=p.candidate?'确认并同步排期':'采用调整方案';
+  document.getElementById('schedule-restore').textContent=p.candidate?'撤回已确认排期':'清除已保存调整';
+  apply.disabled=!!error||!scheduleApiReady||scheduleSaving||Boolean(unchangedSchedule(p,opts));
   if(!error&&opts.targetLaunch!==base.targetLaunch&&p.type==='A'&&opts.salesStart===base.salesStart&&opts.targetLaunch>opts.salesStart)errorBox.textContent='目标上架晚于旺季开始，请先调整目标日期。';
 }
 async function persistSchedule(method,options){
@@ -2374,13 +2485,16 @@ async function persistSchedule(method,options){
     if(!response.ok)throw new Error(response.status===409?'其他浏览器已修改排期。请关闭弹窗并刷新页面后重试。':saved.error||'保存失败');
     scheduleRevision=saved.revision;
     p.scheduleOverride=saved.schedules[String(p.id)]||null;
+    delete p.previewSupplyRoute;
     p.calc=calcBackward(p);
-    scheduleOverlay.classList.remove('show');scheduleProduct=null;
+    scheduleSaving=false;
+    closeScheduleModal();
     refreshScheduleViews();
   }catch(e){status.textContent=e.message;}
   finally{scheduleSaving=false;renderSchedulePreview();}
 }
 document.getElementById('schedule-close').onclick=closeScheduleModal;
+scheduleMajorReference.addEventListener('toggle',()=>drawScheduleMajorReference(scheduleProduct));
 scheduleOverlay.onclick=e=>{if(e.target===scheduleOverlay)closeScheduleModal();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scheduleOverlay.classList.contains('show'))closeScheduleModal();});
 Object.values(scheduleFields).forEach(field=>field.addEventListener('input',()=>{
@@ -2397,8 +2511,9 @@ document.getElementById('schedule-apply').onclick=()=>{
   const p=scheduleProduct;
   if(!p)return;
   const opts=readScheduleDraft();
-  if(validateScheduleDraft(p,opts)||JSON.stringify(opts)===JSON.stringify(getScheduleOptions(p)))return;
-  if(scheduleTrendSource==='imported'){
+  if(validateScheduleDraft(p,opts)||unchangedSchedule(p,opts))return;
+  if(p.candidate)opts.seasonalBasis=scheduleSeasonalBasis(p,opts);
+  else if(scheduleTrendSource==='imported'){
     const imported=getScheduleImport(p);
     if(imported)opts.trendVersion=imported.version;
   }
@@ -2487,12 +2602,19 @@ function schedCompute(p,opts,st){
   const base=getScheduleOptions(p,null);
   const D=parsePlanDate(opts.targetLaunch);
   const {values:shape,imported}=resolveProductScheduleTrend(p,scheduleTrendSource);
-  if(!shape||shape.some(function(v){return v==null||!isFinite(v);}))throw new Error('趋势数据缺失');
-  const a=p.catId==='snorkel'?schedAnalyzeDual(shape,st.N):schedAnalyze(shape,st.N);
-  const tMax=Math.min(a.ramp*10,30),Tv=Math.min(st.T,tMax);
+  const season=p.candidate&&!p.trendBasis?festivalSelection(p):null;
+  const weekly=season?.current?festivalRiseSuggestion(season.config,season.current,p,parsePlanDate(opts.salesStart),st):null;
+  const observed=shape.filter(value=>value!==null&&Number.isFinite(value));
+  const max=Math.max(0,...observed);
+  const a=season
+    ? {inf:null,flat:false,reason:season.current?(season.current.planningReason||'当前周度来源的关键周覆盖不足'):'该档期暂无商品周度数据'}
+    : observed.length!==12
+      ? {inf:null,ramp:0,max,pk:shape.indexOf(max),th:max*st.N/100,flat:false,reason:'公开样本缺月'}
+      : p.catId==='snorkel'?schedAnalyzeDual(shape,st.N):schedAnalyze(shape,st.N);
+  const tMax=season?(weekly?.tMax??0):Math.min(a.ramp*10,30),Tv=Math.min(st.T,tMax);
   // 年份落点：以计划季节（原定销售起点−60 天）为参照，不依赖原定日——防循环
   const refDate=subDays(parsePlanDate(base.salesStart),60);
-  let infD=null;
+  let infD=weekly?.entry||null;
   if(a.inf!==null)[D.getFullYear()-1,D.getFullYear(),D.getFullYear()+1].forEach(function(y){
     const cand=new Date(y,a.inf,1);
     if(!infD||Math.abs(cand-refDate)<Math.abs(infD-refDate))infD=cand;
@@ -2500,7 +2622,7 @@ function schedCompute(p,opts,st){
   const earliest=infD?subDays(infD,st.P):null,latest=infD?addDays(infD,Tv):null;
   const L=schedChain(p,opts,st.sea);
   const scOrder=addDays(WORK_TODAY,L.order),scFull=addDays(WORK_TODAY,L.critical);
-  const result={p:p,plan:calcBackward(p,opts),a:a,shape:shape,imported,infYear:infD?infD.getFullYear():null,tMax:tMax,Tv:Tv,infD:infD,earliest:earliest,latest:latest,scOrder:scOrder,scFull:scFull,L:L,D:D,cat:cat,st:st};
+  const result={p:p,plan:calcBackward(p,opts),a:a,shape:shape,imported,infYear:infD?infD.getFullYear():null,tMax:tMax,Tv:Tv,infD:infD,earliest:earliest,latest:latest,scOrder:scOrder,scFull:scFull,L:L,D:D,cat:cat,st:st,season,weekly};
   result.scReady=addDays(WORK_TODAY,schedRemaining(result,st.progress||'未启动'));
   if(a.early){
     const earlyYear=infD&&a.early.inf!==null?infD.getFullYear()-(a.early.inf>a.inf?1:0):null;
@@ -2513,6 +2635,7 @@ function schedCompute(p,opts,st){
   return result;
 }
 function schedVerdictOf(c){
+  if(c.season&&!c.infD)return{cls:'warn',short:'按市场档期',text:c.a.reason+'，需核对目标日期。'};
   if(!c.infD)return{cls:'warn',short:'需人工选销售窗口',text:'该趋势'+c.a.reason+'，无法可靠确定单一起势月；不自动生成建议最早/最晚上架日。请结合产品销售记录或已确认活动人工确定目标日。按所选进度推演，供应链最早可上架 '+fmtFull(c.scReady)+'。'};
   const overLatest=daysBetween(c.latest,c.D);
   const overEarly=daysBetween(c.D,c.earliest);
@@ -2543,33 +2666,9 @@ function schedVerdictOf(c){
   return{cls:preheatGap?'warn':'ok',short:preheatGap?'窗口内·预热不足':'窗口内·预热充足',
     text:'目标最晚上架日 '+fmtFull(c.D)+' 落在建议窗口 '+fmtFull(c.earliest)+' – '+fmtFull(c.latest)+' 内（距最晚还有 '+margin+' 天）；'+preheatNote+'建议最早上架日 = 起势 − 预热。若今天从零启动，供应链最早可上架 '+fmtFull(supplyEarliest)+'，需单独核对能否赶上建议窗口。'+warnFlat};
 }
-function schedTrendSvgOf(c){
-  const W=900,H=document.querySelector('.sw-advanced').open?345:285,L=52,R=42,T=22,B=42,PW=W-L-R,PH=H-T-B;
-  const px=d=>L+pct(d)*PW/100,py=v=>T+(100-v)*PH/100;
-  const svg=['<svg viewBox="0 0 '+W+' '+H+'" role="img"><title>'+c.p.name+'流量趋势与计划窗口</title><desc>按弹窗所选趋势显示跨年曲线、阈值、起势和建议上架窗口。</desc>'];
-  [0,50,100].forEach(v=>svg.push('<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#E6E4DC"/><text x="39" y="'+(py(v)+4)+'" text-anchor="end" fill="#888780" font-size="11">'+v+'</text>'));
-  const band=(start,end,fill,opacity)=>{const x=px(start);svg.push('<rect x="'+x.toFixed(1)+'" y="'+T+'" width="'+Math.max(0,px(end)-x).toFixed(1)+'" height="'+PH+'" fill="'+fill+'" opacity="'+opacity+'"/>');};
-  band(c.plan.peakStart,c.plan.peakEnd,'#F0997B','.16');
-  if(monthFilter)band(new Date(monthFilter.y,monthFilter.m,1),new Date(monthFilter.y,monthFilter.m+1,1),'#D38A25','.14');
-  if(c.early?.earliest)band(c.early.earliest,addDays(c.early.latest,1),'#85B7EB','.22');
-  if(c.earliest)band(c.earliest,addDays(c.latest,1),'#639922','.18');
-  const gate=c.a.dual?c.a.gate:c.a.th;
-  svg.push('<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(gate)+'" y2="'+py(gate)+'" stroke="#B58559" stroke-dasharray="4 3"/>');
-  if(c.a.dual)svg.push('<text x="'+(W-R-3)+'" y="'+(py(gate)-5)+'" text-anchor="end" fill="#854F0B" font-size="10">主窗口有效门槛 '+gate.toFixed(1)+'</text>');
-  if(c.infD)svg.push('<line x1="'+px(c.infD).toFixed(1)+'" x2="'+px(c.infD).toFixed(1)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#B58559" stroke-dasharray="4 3"/>');
-  if(c.a.dual&&c.infYear){const clear=new Date(c.infYear,8,1);svg.push('<line x1="'+px(clear).toFixed(1)+'" x2="'+px(clear).toFixed(1)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#639922" stroke-dasharray="4 4"/><text x="'+(px(clear)+3).toFixed(1)+'" y="'+(T+11)+'" fill="#3B6D11" font-size="10">9月控库存</text>');}
-  const points=monthList.map(m=>px(m.d).toFixed(1)+','+py(c.shape[m.d.getMonth()]).toFixed(1)).join(' ');
-  svg.push('<polyline points="'+points+'" fill="none" stroke="'+c.cat.color+'" stroke-width="3"/>');
-  monthList.forEach(m=>{const v=c.shape[m.d.getMonth()];svg.push('<circle cx="'+px(m.d).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="3.5" fill="'+c.cat.color+'"><title>'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+' · 趋势相对值 '+v+'/100</title></circle>');});
-  if(TODAY>=AXIS_START&&TODAY<=AXIS_END)svg.push('<line x1="'+px(TODAY).toFixed(1)+'" x2="'+px(TODAY).toFixed(1)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="#E24B4A" stroke-width="1.5"/><text x="'+(px(TODAY)+3).toFixed(1)+'" y="'+(T+11)+'" fill="#E24B4A" font-size="10">今日</text>');
-  monthList.forEach((m,i)=>{if(i%2===0)svg.push('<text x="'+px(m.d).toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle" fill="#888780" font-size="10">'+m.d.getFullYear()+'/'+(m.d.getMonth()+1)+'</text>');});
-  svg.push('</svg>');
-  return svg.join('');
-}
 function renderDualScheduleWindow(c){
   const box=document.getElementById('sw-dual');
   box.classList.toggle('show',!!c.a.dual);
-  document.getElementById('sw-early-legend').style.display=c.early?.date?'':'none';
   if(!c.a.dual){box.innerHTML='';return;}
   const e=c.early,earlyReady=!!e?.latest&&c.scReady<=e.latest;
   const mainReady=!!c.latest&&c.scReady<=c.latest;
@@ -2584,41 +2683,44 @@ function renderDualScheduleWindow(c){
     '<div class="sw-dual-note">有效门槛取全局阈值与（谷底＋10%波幅）的较高值。9月后按实际销量和安全库存控制库存，正式排期需手动采用。</div>';
 }
 function renderWindowJudgment(p,opts){
-  const wrap=document.getElementById('sw-svg');
-  if(!wrap)return;
-  if(!opts.targetLaunch||!/^\d{4}-\d{2}-\d{2}$/.test(opts.targetLaunch)){wrap.innerHTML='';return;}
   const c=schedCompute(p,opts);
-  if(c.a.inf!==null&&SCHED_ST.T>c.tMax)SCHED_ST.T=c.tMax;
-  wrap.innerHTML=schedTrendSvgOf(c);
+  document.querySelector('.schedule-result').classList.toggle('has-product-trend',!c.a.dual);
+  if(!p.candidate&&c.a.inf!==null&&SCHED_ST.T>c.tMax)SCHED_ST.T=c.tMax;
   renderDualScheduleWindow(c);
-  document.getElementById('sw-cal').textContent=(c.a.dual?'主峰爬坡':'月阈值')+' N='+SCHED_ST.N+'% · '+(c.a.inf===null?'起势待确认':'起势 '+SCHED_MN[c.a.inf])+' · '+productScheduleTrendLabel(c.imported);
+  const riseLabel=c.infD?(c.weekly?fmt(c.infD)+' 当周':SCHED_MN[c.a.inf]):'';
+  document.getElementById('sw-cal').textContent=c.infD?'按历史起量推演':'按计划档期';
   const formName={stock:'新品·现货',mold:'新品·需开模',reorder:'老品补货'}[c.L.form];
   document.getElementById('sw-form').textContent=formName+' · '+(c.L.form==='stock'?'关键链 '+c.L.critical+' 天':'全链 '+c.L.critical+' 天')+' · 下单 '+c.L.order+' 天';
   document.getElementById('schedule-route-label').textContent=formName+' · '+(p.shipMode==='west'?'美西':'美东')+(SCHED_ST.sea==='fast'?'快船模拟20天':'海运'+c.L.seaD+'天');
   document.getElementById('sw-sea-badge').textContent=(SCHED_ST.sea==='fast'?'快船模拟 '+c.L.seaD+' 天':(p.shipMode==='west'?'美西实际 ':'美东实际 ')+c.L.seaD+' 天');
-  document.getElementById('sw-nv').textContent=SCHED_ST.N+'% → '+(c.a.inf===null?'需人工判断（'+c.a.reason+'）':(c.a.dual?'主窗口起势 ':'起势 ')+SCHED_MN[c.a.inf])+'（全局 '+c.a.th.toFixed(1)+'）';
+  document.getElementById('sw-nv').textContent=c.season
+    ? (c.season.current?.supportsPlanning?'各历史季峰值的 '+SCHED_ST.N+'%，需连续两周达到阈值':'当前来源用于观察需求')
+    : SCHED_ST.N+'% → '+(riseLabel?'起势 '+riseLabel:'需人工判断（'+c.a.reason+'）')+'（全局 '+c.a.th.toFixed(1)+'）';
   document.getElementById('sw-n-dual').textContent=c.a.dual?'主窗口有效门槛 '+c.a.gate.toFixed(1)+(c.a.early?' · 早春有效门槛 '+c.a.early.gate.toFixed(1):''):'';
-  const nEl=document.getElementById('sw-n');if(Number(nEl.value)!==SCHED_ST.N)nEl.value=SCHED_ST.N;
-  const tEl=document.getElementById('sw-t');tEl.max=c.a.inf===null?30:c.tMax;tEl.disabled=c.a.inf===null;if(Number(tEl.value)!==SCHED_ST.T)tEl.value=SCHED_ST.T;
-  document.getElementById('sw-anchor').disabled=c.a.inf===null;
+  const nEl=document.getElementById('sw-n');nEl.disabled=Boolean(c.season&&!c.season.current?.supportsPlanning);nEl.value=SCHED_ST.N;
+  const tEl=document.getElementById('sw-t');tEl.max=c.infD?c.tMax:30;tEl.disabled=!c.infD;tEl.value=c.infD?c.Tv:SCHED_ST.T;
+  document.getElementById('sw-anchor').disabled=!c.infD;
   const tvEl=document.getElementById('sw-tv');
-  tvEl.textContent=c.a.inf===null?'起势待人工确认，容忍期暂不参与计算':'上限 '+c.tMax+' 天 = 爬坡期 '+c.a.ramp+' 个月的 1/3'+(SCHED_ST.T>=c.tMax?' · 已到品类上限':'');
-  tvEl.className='sw-locknote'+(c.a.inf!==null&&SCHED_ST.T>=c.tMax?' hit':'');
+  tvEl.textContent=!c.infD?'起势待确认，容忍期暂不参与计算':c.weekly?'上限 '+c.tMax+' 天，按历史较短爬坡期的 1/3':'上限 '+c.tMax+' 天 = 爬坡期 '+c.a.ramp+' 个月的 1/3';
+  tvEl.className='sw-locknote'+(c.infD&&SCHED_ST.T>=c.tMax?' hit':'');
   document.querySelectorAll('#sw-p button').forEach(function(b){b.classList.toggle('on',Number(b.dataset.v)===SCHED_ST.P);});
   document.querySelectorAll('#sw-sea button').forEach(function(b){b.classList.toggle('on',b.dataset.v===SCHED_ST.sea);});
   const v=schedVerdictOf(c);
   const preheatGap=c.infD?Math.max(0,SCHED_ST.P-Math.max(0,daysBetween(c.D,c.infD))):null;
-  const fit=!c.earliest?'需人工选择窗口':c.D<c.earliest?'早于建议窗口 '+daysBetween(c.D,c.earliest)+' 天':c.D>c.latest?'晚于建议窗口 '+daysBetween(c.latest,c.D)+' 天':'位于建议窗口';
+  const fit=!c.earliest?(c.season?'按市场档期':'需人工选择窗口'):c.D<c.earliest?'早于建议窗口 '+daysBetween(c.D,c.earliest)+' 天':c.D>c.latest?'晚于建议窗口 '+daysBetween(c.latest,c.D)+' 天':'位于建议窗口';
   const fitClass=!c.earliest?'quiet':c.D<c.earliest||c.D>c.latest||preheatGap?'warn':'good';
   const sum=document.getElementById('sw-summary');
-  sum.innerHTML='<div class="sw-summary-item '+(!c.infD?'quiet':'')+'"><span>'+(c.a.dual?'夏季主峰爬坡起点':'阈值穿越起势月')+'</span><b>'+(c.infD?SCHED_MN[c.a.inf]:'无明确单一起势')+'</b><small>峰值 '+c.a.max+' × '+SCHED_ST.N+'% = '+c.a.th.toFixed(1)+'</small></div>'+
+  const riseDetail=c.season
+    ? (c.weekly?c.weekly.onsets.map(item=>item.year+' 年节前 '+Math.abs(item.week)+' 周').join(' · '):c.a.reason)
+    : '峰值 '+c.a.max+' × '+SCHED_ST.N+'% = '+c.a.th.toFixed(1);
+  sum.innerHTML='<div class="sw-summary-item '+(!c.infD?'quiet':'')+'"><span>'+(c.season?'商品起势周':c.a.dual?'夏季主峰爬坡起点':'阈值穿越起势月')+'</span><b>'+(riseLabel||'待验证')+'</b><small>'+riseDetail+'</small></div>'+
     '<div class="sw-summary-item '+(!c.earliest?'quiet':'')+'"><span>建议最早上架 → 最晚上架</span><b>'+(c.earliest?fmt(c.earliest)+' → '+fmt(c.latest):'需人工选择')+'</b><small>'+(c.earliest?'起势－预热 '+SCHED_ST.P+'天 → 起势＋容忍 '+c.Tv+'天':c.a.reason)+'</small></div>'+
     '<div class="sw-summary-item '+fitClass+'"><span>当前草案 · '+fmt(c.D)+'</span><b>'+fit+'</b><small>'+(preheatGap===null?'需求窗口待人工确认':preheatGap?'完整预热少 '+preheatGap+' 天':'可完成 '+SCHED_ST.P+' 天预热')+'</small></div>';
   if(c.a.dual)sum.innerHTML='<div class="sw-summary-item '+(!c.early?.date?'quiet':'')+'"><span>早春试销</span><b>'+(c.early?.date?fmt(c.early.earliest)+' → '+fmt(c.early.latest):c.a.early?'当前阈值下暂无试销建议':'未识别到独立试销波段')+'</b><small>'+(c.early?.date?SCHED_MN[c.a.early.inf]+'起势 · 少量试销':c.a.early?'次峰前的上涨未通过当前判定':'独立波段成立时提供试销建议')+'</small></div>'+
     '<div class="sw-summary-item '+(!c.earliest?'quiet':'')+'"><span>夏季主窗口</span><b>'+(c.earliest?fmt(c.earliest)+' → '+fmt(c.latest):'需人工选择')+'</b><small>'+(c.infD?SCHED_MN[c.a.inf]+'主起势 · '+SCHED_MN[c.a.pk]+'主峰':c.a.reason)+'</small></div>'+
     '<div class="sw-summary-item"><span>季末库存目标</span><b>9月后低库存</b><small>依实际销量与安全库存核验</small></div>';
   const supplyTarget=c.scReady<=c.D,supplyWindow=c.latest?c.scReady<=c.latest:null;
-  const demandText=c.earliest?'建议最早上架＝'+(c.a.dual?'主窗口起势':'起势')+'－预热；'+(preheatGap?'当前目标少 '+preheatGap+' 天完整预热。':'当前目标可完成完整预热。')+'起势仅判定到月份，日期按月初估算。'+(c.early?.date?'早春试销仅供小批量验证。':''):c.a.reason+'，需人工选择上架窗口。';
+  const demandText=c.earliest?'建议窗口按起势倒推。'+(preheatGap?'当前目标少 '+preheatGap+' 天完整预热。':'当前目标可完成 '+SCHED_ST.P+' 天预热。')+(c.weekly?'起势按历史节前周数对齐到计划年份，日期取周起始日。':'起势判定到月份，日期取月初。')+(c.early?.date?'早春试销仅供小批量验证。':''):c.a.reason+'，请核对上架和销售日期。';
   const supplyText='按“'+SCHED_ST.progress+'”推演，供应链最早可上架 '+fmtFull(c.scReady)+'；与建议最早上架分别计算。'+(SCHED_ST.sea==='fast'?'快船20天仅用于推演，不改变上方原排期。':'');
   document.getElementById('sw-verdict').innerHTML='<div class="sw-verdict-item '+(fitClass==='good'?'':fitClass==='quiet'?'warn':'warn')+'"><b>需求匹配 · '+fit+'</b><span>'+demandText+'</span></div><div class="sw-verdict-item '+(supplyTarget&&supplyWindow!==false?'':'bad')+'"><b>供应交付 · '+(supplyTarget?'当前目标可达':'当前目标不可达')+' / '+(supplyWindow===null?'窗口待定':supplyWindow?'建议窗口可达':'建议窗口不可达')+'</b><span>'+supplyText+'</span></div>';
   if(SCHED_ST.anchorNote)document.getElementById('schedule-save-status').textContent=SCHED_ST.anchorNote;
@@ -2672,6 +2774,7 @@ document.getElementById('sw-anchor').addEventListener('click',function(){
   if(!c.earliest)return;
   SCHED_ST.anchorNote='已锚定：目标最晚上架日 → '+fmtFull(c.earliest)+'（窗口起点 = 起势 − 预热）。窗口本身没有变——锚定只移动被评判对象，不改标准。';
   scheduleFields.launch.value=planDateString(c.earliest);
+  if(c.weekly)adoptedSeason={launch:scheduleFields.launch.value,source:c.season.current.key,params:{N:c.st.N,P:c.st.P}};
   scheduleFields.launch.dispatchEvent(new Event('input',{bubbles:true}));
 });
 function gBlk(key,s,e,label=stageLabels[key]){
@@ -2753,7 +2856,7 @@ function marketNodesForMonth(month,listed=leftMarketEvents()){
   const start=new Date(y,m,1),end=new Date(y,m+1,0,23,59,59);
   return listed.filter(h=>{
     if(h.reference&&(!showMarketReferences||h.dStart.getFullYear()!==y||h.dStart.getMonth()!==m))return false;
-    if(h.scope&&!h.scope.some(id=>selectedCats.has(id)))return false;
+    if(h.scope&&!h.scope.some(id=>selectedCats.has(id)||[...selectedCategoryCodes].some(code=>code.startsWith(id+'-'))))return false;
     if(!activeMarketBases.has(h.cat))return false;
     if(h.d)return h.d>=start&&h.d<=end;
     return h.dStart&&h.dEnd&&h.dStart<=end&&h.dEnd>=start;
@@ -2801,7 +2904,7 @@ function renderGanttLeft(){
       const detail=h.reference?h.detail:h.dStart?dateText+' · 共'+(daysBetween(h.dStart,h.dEnd)+1)+'天':marketDayLabel(h);
       html+='<div class="market-node direct'+(h.reference?' reference':'')+(h.cat==='season'&&!h.reference?(seasonEnd?' season-end':' season-start'):'')+'" data-hidx="'+listed.indexOf(h)+'" style="border-color:'+c.color+';color:'+c.color+'" title="'+c.label+' · '+dateText+'"><div class="node-main"><span class="node-date">'+(h.reference?h.when:fmt(shownDate))+'</span><span class="node-title" title="'+shownTitle+'">'+shownTitle+'</span>'+(!seasonEnd&&ps.length?'<span class="node-toggle" title="查看关联产品">▸ '+ps.length+'品</span>':'')+'</div><span class="node-days">'+detail+'</span></div>';
       html+='<div class="market-related">';
-      ps.forEach(p=>{html+='<div class="prow" data-pid="'+p.id+'"><span class="pdot" style="background:'+catMap[p.catId].color+'"></span>'+catMap[p.catId].name+'·'+p.name+'</div>';});
+      ps.forEach(p=>{html+='<div class="prow" data-pid="'+p.id+'"><span class="pdot" style="background:'+catMap[p.catId].color+'"></span>'+productCategoryLabel(p)+' · '+p.name+'</div>';});
       if(!ps.length)html+='<div class="hrow-empty">'+(h.cat==='season'?'无计划窗口重叠产品':'无明确锚定产品')+'</div>';
       html+='</div>';
     });
@@ -2933,7 +3036,1552 @@ function closeDrawer(){
 document.getElementById('gd-backdrop').onclick=closeDrawer;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();if(marketEditorOverlay.classList.contains('show'))closeMarketEditor();}});
 
-let opsChart=null;
+
+const majorSearchReferences = {
+  "AA": {
+    "keyword": "swimming goggles for adults",
+    "coverage": "代表范围：游泳眼镜（成人）",
+    "source": "https://www.asinsight.com/report/US/swimming-goggles-for-adults",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        184
+      ],
+      [
+        "2026-01",
+        305
+      ],
+      [
+        "2026-02",
+        257
+      ],
+      [
+        "2026-03",
+        324
+      ],
+      [
+        "2026-04",
+        368
+      ],
+      [
+        "2026-05",
+        706
+      ],
+      [
+        "2026-06",
+        1684
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AB": {
+    "keyword": "skiing goggles",
+    "coverage": "代表范围：滑雪眼镜",
+    "source": "https://www.asinsight.com/report/US/skiing-goggles",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-08",
+        108
+      ],
+      [
+        "2025-09",
+        158
+      ],
+      [
+        "2025-10",
+        370
+      ],
+      [
+        "2025-11",
+        1043
+      ],
+      [
+        "2025-12",
+        2677
+      ],
+      [
+        "2026-01",
+        3612
+      ],
+      [
+        "2026-02",
+        2348
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AC": {
+    "keyword": "boat dock lines",
+    "coverage": "代表范围：船绳与系泊绳",
+    "source": "https://www.asinsight.com/report/US/boat-dock-lines",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        198
+      ],
+      [
+        "2026-01",
+        243
+      ],
+      [
+        "2026-02",
+        352
+      ],
+      [
+        "2026-03",
+        636
+      ],
+      [
+        "2026-04",
+        966
+      ],
+      [
+        "2026-05",
+        1546
+      ],
+      [
+        "2026-06",
+        1318
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AD": {
+    "keyword": "Beach tent",
+    "coverage": "代表范围：沙滩帐篷",
+    "source": "https://www.trendosaur.co/trends/beach-tent/",
+    "sourceName": "Trendosaur",
+    "metric": "美国 Google 月搜索量（公开估算）",
+    "unit": "次/月",
+    "values": [
+      [
+        "2025-10",
+        16600
+      ],
+      [
+        "2025-11",
+        12000
+      ],
+      [
+        "2025-12",
+        12000
+      ],
+      [
+        "2026-01",
+        14800
+      ],
+      [
+        "2026-02",
+        20000
+      ],
+      [
+        "2026-03",
+        61500
+      ],
+      [
+        "2026-04",
+        64200
+      ],
+      [
+        "2026-05",
+        93800
+      ],
+      [
+        "2026-06",
+        139600
+      ],
+      [
+        "2026-07",
+        167900
+      ],
+      [
+        "2026-08",
+        78000
+      ],
+      [
+        "2026-09",
+        33900
+      ]
+    ],
+    "signal": ""
+  },
+  "AE": {
+    "keyword": "wrist weights",
+    "coverage": "代表范围：手腕负重带",
+    "source": "https://www.asinsight.com/report/US/wrist-weights",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        25898
+      ],
+      [
+        "2026-01",
+        38925
+      ],
+      [
+        "2026-02",
+        33081
+      ],
+      [
+        "2026-03",
+        31910
+      ],
+      [
+        "2026-04",
+        35460
+      ],
+      [
+        "2026-05",
+        38572
+      ],
+      [
+        "2026-06",
+        39843
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AF": {
+    "keyword": "Pickleball paddle",
+    "coverage": "代表范围：匹克球球拍",
+    "source": "https://www.trendosaur.co/trends/pickleball-paddle/",
+    "sourceName": "Trendosaur",
+    "metric": "美国 Google 月搜索量（公开估算）",
+    "unit": "次/月",
+    "values": [
+      [
+        "2025-10",
+        504100
+      ],
+      [
+        "2025-11",
+        506800
+      ],
+      [
+        "2025-12",
+        514200
+      ],
+      [
+        "2026-01",
+        410100
+      ],
+      [
+        "2026-02",
+        610100
+      ],
+      [
+        "2026-03",
+        914800
+      ],
+      [
+        "2026-04",
+        754100
+      ],
+      [
+        "2026-05",
+        758200
+      ],
+      [
+        "2026-06",
+        624200
+      ],
+      [
+        "2026-07",
+        510100
+      ],
+      [
+        "2026-08",
+        506800
+      ],
+      [
+        "2026-09",
+        342100
+      ]
+    ],
+    "signal": ""
+  },
+  "AG": {
+    "keyword": "windshield snow cover",
+    "coverage": "代表范围：汽车挡风玻璃雪挡",
+    "source": "https://www.kwstrends.com/zh/keywords/us/windshield-snow-cover",
+    "sourceName": "KWS Trends",
+    "metric": "美国 Google 月搜索量（公开估算）",
+    "unit": "次/月",
+    "values": [
+      [
+        "2025-10",
+        1400
+      ],
+      [
+        "2025-11",
+        6000
+      ],
+      [
+        "2025-12",
+        8900
+      ],
+      [
+        "2026-01",
+        13000
+      ],
+      [
+        "2026-02",
+        2100
+      ],
+      [
+        "2026-03",
+        740
+      ],
+      [
+        "2026-04",
+        240
+      ],
+      [
+        "2026-05",
+        190
+      ],
+      [
+        "2026-06",
+        190
+      ],
+      [
+        "2026-07",
+        350
+      ],
+      [
+        "2026-08",
+        530
+      ],
+      [
+        "2026-09",
+        740
+      ]
+    ],
+    "signal": ""
+  },
+  "AH": {
+    "keyword": "vacuum storage bags",
+    "coverage": "代表范围：真空压缩收纳袋",
+    "source": "https://www.asinsight.com/report/US/vacuum-storage-bags",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        46340
+      ],
+      [
+        "2026-01",
+        66082
+      ],
+      [
+        "2026-02",
+        42896
+      ],
+      [
+        "2026-03",
+        51419
+      ],
+      [
+        "2026-04",
+        97436
+      ],
+      [
+        "2026-05",
+        102338
+      ],
+      [
+        "2026-06",
+        104492
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AJ": {
+    "keyword": "porch goose clothing",
+    "coverage": "代表范围：门廊鹅装饰服饰",
+    "source": "https://www.asinsight.com/report/US/porch-goose-clothing",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        101
+      ],
+      [
+        "2026-01",
+        110
+      ],
+      [
+        "2026-02",
+        103
+      ],
+      [
+        "2026-03",
+        177
+      ],
+      [
+        "2026-04",
+        261
+      ],
+      [
+        "2026-05",
+        278
+      ],
+      [
+        "2026-06",
+        286
+      ],
+      [
+        "2026-07",
+        241
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AK": {
+    "keyword": "halloween spider web",
+    "coverage": "代表范围：万圣节蜘蛛网装饰",
+    "source": "https://www.asinsight.com/report/US/halloween-spider-web",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2026-01",
+        0
+      ],
+      [
+        "2026-02",
+        0
+      ],
+      [
+        "2026-03",
+        49
+      ],
+      [
+        "2026-04",
+        88
+      ],
+      [
+        "2026-05",
+        74
+      ],
+      [
+        "2026-06",
+        149
+      ],
+      [
+        "2026-07",
+        514
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份；该关键词月序列缺少秋季，可到商品详情查看历史节日周数据"
+  },
+  "AL": {
+    "keyword": "mechanical pencil set",
+    "coverage": "代表范围：自动铅笔（含单支或套装）",
+    "source": "https://www.asinsight.com/report/US/mechanical-pencil-set",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        7636
+      ],
+      [
+        "2026-01",
+        6738
+      ],
+      [
+        "2026-02",
+        5976
+      ],
+      [
+        "2026-03",
+        5164
+      ],
+      [
+        "2026-04",
+        4468
+      ],
+      [
+        "2026-05",
+        3346
+      ],
+      [
+        "2026-06",
+        2492
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份；大类概览；返校排期依据见上方商品周趋势"
+  },
+  "AN": {
+    "keyword": "oscillating saw blades",
+    "coverage": "代表范围：多功能摆动锯片",
+    "source": "https://www.asinsight.com/report/US/oscillating-saw-blades",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-08",
+        2851
+      ],
+      [
+        "2025-09",
+        3642
+      ],
+      [
+        "2025-10",
+        3667
+      ],
+      [
+        "2025-11",
+        3823
+      ],
+      [
+        "2025-12",
+        2716
+      ],
+      [
+        "2026-01",
+        3780
+      ],
+      [
+        "2026-02",
+        3925
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AP": {
+    "keyword": "Foot massager",
+    "coverage": "代表范围：脚底按摩仪",
+    "source": "https://www.trendosaur.co/trends/foot-massager/",
+    "sourceName": "Trendosaur",
+    "metric": "美国 Google 月搜索量（公开估算）",
+    "unit": "次/月",
+    "values": [
+      [
+        "2025-10",
+        167900
+      ],
+      [
+        "2025-11",
+        210200
+      ],
+      [
+        "2025-12",
+        388600
+      ],
+      [
+        "2026-01",
+        174200
+      ],
+      [
+        "2026-02",
+        157000
+      ],
+      [
+        "2026-03",
+        157000
+      ],
+      [
+        "2026-04",
+        154800
+      ],
+      [
+        "2026-05",
+        153700
+      ],
+      [
+        "2026-06",
+        152500
+      ],
+      [
+        "2026-07",
+        151500
+      ],
+      [
+        "2026-08",
+        152500
+      ],
+      [
+        "2026-09",
+        150700
+      ]
+    ],
+    "signal": ""
+  },
+  "AQ": {
+    "keyword": "electric callus remover",
+    "coverage": "代表范围：电动修脚器",
+    "source": "https://www.asinsight.com/report/US/electric-callus-remover",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-08",
+        1794
+      ],
+      [
+        "2025-09",
+        2384
+      ],
+      [
+        "2025-10",
+        1313
+      ],
+      [
+        "2025-11",
+        1389
+      ],
+      [
+        "2025-12",
+        2319
+      ],
+      [
+        "2026-01",
+        2499
+      ],
+      [
+        "2026-02",
+        2615
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AR": {
+    "keyword": "tonsil stone remover",
+    "coverage": "代表范围：扁桃体结石吸取器及清洁工具",
+    "source": "https://www.asinsight.com/report/US/tonsil-stone-remover",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        16383
+      ],
+      [
+        "2026-01",
+        44030
+      ],
+      [
+        "2026-02",
+        80759
+      ],
+      [
+        "2026-03",
+        18862
+      ],
+      [
+        "2026-04",
+        76587
+      ],
+      [
+        "2026-05",
+        122237
+      ],
+      [
+        "2026-06",
+        128582
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  },
+  "AS": {
+    "keyword": "Diaper bag backpack",
+    "coverage": "代表范围：妈咪包（双肩包款）",
+    "source": "https://www.trendosaur.co/trends/diaper-bag-backpack/",
+    "sourceName": "Trendosaur",
+    "metric": "美国 Google 月搜索量（公开估算）",
+    "unit": "次/月",
+    "values": [
+      [
+        "2025-10",
+        234800
+      ],
+      [
+        "2025-11",
+        310500
+      ],
+      [
+        "2025-12",
+        238100
+      ],
+      [
+        "2026-01",
+        284800
+      ],
+      [
+        "2026-02",
+        232100
+      ],
+      [
+        "2026-03",
+        234800
+      ],
+      [
+        "2026-04",
+        232100
+      ],
+      [
+        "2026-05",
+        232100
+      ],
+      [
+        "2026-06",
+        232100
+      ],
+      [
+        "2026-07",
+        284800
+      ],
+      [
+        "2026-08",
+        284800
+      ],
+      [
+        "2026-09",
+        282100
+      ]
+    ],
+    "signal": ""
+  },
+  "AT": {
+    "keyword": "Portable neck fan",
+    "coverage": "代表范围：便携风扇（挂脖款）",
+    "source": "https://www.trendosaur.co/trends/neck-fan/",
+    "sourceName": "Trendosaur",
+    "metric": "美国 Google 月搜索量（公开估算）",
+    "unit": "次/月",
+    "values": [
+      [
+        "2025-10",
+        38900
+      ],
+      [
+        "2025-11",
+        27400
+      ],
+      [
+        "2025-12",
+        33400
+      ],
+      [
+        "2026-01",
+        17500
+      ],
+      [
+        "2026-02",
+        20680
+      ],
+      [
+        "2026-03",
+        53300
+      ],
+      [
+        "2026-04",
+        59700
+      ],
+      [
+        "2026-05",
+        82000
+      ],
+      [
+        "2026-06",
+        171600
+      ],
+      [
+        "2026-07",
+        237600
+      ],
+      [
+        "2026-08",
+        139100
+      ],
+      [
+        "2026-09",
+        86200
+      ]
+    ],
+    "signal": ""
+  },
+  "AM": {
+    "keyword": "wood carving kit",
+    "coverage": "代表范围：木雕工具套装",
+    "source": "https://www.asinsight.com/report/US/wood-carving-kit",
+    "sourceName": "ASINSIGHT",
+    "metric": "Amazon 美国站周均搜索量（第三方公开估算）",
+    "unit": "次/周",
+    "values": [
+      [
+        "2025-12",
+        10090
+      ],
+      [
+        "2026-01",
+        5956
+      ],
+      [
+        "2026-02",
+        5288
+      ],
+      [
+        "2026-03",
+        4187
+      ],
+      [
+        "2026-04",
+        4052
+      ],
+      [
+        "2026-05",
+        4978
+      ],
+      [
+        "2026-06",
+        4991
+      ]
+    ],
+    "signal": "按周起始日归月，仅使用公开图段内的完整月份"
+  }
+};
+
+function majorReferenceShape(ref) {
+  const result = Array(12).fill(null);
+  const highest = Math.max(0,...(ref?.values||[]).map(([,value])=>value));
+  if(highest>0)ref.values.forEach(([date,value])=>{
+    result[Number(date.slice(5,7))-1]=Number((100*value/highest).toFixed(1));
+  });
+  return result;
+}
+
+const previewPlanningDate=parsePlanDate('2026-12-14');
+const previewCandidates=previewCandidateSpecs.map(spec=>{
+  const code=spec.code.slice(0,2);
+  const group=categoryPreviewIndex.get(spec.code).group;
+  const ref=majorSearchReferences[code];
+  const shape=majorReferenceShape(ref);
+  const peaks=ref.values.filter(([,value])=>value===Math.max(...ref.values.map(([,point])=>point)));
+  catMap[code]={id:code,name:group.name,color:majorColors[code],peak:peaks.map(([date])=>Number(date.slice(5,7))+'月样本高点').join('、'),trend:shape};
+  const proposedStart=parsePlanDate(spec.start);
+  let launch=subDays(proposedStart,STAGE.warmup);
+  let salesStart=proposedStart;
+  let trendBasis='';
+  if(spec.useTrend&&shape.every(value=>value!==null)){
+    const signal=schedAnalyze(shape,SCHED_ST.N);
+    if(signal.inf!==null){
+      const rise=new Date(proposedStart.getFullYear(),signal.inf,1);
+      const earliest=subDays(rise,SCHED_ST.P);
+      const latest=addDays(rise,Math.min(SCHED_ST.T,signal.ramp*10,30));
+      const ready=addDays(previewPlanningDate,STAGE.research+STAGE.sample+STAGE.production+SHIP_DAYS.west+STAGE.arriveToLaunch);
+      const attainable=ready>earliest?ready:earliest;
+      if(attainable<=latest){
+        launch=attainable;
+        salesStart=rise>launch?rise:launch;
+        trendBasis='原口径 N='+SCHED_ST.N+'%、预热 '+SCHED_ST.P+' 天。起势 '+fmtFull(rise)+'，候选上架 '+fmtFull(launch)+'。';
+      }
+    }
+  }
+  const product={...spec,catId:code,type:'A',moldType:'new',supplyRoute:'stock',shipMode:'west',
+    candidate:true,trendBasis,targetLaunch:planDateString(launch),peakStart:planDateString(salesStart),peakEnd:spec.end};
+  product.calc=calcBackward(product);
+  return product;
+});
+products.push(...previewCandidates);
+
+let majorSearchActive = null;
+let majorSearchChart = null;
+let compareMajorTrends=false;
+
+
+let openFestivalProductId=null;
+const festivalMounts=new Map();
+
+function festivalSelection(p) {
+  const config=previewSeasonalReferences[p.id]?.[p.anchor];
+  return {config,current:config?.sources[config.defaultSource??0]};
+}
+
+function festivalPlanningDate(config,p,salesStart=p.calc.peakStart){
+  if(config)return parsePlanDate(salesStart.getFullYear()+'-'+config.day);
+  const matched=annualMarketEvents(salesStart.getFullYear()).find(item=>item.l===p.anchor);
+  return matched?.d||salesStart;
+}
+
+function destroyFestivalMount(root){
+  festivalMounts.get(root)?.chart?.destroy();
+  festivalMounts.delete(root);
+}
+
+function mountFestival(root,p,{launch=p.calc.launch,salesStart=p.calc.peakStart,source=defaultProductScheduleTrendSource(p),threshold=SCHED_DEF.N,preheat=SCHED_DEF.P}={}){
+  destroyFestivalMount(root);
+  const {panel,draw,suggestion}=buildFestivalPanel(p,{launch,salesStart,source,threshold,preheat});
+  root.replaceChildren(panel);
+  festivalMounts.set(root,{p,options:{launch,salesStart,source,threshold,preheat},chart:draw()});
+  return suggestion;
+}
+
+function festivalWeekOffset(date, day) {
+  const calendarYear=date.getFullYear();
+  return [calendarYear-1,calendarYear,calendarYear+1].map(year=>{
+    const event=parsePlanDate(year+'-'+day);
+    const start=subDays(event,event.getDay());
+    return {year,week:Math.floor(daysBetween(start,date)/7)};
+  }).reduce((nearest,item)=>Math.abs(item.week)<Math.abs(nearest.week)?item:nearest);
+}
+
+function festivalSeries(config, source) {
+  const years=new Map();
+  for(const [date,value] of source.values){
+    const {year,week}=festivalWeekOffset(parsePlanDate(date),config.day);
+    if(week< -config.before||week>config.after)continue;
+    if(!years.has(year))years.set(year,new Map());
+    years.get(year).set(week,{date,value});
+  }
+  return years;
+}
+
+function festivalOnset(config,weeks,threshold) {
+  if(weeks.size<9||!weeks.has(0))return null;
+  const preEvent=[...weeks].filter(([week])=>week<=0);
+  const [peakWeek,peakPoint]=preEvent.reduce((peak,item)=>item[1].value>peak[1].value?item:peak);
+  if(!peakPoint.value)return null;
+  const gate=peakPoint.value*threshold/100;
+  for(let week=-config.before+1;week<0;week++){
+    const previous=weeks.get(week-1),current=weeks.get(week),next=weeks.get(week+1);
+    if(previous&&current&&next&&previous.value<gate&&current.value>=gate&&next.value>=gate){
+      return {week,ramp:peakWeek-week};
+    }
+  }
+  return null;
+}
+
+function festivalRiseSuggestion(config, source, p, salesStart=p.calc.peakStart, st=SCHED_DEF) {
+  if(!source.supportsPlanning)return null;
+  const onsets=[];
+  for(const [year,weeks] of festivalSeries(config,source)){
+    const onset=festivalOnset(config,weeks,st.N);
+    if(onset)onsets.push({year,...onset});
+  }
+  if(onsets.length<2)return null;
+  const week=Math.min(...onsets.map(onset=>onset.week));
+  const event=festivalPlanningDate(config,p,salesStart);
+  const entry=addDays(subDays(event,event.getDay()),week*7);
+  const launch=subDays(entry,st.P);
+  const tMax=Math.max(0,Math.min(30,Math.floor(Math.min(...onsets.map(onset=>onset.ramp))*7/3)));
+  return {onsets,entry,launch,tMax};
+}
+
+function openFestivalProduct(p) {
+  if(!p?.candidate)return;
+  majorSearchActive=p.catId;
+  openFestivalProductId=p.id;
+  categoryPicker.includeCode(p.catId,true);
+  document.querySelector('[data-view="ops"]').click();
+  document.getElementById('product-festival-detail-'+p.id)?.scrollIntoView({block:'nearest'});
+}
+
+
+function festivalWeekLabel(week){
+  if(week===0)return '基准周';
+  return '节'+(week<0?'前':'后')+Math.abs(week)+'周';
+}
+
+function buildTrendDataDetails(sources,notes=[]){
+  const detail=document.createElement('details');
+  detail.className='trend-data-details';
+  const summary=document.createElement('summary');
+  summary.textContent='数据明细';
+  detail.append(summary);
+  for(const note of notes.filter(Boolean)){
+    const text=document.createElement('p');
+    text.textContent=note;
+    detail.append(text);
+  }
+  sources.forEach((source,index)=>{
+    const record=document.createElement('details');
+    record.className='trend-data-record';
+    const title=document.createElement('summary');
+    title.textContent=(source.detailLabel||(index===0?'主图数据':'补充参考'))+(source.name?' · '+source.name:'');
+    const metadata=document.createElement('p');
+    const report=document.createElement('a');
+    report.href=source.source;
+    report.target='_blank';
+    report.rel='noopener noreferrer';
+    report.textContent=source.sourceName+' 原报告';
+    const metadataText=[source.keyword,source.metric].filter(Boolean).join(' · ');
+    metadata.textContent=metadataText;
+    if(source.source)metadata.append(metadataText?' · ':'',report);
+    const coverage=document.createElement('p');
+    coverage.textContent=[source.coverage,source.signal,source.takeaway,source.planningLimitation].filter(Boolean).join(' ');
+    const values=document.createElement('dl');
+    source.values.forEach(([date,value])=>{
+      const label=document.createElement('dt'),number=document.createElement('dd');
+      label.textContent=date;
+      number.textContent=value.toLocaleString('zh-CN')+' '+source.unit;
+      values.append(label,number);
+    });
+    record.append(title,metadata);
+    if(coverage.textContent)record.append(coverage);
+    record.append(values);
+    detail.append(record);
+  });
+  return detail;
+}
+
+function buildFestivalPanel(p,{launch,salesStart,source,threshold,preheat}) {
+  const {config,current}=festivalSelection(p);
+  if(!current)return buildProductMonthlyPanel(p,{launch,salesStart,source,threshold});
+  const panel=document.createElement('section');
+  panel.className='product-festival-detail';
+  panel.setAttribute('aria-label',p.name+'的节日趋势');
+  const heading=document.createElement('h5');
+  heading.textContent=(config?.title||p.anchor)+' · 搜索热度';
+  panel.append(heading);
+
+  const alignment=festivalPlanningDate(config,p,salesStart);
+  const anchorStart=subDays(alignment,alignment.getDay());
+  const series=[...festivalSeries(config,current)].sort(([left],[right])=>left-right).slice(-2);
+  const observations=series.flatMap(([year,weeks],index)=>{
+    const onset=festivalOnset(config,weeks,threshold);
+    return onset?[{year,index,...onset}]:[];
+  });
+  const points=series.flatMap(([,weeks],index)=>[...weeks].map(([week,point])=>({week,index,value:point.value})));
+  const peak=points.reduce((best,point)=>point.value>best.value?point:best);
+  const markers=[
+    {label:'上架 '+fmt(launch),week:daysBetween(anchorStart,launch)/7,color:'#185fa5'},
+    {label:'开卖 '+fmt(salesStart),week:daysBetween(anchorStart,salesStart)/7,color:'#116950'},
+    {label:(config.title==='返校季'?'基准 ':'节日 ')+fmt(alignment),week:0,color:'#815a43'},
+  ];
+  const layoutStart=-config.before,layoutEnd=config.after;
+  const inside=markers.filter(item=>item.week>=layoutStart&&item.week<=layoutEnd);
+  const outside=markers.filter(item=>item.week<layoutStart||item.week>layoutEnd);
+  const subtitle=document.createElement('p');
+  subtitle.className='festival-chart-context';
+  subtitle.textContent=(current.displayScope||'美国站')+' · 历史 '+series.map(([year])=>year).join('、')+' 年 · 排期 '+alignment.getFullYear()+' 年';
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('role','img');
+  canvas.dataset.seasonSource=current.key;
+  const container=document.createElement('div');
+  container.className='festival-canvas';
+  container.append(canvas);
+  panel.append(subtitle,container);
+
+  const insight=document.createElement('p');
+  insight.className='festival-insight';
+  const weeks=observations.map(item=>item.week);
+  const first=Math.min(...weeks),last=Math.max(...weeks);
+  const rise=weeks.length?
+    '历史起量 '+(first===last?festivalWeekLabel(first):festivalWeekLabel(first)+'至'+festivalWeekLabel(last)):'';
+  const high='样本高点 '+festivalWeekLabel(peak.week);
+  insight.textContent=[rise||'起量待验证',high].join('　·　');
+  canvas.setAttribute('aria-label',p.name+'的历史搜索热度，'+insight.textContent+'。计划标记：'+markers.map(item=>item.label).join('、'));
+  panel.append(insight);
+
+  const suggestion=festivalRiseSuggestion(config,current,p,salesStart,{N:threshold,P:preheat,T:SCHED_DEF.T});
+  const limits=[];
+  if(suggestion)limits.push('按历史起量参考上架 '+fmt(suggestion.launch));
+  else if(series.length===1)limits.push('仅有一个完整节季 · 排期按档期拟定');
+  const [latestYear,latestWeeks]=series.at(-1);
+  const timeline=Array.from({length:layoutEnd-layoutStart+1},(_,index)=>index+layoutStart);
+  const missing=trendIndexRuns(timeline.map(week=>latestWeeks.has(week)?1:null));
+  if(missing.length){
+    limits.push(latestYear+' 年缺数 '+missing.map(([first,last])=>festivalWeekLabel(first+layoutStart)+(last!==first?'—'+festivalWeekLabel(last+layoutStart):'')).join('、'));
+  }
+  if(outside.length)limits.push(outside.map(item=>item.label).join('、')+'在图示时间外');
+  if(limits.length){
+    const note=document.createElement('p');
+    note.className='festival-limits';
+    note.textContent=limits.join('。');
+    panel.append(note);
+  }
+
+  const saved=p.scheduleOverride?.seasonalBasis;
+  const notes=[
+    '指数按本图最高观测值换算为 100；各年份使用同一比例，缺周留空。',
+    p.basis,
+    saved?.version?'已确认排期参考记录：'+saved.source+' '+saved.version+' · '+saved.from+' 至 '+saved.to:'',
+  ];
+  const sources=[current,...config.sources.filter(source=>source!==current),...(config.monthlyReference?[config.monthlyReference]:[])];
+  panel.append(buildTrendDataDetails(sources,notes));
+  const draw=()=>drawFestivalTrend(canvas,series,layoutStart,layoutEnd,peak,observations,inside);
+  return {panel,draw,suggestion};
+}
+
+function drawFestivalTrend(canvas,series,start,end,peak,observations,markers){
+  if(typeof Chart==='undefined')return null;
+  const labels=Array.from({length:end-start+1},(_,index)=>festivalWeekLabel(index+start));
+  const datasets=series.map(([year,weeks],index)=>{
+    const recent=index===series.length-1,color=recent?'#286eac':'#8965a9';
+    return {
+      label:year+' 年',
+      data:labels.map((_,at)=>{
+        const point=weeks.get(at+start);
+        return point?Number((100*point.value/peak.value).toFixed(1)):null;
+      }),
+      borderColor:color,backgroundColor:color,
+      borderDash:recent?[]:[5,4],pointRadius:2,pointHoverRadius:5,borderWidth:2,tension:0,spanGaps:false,
+    };
+  });
+  return drawIndexedTrend(canvas,{
+    labels,datasets,
+    markers:markers.map(item=>({...item,at:item.week-start})),
+    observations:observations.map(item=>({...item,at:item.week-start})),
+    peak:{...peak,at:peak.week-start},
+    tooltip:context=>{
+      const point=series[context.datasetIndex][1].get(context.dataIndex+start);
+      return point?point.date+' · 热度 '+context.formattedValue:'';
+    },
+    showLegend:true,
+  });
+}
+
+function trendIndexRuns(values){
+  const runs=[];
+  values.forEach((value,index)=>{
+    if(value!==null)return;
+    if(runs.at(-1)?.[1]===index-1)runs.at(-1)[1]=index;
+    else runs.push([index,index]);
+  });
+  return runs;
+}
+
+function drawIndexedTrend(canvas,{labels,datasets,markers=[],peak,observations=[],tooltip,showLegend=false,monthGrid=false}){
+  if(typeof Chart==='undefined')return null;
+  const missing=trendIndexRuns(labels.map((_,index)=>datasets.every(series=>series.data[index]===null)?null:1));
+  const annotations={
+    id:'trendMilestones',
+    beforeDatasetsDraw(chart){
+      const {ctx,chartArea,scales}=chart;
+      ctx.save();
+      ctx.font='11px "Microsoft YaHei", sans-serif';
+      ctx.textAlign='center';
+      const cellWidth=scales.x.getPixelForValue(1)-scales.x.getPixelForValue(0);
+      for(const [first,last] of missing){
+        const left=Math.max(chartArea.left,scales.x.getPixelForValue(first)-cellWidth/2);
+        const right=Math.min(chartArea.right,scales.x.getPixelForValue(last)+cellWidth/2);
+        ctx.fillStyle='#edf1f4';
+        ctx.fillRect(left,chartArea.top,right-left,chartArea.height);
+        if(right-left>41){
+          ctx.fillStyle='#5a6976';
+          ctx.fillText('缺数据',(left+right)/2,chartArea.top+chartArea.height/2);
+        }
+      }
+      const rows=[[],[],[]];
+      for(const marker of markers){
+        const x=scales.x.getPixelForValue(marker.at);
+        const half=ctx.measureText(marker.label).width/2+3;
+        const center=Math.min(chartArea.right-half,Math.max(chartArea.left+half,x));
+        const row=rows.findIndex(line=>line.every(([left,right])=>center+half<left||center-half>right));
+        const rowIndex=Math.max(0,row);
+        rows[rowIndex].push([center-half,center+half]);
+        ctx.strokeStyle=marker.color;
+        ctx.setLineDash([4,4]);
+        ctx.beginPath();
+        ctx.moveTo(x,chartArea.top);
+        ctx.lineTo(x,chartArea.bottom);
+        ctx.stroke();
+        ctx.fillStyle=marker.color;
+        ctx.fillText(marker.label,center,chartArea.top-7-rowIndex*15);
+      }
+      ctx.restore();
+    },
+    afterDatasetsDraw(chart){
+      const {ctx,chartArea}=chart;
+      const pointFor=item=>chart.getDatasetMeta(item.index).data[item.at];
+      ctx.save();
+      ctx.lineWidth=1.5;
+      ctx.strokeStyle='#116950';
+      ctx.fillStyle='#fff';
+      for(const item of observations){
+        const point=pointFor(item);
+        ctx.beginPath();
+        ctx.arc(point.x,point.y,4,0,Math.PI*2);
+        ctx.fill();
+        ctx.stroke();
+        if(observations.length===1){
+          ctx.fillStyle='#116950';
+          ctx.font='11px "Microsoft YaHei", sans-serif';
+          ctx.textAlign=point.x+34>chartArea.right?'right':'left';
+          ctx.fillText('起量',point.x+(ctx.textAlign==='right'?-8:8),point.y-7);
+          ctx.fillStyle='#fff';
+        }
+      }
+      if(!peak){ctx.restore();return;}
+      const point=pointFor(peak);
+      ctx.strokeStyle='#27445d';
+      ctx.beginPath();
+      ctx.arc(point.x,point.y,4.5,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font='11px "Microsoft YaHei", sans-serif';
+      ctx.fillStyle='#27445d';
+      ctx.textAlign=point.x+34>chartArea.right?'right':'left';
+      ctx.fillText('高点',point.x+(ctx.textAlign==='right'?-8:8),point.y+13);
+      ctx.restore();
+    },
+  };
+  return new Chart(canvas,{
+    type:'line',data:{labels,datasets},plugins:[annotations],
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      layout:{padding:{top:markers.length?40:8,right:5}},interaction:{mode:'nearest',intersect:false},
+      scales:{y:{min:0,max:100,title:{display:true,text:'热度指数'},ticks:{stepSize:25}},
+        x:{offset:monthGrid,grid:{display:false},ticks:{maxTicksLimit:monthGrid?12:10,maxRotation:0}}},
+      plugins:{legend:{display:showLegend,position:'bottom',labels:{boxWidth:14}},tooltip:{callbacks:{label:
+        tooltip||(context=>context.dataset.label+' · 热度 '+context.formattedValue),
+      }}},
+    }
+  });
+}
+
+function reviewMonthlyTrend(shape,{ref,threshold=SCHED_DEF.N,model=false,dual=false}={}){
+  const ready=shape.filter(value=>value!==null);
+  const high=Math.max(0,...ready);
+  const peak=high>0?shape.indexOf(high):null;
+  let onset=null;
+  if(model&&ready.length===12&&high){
+    onset=(dual?schedAnalyzeDual(shape,threshold):schedAnalyze(shape,threshold)).inf;
+  }else if(ref?.values?.length&&high){
+    const chronological=[...ref.values].sort(([a],[b])=>a.localeCompare(b));
+    const serial=label=>Number(label.slice(0,4))*12+Number(label.slice(5,7));
+    const peakIndex=chronological.findIndex(([date])=>Number(date.slice(5,7))-1===peak);
+    const gate=high*threshold/100;
+    const candidates=chronological.flatMap(([date],index)=>{
+      if(index===0||index>=peakIndex)return [];
+      const [previous]=chronological[index-1],[following]=chronological[index+1];
+      const month=Number(date.slice(5,7))-1;
+      if(serial(date)-serial(previous)!==1||serial(following)-serial(date)!==1)return [];
+      return shape[Number(previous.slice(5,7))-1]<gate&&shape[month]>=gate&&shape[Number(following.slice(5,7))-1]>=gate?[month]:[];
+    });
+    if(candidates.length===1)onset=candidates[0];
+  }
+  return {peak,onset,missing:trendIndexRuns(shape),flat:ready.length===12&&high>0&&Math.min(...ready)>=high*threshold/100};
+}
+
+function monthlyTrendCaption(review){
+  const events=[review.onset!==null?'起量参考 '+SCHED_MN[review.onset]:review.flat?'未见单一起量点':'起量待验证'];
+  if(review.peak!==null)events.push('样本高点 '+SCHED_MN[review.peak]);
+  if(review.missing.length){
+    const missing=review.missing.map(([first,last])=>first===last?SCHED_MN[first]:(first+1)+'–'+SCHED_MN[last]);
+    events.push('缺数据 '+missing.join('、'));
+  }
+  const caption=document.createElement('p');
+  caption.className='festival-insight';
+  caption.textContent=events.join('　·　');
+  return caption;
+}
+
+function indexedMonthDataset(label,shape,color){
+  return {label,data:shape,borderColor:color,backgroundColor:color,borderWidth:2,
+    pointRadius:2.5,pointHoverRadius:5,tension:0,spanGaps:false};
+}
+
+function chartMonthMarkers(p,launch,salesStart){
+  const format=date=>date.getFullYear()===salesStart.getFullYear()?fmt(date):date.getFullYear()+'/'+fmt(date);
+  const mark=(date,label,color)=>{
+    const days=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+    return {label:label+' '+format(date),at:date.getMonth()+(date.getDate()-0.5)/days-0.5,color};
+  };
+  const sameDaySales=+launch===+salesStart;
+  const markers=[mark(launch,sameDaySales?'上架／开卖':'上架','#185fa5')];
+  if(!sameDaySales)markers.push(mark(salesStart,'开卖','#116950'));
+  if(p.candidate){
+    const anchor=festivalPlanningDate(null,p,salesStart);
+    if(+anchor!==+launch&&+anchor!==+salesStart)markers.push(mark(anchor,'档期','#815a43'));
+  }
+  return markers;
+}
+
+function buildProductMonthlyPanel(p,{launch,salesStart,source,threshold}){
+  const cat=catMap[p.catId];
+  const ref=p.candidate?majorSearchReferences[p.catId]:null;
+  const {values,imported}=resolveProductScheduleTrend(p,source);
+  const shape=ref?majorReferenceShape(ref):values.map(value=>Number.isFinite(value)?value:null);
+  const review=reviewMonthlyTrend(shape,{ref,threshold,model:!p.candidate||Boolean(p.trendBasis),dual:p.catId==='snorkel'});
+  const markers=chartMonthMarkers(p,launch,salesStart);
+  const panel=document.createElement('section');
+  panel.className='product-festival-detail';
+  const heading=document.createElement('h5');
+  heading.textContent='搜索热度 · 月趋势';
+  const subtitle=document.createElement('p');
+  subtitle.className='festival-chart-context';
+  subtitle.textContent=cat.name+' · 类目'+(p.candidate?'月度参考 · 商品周数据待补':'月度参考')+' · 排期 '+salesStart.getFullYear()+' 年';
+  const caption=monthlyTrendCaption(review);
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label',p.name+'的类目月趋势。'+caption.textContent+'。计划标记：'+markers.map(item=>item.label).join('、'));
+  const holder=document.createElement('div');
+  holder.className='festival-canvas';
+  holder.append(canvas);
+  panel.append(heading,subtitle,holder,caption);
+  const oldSuggestion=p.moldType==='reorder'?getOldSalesSuggestion(p,imported?.values):null;
+  if(oldSuggestion){
+    const note=document.createElement('p');
+    note.className='festival-limits';
+    note.textContent='建议复核销售窗口 '+oldSuggestion.label;
+    panel.append(note);
+  }
+  const legacy={name:cat.name,metric:imported?'已导入的类目指数':'看板预设的类目指数',
+    coverage:imported?.source,unit:'指数',values:shape.flatMap((value,i)=>value===null?[]:[[SCHED_MN[i],value]])};
+  panel.append(buildTrendDataDetails([ref||legacy],p.candidate?[p.basis,p.trendBasis]:['销售窗口为补货计划。']));
+  const draw=()=>drawIndexedTrend(canvas,{
+    labels:SCHED_MN,datasets:[indexedMonthDataset(cat.name,shape,cat.color)],
+    markers,monthGrid:true,
+    observations:review.onset===null?[]:[{index:0,at:review.onset}],
+    peak:review.peak===null?null:{index:0,at:review.peak},
+  });
+  return {panel,draw,suggestion:null};
+}
+
+function renderMajorCandidate(group) {
+  const list=document.getElementById('major-trend-plan');
+  list.querySelectorAll('.ops-festival-detail').forEach(destroyFestivalMount);
+  list.replaceChildren();
+  if(!group)return;
+  const candidates=previewCandidates.filter(item=>item.catId===group.code);
+  if(!candidates.length){
+    list.textContent='该大类暂无候选排期。';
+    return;
+  }
+  candidates.forEach(p=>renderMajorProductCard(list,group,p));
+}
+
+function renderMajorProductCard(list,group,p){
+  const box=document.createElement('section');
+  box.className='trend-plan-box';
+  box.dataset.planProduct=p.id;
+  const c=p.calc;
+  const heading=document.createElement('div');
+  heading.className='trend-plan-heading';
+  const name=document.createElement('h4');
+  const openProduct=document.createElement('button');
+  openProduct.type='button';
+  openProduct.className='festival-product-button';
+  openProduct.textContent=p.name;
+  openProduct.setAttribute('aria-expanded',String(openFestivalProductId===p.id));
+  const detail=document.createElement('div');
+  detail.id='product-festival-detail-'+p.id;
+  detail.className='ops-festival-detail';
+  detail.hidden=openFestivalProductId!==p.id;
+  openProduct.setAttribute('aria-controls',detail.id);
+  openProduct.onclick=()=>{
+    openFestivalProductId=openFestivalProductId===p.id?null:p.id;
+    renderMajorCandidate(group);
+    list.querySelector('[data-plan-product="'+p.id+'"] .festival-product-button')?.focus({preventScroll:true});
+  };
+  name.append(openProduct);
+  const badge=document.createElement('span');
+  badge.className='trend-plan-badge';
+  badge.textContent=p.scheduleOverride?'已确认 · 已同步':p.provisional?'试销草案 · 待确认':'排期草案 · 待确认';
+  heading.append(name,badge);
+  const category=document.createElement('p');
+  category.className='trend-plan-category';
+  category.textContent=productCategoryLabel(p,false)+' · 锚点 '+p.anchor;
+  const dates=document.createElement('dl');
+  dates.className='trend-plan-dates';
+  [
+    [c.supplyRoute==='stock'?'最晚下单':'最晚开模',fmtFull(c.supplyRoute==='stock'?c.prodRealStart:c.moldStart)],
+    ['最晚发船',fmtFull(c.ship)],
+    ['预计到港',fmtFull(c.arrive)],
+    ['目标上架',fmtFull(c.launch)],
+    ['计划销售期',fmtFull(c.peakStart)+' 至 '+fmtFull(c.peakEnd)],
+  ].forEach(([key,value])=>{
+    const item=document.createElement('div');
+    const label=document.createElement('dt');
+    const date=document.createElement('dd');
+    label.textContent=key;
+    date.textContent=value;
+    item.append(label,date);
+    dates.append(item);
+  });
+  const links=document.createElement('div');
+  links.className='trend-plan-actions';
+
+  const confirm=document.createElement('button');
+  confirm.type='button';
+  confirm.className='primary';
+  confirm.textContent=p.scheduleOverride?'调整已确认排期':'预览并确认排期';
+  confirm.onclick=()=>openScheduleModal(p);
+  links.append(confirm);
+  const destinations=[['看产品时间轴','gantt'],...(p.scheduleOverride?[['看排期日历','cal']]:[])];
+  for(const [label,view] of destinations){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=label;
+    button.addEventListener('click',()=>{
+      categoryPicker.includeCode(p.code,false);
+      if(view==='gantt'){
+        if(isScheduleDraft(p))document.getElementById('gantt-show-drafts').checked=true;
+        focusedProductId=p.id;
+        ganttZoomModes[p.id]='all';
+        focusExpandMonth=null;
+        resetFitState();
+        document.querySelector('[data-view="gantt"]').click();
+        document.querySelector('#lanes [data-pid="'+p.id+'"]')?.scrollIntoView({block:'nearest'});
+      }else{
+        const date=p.calc.launch;
+        if(!calVisible(date)){
+          calFollowingToday=false;
+          calStart=calRange==='calendar'?new Date(date.getFullYear(),0,1):new Date(date.getFullYear(),date.getMonth(),1);
+        }
+        selectedDate=new Date(date);
+        calYear=date.getFullYear();
+        calMonth=date.getMonth();
+        calQuarter=Math.floor(calMonth/3);
+        calWeek=calWeeks(calYear,calMonth).findIndex(([start,end])=>date.getDate()>=start&&date.getDate()<=end);
+        calLevel='day';
+        document.querySelector('[data-view="cal"]').click();
+        renderCal();
+      }
+    });
+    links.append(button);
+  }
+  const assumption=document.createElement('small');
+  assumption.textContent=(p.scheduleOverride?'已同步时间轴和日历':'确认后进入排期日历')+' · '+(c.supplyRoute==='stock'?'供应商现货方案':'开模方案')+' · '+(p.shipMode==='west'?'美西':'美东')+'海运 '+c.shipDays+' 天';
+  links.append(assumption);
+  box.append(heading,category,detail,dates,links);
+  list.append(box);
+  if(!detail.hidden){
+    const suggestion=mountFestival(detail,p);
+    if(suggestion&&!p.scheduleOverride){
+      const useTrend=document.createElement('button');
+      useTrend.type='button';
+      useTrend.textContent='带入趋势参考日期';
+      useTrend.onclick=()=>openScheduleModal(p,{targetLaunch:planDateString(suggestion.launch),salesStart:planDateString(suggestion.entry),method:'trend'});
+      confirm.after(useTrend);
+    }
+  }
+}
+
+
+function renderMajorSearchTrends() {
+  const list = document.getElementById('major-trend-list');
+  const shown = categoryPreviewGroups.filter(isSelectedMajor);
+  const coverage = shown.filter(group => Boolean(majorSearchReferences[group.code]?.values?.length)).length;
+  const fullYear=shown.filter(group=>majorReferenceShape(majorSearchReferences[group.code]).every(value=>value!==null)).length;
+  document.getElementById('major-trend-count').textContent = coverage+' / '+shown.length+' 个大类有月度参考 · '+fullYear+' 个覆盖 12 个月';
+  if (!shown.some(group => group.code === majorSearchActive)) {
+    majorSearchActive = (shown.find(group => majorSearchReferences[group.code]?.values?.length) || shown[0])?.code;
+  }
+
+  const previousFocus = list.contains(document.activeElement);
+  list.replaceChildren();
+  let activeButton;
+  shown.forEach(group => {
+    const ref = majorSearchReferences[group.code];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'major-trend-choice';
+    const active = group.code === majorSearchActive;
+    button.setAttribute('aria-pressed', String(active));
+    if (active) activeButton = button;
+    const name = document.createElement('b');
+    name.textContent = group.name;
+    const status = document.createElement('small');
+    status.textContent = ref?.values?.length ? '有月度参考' : ref?.source ? '有公开线索' : '待接入';
+    status.classList.toggle('is-available', Boolean(ref?.values?.length));
+    button.append(name, status);
+    button.addEventListener('click', () => {
+      majorSearchActive = group.code;
+      renderMajorSearchTrends();
+    });
+    list.append(button);
+  });
+  if (previousFocus) activeButton?.focus({preventScroll:true});
+
+  const group = shown.find(item => item.code === majorSearchActive);
+  if(shown.length<2)compareMajorTrends=false;
+  const compare=document.getElementById('major-trend-compare');
+  compare.disabled=shown.length<2;
+  compare.textContent=compareMajorTrends?'返回单类查看':'比较已选大类';
+  compare.setAttribute('aria-pressed',String(compareMajorTrends));
+  renderMajorCandidate(group);
+  const chartWrap = document.getElementById('major-trend-chart-wrap');
+  const blank = document.getElementById('major-trend-blank');
+  const months = document.getElementById('major-trend-months');
+  document.getElementById('major-trend-name').textContent = group?.name || '请选择类目';
+  const ref = group ? majorSearchReferences[group.code] : null;
+  document.getElementById('major-trend-scope').textContent = ref?.coverage || '';
+  months.replaceChildren();
+  if (majorSearchChart) {
+    majorSearchChart.destroy();
+    majorSearchChart = null;
+  }
+
+  const values = ref?.values || [];
+  chartWrap.hidden = !values.length || typeof Chart === 'undefined';
+  blank.hidden = Boolean(values.length);
+  if (!values.length) {
+    blank.textContent = !group ? '在顶部勾选大类后查看。' :
+      ref?.signal || '暂未找到范围匹配、可核验的美国逐月搜索序列。';
+    return;
+  }
+
+  const review=reviewMonthlyTrend(majorReferenceShape(ref),{ref});
+  const caption=monthlyTrendCaption(review);
+  months.append(caption,buildTrendDataDetails([ref],['各大类按各自的样本最高值换算为 100，缺月留空。']));
+  if (typeof Chart === 'undefined') return;
+  const canvas=document.getElementById('opsChart');
+  canvas.setAttribute('aria-label',group.name+'全年趋势。'+caption.textContent);
+  majorSearchChart=drawMajorAnnualTrend(canvas,compareMajorTrends?shown:[group],group,review);
+}
+
+function drawMajorAnnualTrend(canvas,groups,active,review){
+  const available=groups.filter(group=>majorSearchReferences[group.code]?.values?.length);
+  const datasets=available.map(group=>indexedMonthDataset(group.name,majorReferenceShape(majorSearchReferences[group.code]),majorColors[group.code]));
+  const index=available.indexOf(active);
+  return drawIndexedTrend(canvas,{
+    labels:SCHED_MN,datasets,monthGrid:true,showLegend:available.length>1,
+    observations:index>=0&&review.onset!==null?[{index,at:review.onset}]:[],
+    peak:index>=0&&review.peak!==null?{index,at:review.peak}:null,
+  });
+}
+
+function drawScheduleMajorReference(p){
+  const content=document.getElementById('sw-major-content');
+  const canvas=content.querySelector('canvas');
+  if(canvas){Chart.getChart(canvas)?.destroy();content.replaceChildren();}
+  if(!p?.candidate||!document.getElementById('sw-major-reference').open)return;
+  const group=categoryPreviewIndex.get(p.code).group,ref=majorSearchReferences[group.code];
+  const caption=document.createElement('p');
+  if(!ref?.values?.length||typeof Chart==='undefined'){
+    caption.textContent='该大类暂无可核验的月度趋势。';
+    content.replaceChildren(caption);
+    return;
+  }
+  caption.textContent=group.name+' · 美国站月趋势';
+  const chart=document.createElement('canvas');
+  chart.setAttribute('role','img');
+  chart.setAttribute('aria-label',group.name+'全年参考趋势');
+  const holder=document.createElement('div');
+  holder.className='festival-canvas';
+  holder.append(chart);
+  const review=reviewMonthlyTrend(majorReferenceShape(ref),{ref});
+  content.replaceChildren(caption,holder,monthlyTrendCaption(review),buildTrendDataDetails([ref],['热度指数按本大类样本最高值换算为 100，缺月留空。']));
+  drawMajorAnnualTrend(chart,[group],group,review);
+}
+
+let legacyOpsChart=null;
 function getTrend(c,year=window.TrendManager?.viewYear||TODAY.getFullYear()){return window.TrendManager?.getCategoryMonthly(c,year)||c.trend;}
 function getOldSalesSuggestion(p,imported){
   const cat=catMap[p.catId];
@@ -2959,13 +4607,29 @@ function getOldSalesSuggestion(p,imported){
   return fromMonthly(cat.trend,'预设类目流量推断（峰值60%及以上）');
 }
 function renderOps(){
-  const ctx=document.getElementById('opsChart');
+  const view=document.getElementById('view-ops');
+  if(view.style.display==='none')return;
+  renderMajorSearchTrends();
+  if(!document.getElementById('ops-legacy').open)return;
+  const note=view.querySelector('.category-preview-note');
+  const selectedCodes=new Set(categoryPreviewGroups.filter(isSelectedMajor).flatMap(group=>group.children.map(child=>child.code)));
+  const opsLegacyCats=legacyCategoriesForSelection(selectedCodes);
+  categoryPreviewNote(note,'trend',selectedCodes,opsLegacyCats);
+  const hasData=opsLegacyCats.size>0;
+  view.querySelector('.ops-canvas-wrap').hidden=!hasData;
+  view.querySelector('.ops-note').hidden=!hasData;
+  if(!hasData){
+    if(legacyOpsChart){legacyOpsChart.destroy();legacyOpsChart=null;}
+    renderStageStatus();
+    return;
+  }
+  const ctx=document.getElementById('opsLegacyChart');
   if(typeof Chart==='undefined'){
     ctx.closest('.ops-canvas-wrap').innerHTML='<div style="padding:24px;color:var(--tx3);font-size:13px;">图表组件（Chart.js）加载失败，请检查网络后刷新页面重试。</div>';
     renderStageStatus();
     return;
   }
-  const cats=categories.filter(c=>selectedCats.has(c.id));
+  const cats=categories.filter(c=>opsLegacyCats.has(c.id));
   const datasets=cats.map(c=>({label:c.name+(window.TrendManager?.getCategoryMonthly(c,window.TrendManager?.viewYear)?' · 已导入':''),data:getTrend(c),borderColor:c.color,backgroundColor:c.color+'22',tension:0.35,borderWidth:2,pointRadius:0,pointHoverRadius:4,fill:cats.length===1}));
   const partialNames=cats.filter(c=>window.TrendManager?.getCategoryPartial(c,window.TrendManager?.viewYear)).map(c=>c.name);
   const partial=cats.length===1?window.TrendManager?.getCategoryPartial(cats[0],window.TrendManager?.viewYear):null;
@@ -2980,8 +4644,8 @@ function renderOps(){
   const rawMax=partial?Math.max(0,...partial.values.filter(value=>value!==null)):0;
   const rawMagnitude=10**Math.floor(Math.log10(Math.max(1,rawMax)));
   const rawAxisMax=rawMax>=10&&rawMax<=100?100:Math.max(rawMagnitude,Math.ceil(rawMax/rawMagnitude)*rawMagnitude);
-  if(opsChart)opsChart.destroy();
-  opsChart=new Chart(ctx,{
+  if(legacyOpsChart)legacyOpsChart.destroy();
+  legacyOpsChart=new Chart(ctx,{
     type:'line',
     data:{labels:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],datasets},
     options:{
@@ -3140,10 +4804,13 @@ function wxCityChart(fc,rule){
   return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="未来15天需求信号柱状图">'+s+'</svg>';
 }
 
+let weatherPreviewRequest=0;
 async function renderWeather(){
+  const request=++weatherPreviewRequest;
   const box=document.getElementById('weather-box');
+  categoryPreviewNote(document.querySelector('#view-weather .category-preview-note'),'weather');
   const cats=categories.filter(c=>selectedCats.has(c.id));
-  if(!cats.length){box.innerHTML='<div style="padding:20px;color:var(--tx3);">请至少选择一个类目</div>';return;}
+  if(!cats.length){box.replaceChildren();return;}
   box.innerHTML='<div style="padding:24px;color:var(--tx3);">正在获取实时天气数据…</div>';
   const data={};
   for(const cat of cats){
@@ -3152,6 +4819,7 @@ async function renderWeather(){
       catch(e){return{name,t:'--',w:'--',desc:'获取失败',code:-1,hi:'--',lo:'--',fc:null};}
     }));
   }
+  if(request!==weatherPreviewRequest)return;
   const m=TODAY.getMonth();
   const items=cats.map(cat=>{
     const rows=data[cat.id];
@@ -3246,8 +4914,10 @@ document.querySelectorAll('[data-view]').forEach(b=>{
     document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     const v=b.dataset.view;
+    categoryPicker.setView(v);
     ['cal','gantt','ops','weather'].forEach(k=>{document.getElementById('view-'+k).style.display=(k===v)?'':'none';});
     if(v==='gantt')renderGantt();
+    if(v==='cal')renderCal();
     if(v==='ops')renderOps();
     if(v==='weather')renderWeather();
   };
@@ -3293,12 +4963,27 @@ document.querySelectorAll('.fit-row button[data-scale]').forEach(b=>{
 });
 const mlink=document.getElementById('month-link');
 if(mlink)mlink.onchange=()=>{monthLink=mlink.checked;renderGantt();};
+document.getElementById('gantt-show-drafts').addEventListener('change',()=>{
+  resetFitState();
+  renderGantt();
+});
 const freset=document.getElementById('fit-reset');
 if(freset)freset.onclick=()=>{focusExpandMonth=null;monthFilter=null;resetFitState();renderGantt();};
-renderCatChips();
+initializeCategoryPreview();
 renderCal();
 renderGantt();
 clampGanttCard();
+document.getElementById('major-trend-compare').onclick=()=>{
+  compareMajorTrends=!compareMajorTrends;
+  renderMajorSearchTrends();
+};
+document.getElementById('ops-legacy').addEventListener('toggle',event=>{if(event.target.open)renderOps();});
+const initialParams=new URLSearchParams(window.location.search);
+const requestedFestival=previewCandidates.find(p=>p.id===Number(initialParams.get('product')));
+const initialView=initialParams.get('view');
+if(requestedFestival)openFestivalProduct(requestedFestival);
+else if(['ops','cal','weather'].includes(initialView))document.querySelector('[data-view="'+initialView+'"]').click();
+if(initialParams.get('category')==='open')categoryPicker.open();
 loadScheduleOverrides();
 loadMarketEvents();
 setInterval(loadScheduleOverrides,30000);

@@ -8,7 +8,9 @@ const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-prev
 const scheduleFile = path.join(root, 'schedule-overrides.json');
 const marketEventFile = path.join(root, 'market-events.json');
 const trendFile = path.join(root, 'trend-data.json');
-const productIds = new Set(Array.from({ length: 13 }, (_, i) => String(i + 1)));
+const previewCandidateSpecs = require('./preview-candidate-plans.js');
+const previewAnchors = new Map(previewCandidateSpecs.map(({ id, anchor }) => [String(id), anchor]));
+const productIds = new Set([...Array.from({ length: 13 }, (_, i) => String(i + 1)), ...previewAnchors.keys()]);
 const categoryIds = new Set(['snorkel', 'swim', 'heat', 'pumpkin', 'snow', 'ski', 'vacuum']);
 
 function readSchedules() {
@@ -116,16 +118,32 @@ function validDate(value) {
   const d = new Date(value + 'T00:00:00Z');
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
-function validOptions(o) {
+function validSeasonalBasis(basis, id, salesStart) {
+  if (!basis || typeof basis !== 'object' || Array.isArray(basis)) return false;
+  const { anchor, date, source, method, version, from, to, threshold, preheat } = basis;
+  const allowed = new Set(['anchor', 'date', 'source', 'method', 'version', 'from', 'to', 'threshold', 'preheat']);
+  if (Object.keys(basis).some(key => !allowed.has(key))) return false;
+  if (!previewAnchors.has(id) || anchor !== previewAnchors.get(id) || !validDate(date) || date.slice(0, 4) !== salesStart.slice(0, 4)) return false;
+  if (!['trend', 'anchor', 'category', 'manual'].includes(method)) return false;
+  if (source === 'pending') {
+    if (method === 'trend' || version !== undefined || from !== undefined || to !== undefined) return false;
+  } else if (typeof source !== 'string' || !/^[a-z0-9-]{1,64}$/.test(source) ||
+    typeof version !== 'string' || !/^v[1-9][0-9]{0,8}$/.test(version) || !validDate(from) || !validDate(to) || from > to) return false;
+  return method === 'trend'
+    ? Number.isInteger(threshold) && threshold >= 15 && threshold <= 40 && [14, 21, 28].includes(preheat)
+    : threshold === undefined && preheat === undefined;
+}
+function validOptions(o, id) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
   const keys = ['targetLaunch', 'moldMin', 'moldMax', 'shipWindow', 'arrivalBuffer', 'salesStart', 'salesEnd'];
-  const allowed = new Set([...keys, 'supplyRoute', 'trendVersion']);
+  const allowed = new Set([...keys, 'supplyRoute', 'trendVersion', 'seasonalBasis']);
   if (keys.some(k => !(k in o)) || Object.keys(o).some(k => !allowed.has(k))) return false;
   if (o.supplyRoute !== undefined && !['stock', 'mold', 'reorder'].includes(o.supplyRoute)) return false;
   if (o.trendVersion !== undefined && (typeof o.trendVersion !== 'string' || o.trendVersion.length > 512 ||
     !/^(?:v[1-9]\d*|20\d\d-v[1-9]\d*(?:\+20\d\d-v[1-9]\d*)*)$/.test(o.trendVersion))) return false;
   if (![o.targetLaunch, o.salesStart, o.salesEnd].every(validDate)) return false;
   if (o.targetLaunch > o.salesStart || o.salesStart > o.salesEnd) return false;
+  if (o.seasonalBasis !== undefined && (o.trendVersion !== undefined || !validSeasonalBasis(o.seasonalBasis, id, o.salesStart))) return false;
   return Number.isInteger(o.moldMin) && o.moldMin >= 30 && o.moldMin <= 120 &&
     Number.isInteger(o.moldMax) && o.moldMax > o.moldMin && o.moldMax <= 150 &&
     Number.isInteger(o.shipWindow) && o.shipWindow >= 0 && o.shipWindow <= 45 &&
@@ -238,7 +256,7 @@ http.createServer(async (req, res) => {
       let payload;
       try { payload = JSON.parse(body); } catch (_) { return json(res, 400, { error: 'Invalid JSON' }); }
       if (!Number.isInteger(payload.baseRevision) || payload.baseRevision !== scheduleState.revision) return json(res, 409, { error: 'Schedule changed in another browser', ...scheduleState });
-      if (req.method === 'PUT' && !validOptions(payload.options)) return json(res, 400, { error: 'Invalid schedule options' });
+      if (req.method === 'PUT' && !validOptions(payload.options, id)) return json(res, 400, { error: 'Invalid schedule options' });
       const schedules = { ...scheduleState.schedules };
       if (req.method === 'PUT') schedules[id] = payload.options;
       else delete schedules[id];
@@ -249,7 +267,12 @@ http.createServer(async (req, res) => {
     return;
   }
   const page = url.pathname === '/' ? 'dashboard.html' : url.pathname.slice(1);
-  if (page === 'trend-manager.js' || page === 'trend-xlsx.js' || page === 'vendor/jszip.min.js' || page === 'chart.umd.js') {
+  if (page === 'category-filter.css') {
+    res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(fs.readFileSync(path.join(root, page)));
+    return;
+  }
+  if (page === 'preview-candidate-plans.js' || page === 'category-filter.js' || page === 'category-taxonomy.js' || page === 'trend-manager.js' || page === 'trend-xlsx.js' || page === 'vendor/jszip.min.js' || page === 'chart.umd.js') {
     fs.readFile(path.join(root, page), (error, data) => {
       if (error) return json(res, 500, { error: 'Unable to read script file' });
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
