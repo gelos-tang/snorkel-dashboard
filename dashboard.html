@@ -735,6 +735,7 @@
       <span class="chip" data-view="cal">排期日历</span>
       <span class="chip" data-view="ops">运营动作</span>
       <span class="chip" data-view="weather">天气参考</span>
+      <span class="chip" data-view="shipping">发货判断</span>
     </div>
   </div>
 
@@ -776,6 +777,7 @@
     </div>
   </div>
 
+  <div id="view-shipping" style="display:none;"><section id="routes-shipping" data-route-panel="shipping"></section></div>
   <div id="view-cal" style="display:none;">
     <div class="cal-zoom-toolbar">
       <div class="cal-range-switch" id="cal-range-switch"><button type="button" data-cal-range="rolling6">未来 6 个月</button><button type="button" data-cal-range="rolling12">未来 12 个月</button><button type="button" data-cal-range="calendar">自然年</button></div>
@@ -784,6 +786,7 @@
       <button type="button" id="cal-next">下一段 ›</button>
       <button type="button" class="today-btn" id="cal-today">市场今天</button>
     </div>
+    <section id="routes-cal" data-route-panel="cal"></section>
     <div class="cal-crumb" id="cal-breadcrumb"></div>
     <div class="legend">
       <span class="lggrp">节点</span>
@@ -802,7 +805,7 @@
     <div class="cal-detail" id="cal-detail" style="display:none"></div>
   </div>
 
-  <div id="view-gantt">
+  <div id="view-gantt"><section id="routes-gantt" data-route-panel="gantt"></section>
       <div class="fit-row"><span class="fit-label">展开方式</span><button type="button" data-fit="content" aria-pressed="true">按内容自适应</button><button type="button" data-fit="scale" aria-pressed="false">固定倍数</button>
         <span class="fit-sep"></span><span id="scale-group" style="display:none"><span class="fit-label">倍数</span><button type="button" data-scale="2" aria-pressed="false">2×</button><button type="button" data-scale="3" aria-pressed="true">3×</button><button type="button" data-scale="4" aria-pressed="false">4×</button><button type="button" data-scale="5" aria-pressed="false">5×</button></span>
         <span class="fit-sep"></span><label><input type="checkbox" id="month-link" checked> 左侧月份 ↔ 右侧月份联动（同步高亮／筛选／展开）</label>
@@ -845,7 +848,7 @@
           <div id="major-trend-chart-wrap" hidden><canvas id="opsChart" role="img" aria-label="大类美国搜索与新品计划月份"></canvas></div>
           <div id="major-trend-blank" class="major-trend-blank" hidden></div>
           <div id="major-trend-months" class="major-trend-months"></div>
-          <div id="wave-review"></div><div class="trend-plan-list" id="major-trend-plan"></div>
+          <div id="wave-review"></div><section id="routes-ops" data-route-panel="ops"></section><div class="trend-plan-list" id="major-trend-plan"></div>
         </div>
       </div>
     </section>
@@ -1444,6 +1447,7 @@ function initializeCategoryPreview() {
     if(view==='cal')renderCal();
     if(view==='gantt')renderGantt();
     if(view==='ops')renderOps();
+    if(view==='shipping')renderRoutePreview('shipping');
     if(view==='weather')renderWeather();
   });
 }
@@ -1720,6 +1724,7 @@ function renderCal(){
   });
   renderCalContext(fps);
   renderWaveCalendar(widths);
+  renderRoutePreview('cal');
   const detail=document.getElementById('cal-detail');
   detail.style.display=calLevel==='day'?'block':'none';
   if(calLevel==='day')renderDetail();
@@ -2116,6 +2121,7 @@ function renderGantt(){
   if(previousSeason)destroyFestivalMount(previousSeason);
   renderGanttLeft();
   renderShipAlert();
+  renderRoutePreview('gantt');
   const includeDrafts=document.getElementById('gantt-show-drafts').checked;
   const fps=filteredProducts({includeDrafts});
   const draftCount=fps.filter(isScheduleDraft).length;
@@ -2279,6 +2285,7 @@ function refreshScheduleViews(){
   renderCal();
   renderGantt();
   if(document.getElementById('view-ops').style.display!=='none')renderOps();
+  if(document.getElementById('view-shipping').style.display!=='none')renderRoutePreview('shipping');
 }
 async function loadScheduleOverrides(){
   if(scheduleOverlay.classList.contains('show'))return;
@@ -3958,6 +3965,8 @@ function festivalRiseSuggestion(config, source, p, salesStart=p.calc.peakStart, 
 function openFestivalProduct(p) {
   if(!p?.candidate)return;
   majorSearchActive=p.catId;
+  routeSelection.anchor=p.catId+'-'+p.id;
+  routeSelection.form='all';
   openFestivalProductId=p.id;
   categoryPicker.includeCode(p.catId,true);
   document.querySelector('[data-view="ops"]').click();
@@ -4387,6 +4396,11 @@ function renderMajorProductCard(list,group,p){
   openProduct.setAttribute('aria-controls',detail.id);
   openProduct.onclick=()=>{
     openFestivalProductId=openFestivalProductId===p.id?null:p.id;
+    if(openFestivalProductId){
+      routeSelection.anchor=p.catId+'-'+p.id;
+      routeSelection.form='all';
+      renderRoutePreview('ops',p.catId);
+    }
     renderMajorCandidate(group);
     list.querySelector('[data-plan-product="'+p.id+'"] .festival-product-button')?.focus({preventScroll:true});
   };
@@ -4443,6 +4457,7 @@ function renderMajorProductCard(list,group,p){
         document.querySelector('[data-view="gantt"]').click();
         document.querySelector('#lanes [data-pid="'+p.id+'"]')?.scrollIntoView({block:'nearest'});
       }else{
+        routeSelection.keepCalendar=true;
         const date=shippingPlan(p)?.first||p.calc.launch;
         if(!calVisible(date)){
           calFollowingToday=false;
@@ -4525,6 +4540,7 @@ function renderMajorSearchTrends() {
   const reviewBox=document.getElementById('wave-review');
   reviewBox.hidden=!group;
   reviewBox.textContent=group?waveLabel(group.code)+' · '+shippingReviews[group.code][1]:'';
+  renderRoutePreview('ops',group?.code);
   renderMajorCandidate(group);
   const chartWrap = document.getElementById('major-trend-chart-wrap');
   const blank = document.getElementById('major-trend-blank');
@@ -4925,11 +4941,14 @@ document.querySelectorAll('[data-view]').forEach(b=>{
     document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     const v=b.dataset.view;
-    categoryPicker.setView(v);
-    ['cal','gantt','ops','weather'].forEach(k=>{document.getElementById('view-'+k).style.display=(k===v)?'':'none';});
+    categoryPicker.setView(v==='shipping'?'ops':v);
+    if(v==='cal'&&routeSelection.anchor&&!routeSelection.keepCalendar)alignRouteCalendar(chooseRouteScenario(buildRouteScenarios()));
+    routeSelection.keepCalendar=false;
+    ['cal','gantt','ops','weather','shipping'].forEach(k=>{document.getElementById('view-'+k).style.display=(k===v)?'':'none';});
     if(v==='gantt')renderGantt();
     if(v==='cal')renderCal();
     if(v==='ops')renderOps();
+    if(v==='shipping')renderRoutePreview('shipping');
     if(v==='weather')renderWeather();
   };
 });
@@ -4956,6 +4975,7 @@ function syncTime(force=false){
   renderCal();
   renderGantt();
   if(document.getElementById('view-ops').style.display!=='none')renderOps();
+  if(document.getElementById('view-shipping').style.display!=='none')renderRoutePreview('shipping');
   if(document.getElementById('view-weather').style.display!=='none')renderWeather();
 }
 document.querySelectorAll('.zone-opt').forEach(b=>{
@@ -4996,11 +5016,13 @@ document.getElementById('ops-legacy').addEventListener('toggle',event=>{if(event
 const initialParams=new URLSearchParams(window.location.search);
 const requestedFestival=previewCandidates.find(p=>p.id===Number(initialParams.get('product')));
 const initialView=initialParams.get('view');
+if(initialView==='shipping'&&initialParams.has('anchor'))routeSelection.anchor=buildRouteScenarios().find(s=>s.label===initialParams.get('anchor'))?.id||'';
 if(initialParams.get('waves')==='1'){
+  routeSelection.keepCalendar=true;
   calStart=new Date(2027,0,1);calFollowingToday=false;calRange='calendar';calYear=2027;
 }
 if(requestedFestival)openFestivalProduct(requestedFestival);
-else if(['ops','cal','weather'].includes(initialView))document.querySelector('[data-view="'+initialView+'"]').click();
+else if(['ops','cal','weather','shipping'].includes(initialView))document.querySelector('[data-view="'+initialView+'"]').click();
 if(initialView==='cal'&&initialParams.get('waves')==='1')document.getElementById('cal-waves')?.scrollIntoView({block:'center'});
 if(initialParams.get('category')==='open')categoryPicker.open();
 loadScheduleOverrides();

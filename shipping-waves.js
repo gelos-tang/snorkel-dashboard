@@ -162,3 +162,183 @@ function renderWaveCalendar(widths){
     '<details class="wave-events" '+(calLevel==='year'?'':'open')+'><summary>分批试算 · '+events.length+' 个节点</summary>'+
     events.map(n=>'<div>'+planDateString(n.date)+'　'+n.name+' · '+n.label+'</div>').join('')+'</details>');
 }
+
+// Shared scenario selection for shipping, operations, calendar and timeline.
+const routeNames={mold:'新品开模',stock:'新品现货',reorder:'老品补货'};
+const routeSelection={anchor:'',form:'all'};
+
+function buildRouteScenarios(){
+  const scenarios=[];
+  const available=filteredProducts({includeDrafts:true});
+  for(const group of categoryPreviewGroups.filter(isSelectedMajor)){
+    const items=available.filter(p=>productCategoryCodes.get(p.id).startsWith(group.code+'-'));
+    const sample=items.find(p=>p.candidate)||items[0]||previewCandidates.find(p=>p.catId===group.code);
+    function add(key,label,date,launch,source,linked,uncertain=false){
+      const id=group.code+'-'+key;
+      const routes=Object.entries(routeNames).map(([form,name])=>{
+        const members=linked.filter(p=>p.calc.supplyRoute===form);
+        const basis=members[0]||sample;
+        const model={...basis,moldType:form==='reorder'?'reorder':'new'};
+        const opts={...getScheduleOptions(basis),supplyRoute:form,targetLaunch:planDateString(launch)};
+        const chain=schedChain(model,opts,'actual');
+        const arrive=subDays(launch,opts.arrivalBuffer);
+        const ship=subDays(arrive,chain.seaD);
+        const order=subDays(ship,STAGE.production);
+        const start=subDays(launch,chain.critical);
+        const days=daysBetween(WORK_TODAY,start);
+        const status=days<0?'已错过':days<=7?'时间紧张':'可执行';
+        return {form,name,members,days,status,start,order,ship,arrive,launch,lead:chain.critical,
+          sea:chain.seaD,buffer:opts.arrivalBuffer,coast:basis.shipMode==='west'?'美西':'美东'};
+      });
+      scenarios.push({id,group,label,date,source,uncertain,routes,linked});
+    }
+    const pair=shippingPair(group.code);
+    const plan=items.map(shippingPlan).find(Boolean);
+    if(pair&&plan){
+      const common=items.filter(p=>batchProducts.has(p.id));
+      const weak=waveLabel(group.code)==='双峰候选';
+      add('first','第一波',plan.early,plan.first,'历史峰周前 14 天可售',common,weak);
+      add('second','第二波',plan.late,plan.ready,'独立启动比较 · 同款续单走老品补货',common,weak);
+    }
+    for(const p of items){
+      if(!p.candidate){
+        if(!shippingPlan(p))add(p.id,p.name+' · 返单',p.calc.peakStart,p.calc.launch,'原补货窗口',[p],true);
+        continue;
+      }
+      const start=p.calc.peakStart;
+      const selected=scheduleWeeklySelection(p,start);
+      const event=festivalPlanningDate(selected.config,p,start);
+      const advice=productWeeklySuggestion(selected,p,start,SCHED_DEF);
+      const source=advice?'预计起量 '+fmt(advice.entry)+' · 提前 14 天':'按现有上架目标试算 · 起量待验证';
+      add(p.id,p.anchor,event,advice?.launch||p.calc.launch,source,[p],!advice||advice.provisional);
+    }
+    if(group.code==='AJ'){
+      // Seasonal clothing cannot be assigned to a different holiday solely from category demand.
+      for(const [month,label] of [[1,'冬季波段'],[5,'春季波段'],[6,'夏季波段']]){
+        const values=majorWeeklyReferences[group.code].values.filter(([d])=>Number(d.slice(5,7))===month);
+        if(!values.length)continue;
+        const stamp=values.reduce((a,b)=>a[1]>=b[1]?a:b)[0];
+        const date=weekStart(addDays(parsePlanDate(sample.calc.peakStart.getFullYear()+stamp.slice(4)),3));
+        add('season'+month,label,date,subDays(date,SCHED_DEF.P),'大类峰周 · 款式适用性待核实',[],true);
+      }
+    }
+    if(!scenarios.some(s=>s.group===group)){
+      add('general',sample.anchor,sample.calc.peakStart,sample.calc.launch,'大类排期参考',[],true);
+    }
+  }
+  return scenarios;
+}
+
+function chooseRouteScenario(scenarios,code){
+  const active=scenarios.find(s=>s.id===routeSelection.anchor&&(!code||s.group.code===code))
+    ||scenarios.find(s=>s.group.code===code)||scenarios[0];
+  if(active)routeSelection.anchor=active.id;
+  return active;
+}
+
+function routeControls(scenarios,active){
+  const option=(id,name,value)=>`<option value="${id}" ${id===value?'selected':''}>${name}</option>`;
+  return `<div class="route-controls">
+    <label>大类<select data-route-field="group">${[...new Set(scenarios.map(s=>s.group))].map(g=>option(g.code,g.name,active.group.code)).join('')}</select></label>
+    <label>档期<select data-route-field="anchor">${scenarios.filter(s=>s.group===active.group).map(s=>option(s.id,s.label+' · '+fmtFull(s.date),active.id)).join('')}</select></label>
+    <label>路径<select data-route-field="form">${Object.entries({all:'全部路径',...routeNames}).map(([key,name])=>option(key,name,routeSelection.form)).join('')}</select></label>
+    <span>${active.source}</span>${active.uncertain?'<b class="route-caution">需求待验证</b>':''}</div>`;
+}
+
+function routeTable(active,paths){
+  const body=paths.map(r=>{
+    const members=r.members.map(p=>`<div>${p.name}<small>${isScheduleDraft(p)?'草案':p.scheduleOverride?'已确认':'原计划'}上架 ${planDateString(p.calc.launch)}</small></div>`).join('');
+    const gap=r.days<0?'已过 '+(-r.days)+' 天':'余 '+r.days+' 天';
+    return `<tr data-model="${r.form}"><td><b>${r.name}</b><small>${r.coast} · ${r.lead} 天</small></td>
+      <td>${planDateString(r.start)}<small>${gap}</small></td><td>${planDateString(r.order)}</td>
+      <td class="route-ship">${planDateString(r.ship)}</td><td>${planDateString(r.arrive)}</td><td>${planDateString(r.launch)}</td>
+      <td><b data-readiness="${r.status}">${r.status}</b></td><td>${members||'仅试算'}</td></tr>`;
+  }).join('');
+  return `<div class="route-scroll"><table class="route-table"><thead><tr>${['供货路径','最晚启动','最晚备货','最晚发货','预计到港','试算上架','从零启动','关联商品'].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function routeBars(paths){
+  const first=Math.min(...paths.map(r=>+r.start));
+  return paths.map(r=>{
+    const percent=d=>100*(d-first)/(r.launch-first);
+    const bar=(a,b,name,color)=>b>a?`<span style="width:${percent(b)-percent(a)}%;background:${color}" title="${name} ${planDateString(a)} 至 ${planDateString(b)}">${name}</span>`:'';
+    return `<div class="route-bar"><b>${r.name}</b><div style="padding-left:${percent(r.start)}%">${bar(r.start,r.order,'开发确认','#cfdef9')}${bar(r.order,r.ship,'备货','#fee4bb')}${bar(r.ship,r.arrive,'海运','#abdcf2')}${bar(r.arrive,r.launch,'上架','#b4ead9')}</div></div>`;
+  }).join('');
+}
+
+function routeCalendar(paths){
+  const events=new Map();
+  for(const path of paths){
+    for(const [key,title] of Object.entries({start:'启动',order:'备货',ship:'发货',arrive:'到港',launch:'上架'})){
+      const date=path[key];
+      if(!calVisible(date))continue;
+      const id=planDateString(date)+' '+title;
+      if(!events.has(id))events.set(id,[]);
+      events.get(id).push(path.name);
+    }
+  }
+  return '<div class="route-dates">'+([...events].sort(([a],[b])=>a.localeCompare(b)).map(([key,names])=>
+    '<div><b>'+key+'</b><small>'+names.join(' / ')+'</small></div>').join('')||'本期没有该档期节点，请切换日历日期范围。')+'</div>';
+}
+
+function renderRoutePreview(view,groupCode){
+  const host=document.getElementById('routes-'+view);
+  const scenarios=buildRouteScenarios();
+  const active=chooseRouteScenario(scenarios,groupCode);
+  if(!active){host.innerHTML='请选择大类';return;}
+  if(view==='shipping'&&routeSelection.form==='all')majorSearchActive=active.group.code;
+  const paths=active.routes.filter(r=>routeSelection.form==='all'||routeSelection.form===r.form);
+  const full=view==='shipping';
+  const count=new Set(scenarios.map(s=>s.group.code)).size;
+  const title=full?'发货判断':'供货路径试算';
+  const links=Object.entries({shipping:'发货判断',ops:'运营动作',gantt:'产品时间轴',cal:'排期日历'})
+    .filter(([id])=>id!==view).map(([id,name])=>`<button data-route-view="${id}">${name}</button>`).join('');
+  host.innerHTML=`<div class="route-title"><strong>${title}</strong><span>${count} 个大类 · ${scenarios.length} 个档期 · 只读</span>${links}</div>
+    ${routeControls(scenarios,active)}
+    ${view==='gantt'?routeBars(paths):''}
+    ${view==='cal'?routeCalendar(paths):routeTable(active,paths)}
+    ${full?'<p>按北京时间判断从零启动的交期。距启动截止 7 天内为时间紧张。已错过时请核实实际进度。需求待验证的档期需结合销量复核。</p><div class="route-batches"></div>':''}`;
+  if(full){
+    for(const p of active.linked){
+      if(!shippingPlan(p)||!paths.some(r=>r.members.includes(p)))continue;
+      const box=document.createElement('div');
+      box.innerHTML='<strong>'+p.name+'</strong>';
+      host.querySelector('.route-batches').append(box);
+      drawBatchCard(box,p);
+    }
+  }
+}
+
+function switchRouteView(view,scroll){
+  const active=chooseRouteScenario(buildRouteScenarios());
+  if(!active)return;
+  majorSearchActive=active.group.code;
+  document.querySelector('[data-view="'+view+'"]').click();
+  if(scroll)document.getElementById('routes-'+view).scrollIntoView({block:'nearest'});
+}
+
+function alignRouteCalendar(active){
+  if(active&&(!calVisible(active.routes[0].launch)||!calVisible(active.routes[0].start))){
+    const start=active.routes[0].start;
+    calStart=new Date(start.getFullYear(),start.getMonth(),1);
+    calFollowingToday=false;
+    calRange='rolling12';
+    calYear=start.getFullYear();
+    calMonth=start.getMonth();
+    calQuarter=Math.floor(calMonth/3);
+    calLevel='year';
+  }
+}
+
+document.addEventListener('change',event=>{
+  const field=event.target.dataset.routeField;
+  if(!field)return;
+  const value=event.target.value;
+  if(field==='group')chooseRouteScenario(buildRouteScenarios(),value);
+  else routeSelection[field]=value;
+  switchRouteView(event.target.closest('[data-route-panel]').dataset.routePanel,false);
+});
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-route-view]');
+  if(button)switchRouteView(button.dataset.routeView,true);
+});

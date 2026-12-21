@@ -154,3 +154,31 @@
 .wave-events{margin-top:8px}
 
 .wave-route{font-size:12px;color:#245e58;background:#e3f3ee;padding:2px 6px;border-radius:4px}
+[data-route-panel]{background:white;color:#20364c;padding:14px;border:1px solid var(--bd);border-radius:10px;margin:10px 0;font-size:13px}
+.route-controls,.route-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.route-title strong{font-size:16px}
+.route-title span{margin-right:auto}
+.route-controls{margin:12px 0}
+.route-controls label{white-space:nowrap}
+.route-controls select,.route-title button{background:white;color:#175a92;border:1px solid #c1d3e8;border-radius:6px;font:inherit;padding:6px;cursor:pointer}
+.route-controls select{margin-left:6px;max-width:240px}
+.route-title span,.route-controls span,[data-route-panel]>p{color:#60748b;font-size:12px}
+.route-scroll{overflow:auto}
+.route-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px;white-space:nowrap}
+.route-table th,.route-table td{padding:9px 7px;border-bottom:1px solid #e4eaf0}
+.route-table th{background:#f1f6fa}
+.route-table small,.route-dates small{display:block;color:#62768a;font-size:11px}
+.route-ship,[data-readiness="可执行"]{color:#076a56;font-weight:bold}
+[data-readiness="已错过"]{color:#af3827}
+[data-readiness="待验证"],[data-readiness="时间紧张"]{color:#946320}
+.route-bar{display:flex;align-items:center;margin-bottom:6px;font-size:12px}
+.route-bar b{width:70px}
+.route-bar>div{flex:1;display:flex;background:#f6f8fa;border-radius:4px;overflow:hidden}
+.route-bar span{line-height:24px;white-space:nowrap;text-align:center;overflow:hidden}
+.route-dates{display:flex;flex-wrap:wrap;gap:8px}
+.route-dates>div{padding:7px;background:#edf5fc;border-radius:5px}
+.route-batches>div{margin-top:14px}
+#routes-ops{padding:9px}
+#routes-ops .route-table td,#routes-ops .route-table th{padding:6px 4px}
+
+.route-caution{color:#875415;background:#fff1d9;padding:3px 6px;border-radius:4px;font-size:12px}
