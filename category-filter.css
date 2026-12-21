@@ -182,3 +182,6 @@
 #routes-ops .route-table td,#routes-ops .route-table th{padding:6px 4px}
 
 .route-caution{color:#875415;background:#fff1d9;padding:3px 6px;border-radius:4px;font-size:12px}
+.shipping-item{margin-top:16px}
+.shipping-single{--wave:#6185ad;background:#f4f8fe;border-color:#d5e3f1}
+.shipping-empty{padding:12px;background:#f5f8fb;color:#526a7b;border-radius:6px}

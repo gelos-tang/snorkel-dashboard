@@ -1356,8 +1356,11 @@ function getNodeOnDate(p,date){
 }
 
 const productCategoryCodes = new Map([[6,'AA-07'],[13,'AH-02'],...previewCandidateSpecs.map(item=>[item.id,item.code])]);
-const categoryPreviewGroups=categoryTaxonomy;
-const categoryPreviewIndex = new Map(categoryPreviewGroups.flatMap(group =>
+const pilotMode=new URLSearchParams(location.search).get('scope')!=='all';
+const pilotGroups=new Set(['AA','AL','AJ','AK']);
+const categoryPreviewGroups=pilotMode?categoryTaxonomy.filter(group=>pilotGroups.has(group.code)):categoryTaxonomy;
+if(pilotMode)document.getElementById('page-ver').textContent='发货试点 · 4 个大类 · 只读';
+const categoryPreviewIndex = new Map(categoryTaxonomy.flatMap(group =>
   group.children.map(child => [child.code,{group,child}])
 ));
 const majorColors={AA:'#19765e',AB:'#3a69aa',AC:'#326e82',AD:'#776131',AE:'#815f9d',AF:'#ba5226',
@@ -1373,7 +1376,7 @@ function legacyCategoriesForSelection(selection){
     [...selection].some(code=>scopes.some(scope=>code===scope||code.startsWith(scope+'-')))
   ).map(([id])=>id));
 }
-let selectedCategoryCodes = new Set(categoryPreviewIndex.keys());
+let selectedCategoryCodes = new Set(categoryPreviewGroups.flatMap(group=>group.children.map(child=>child.code)));
 let categoryPicker;
 let selectedCats = new Set(categories.map(c=>c.id));
 
@@ -3844,7 +3847,7 @@ function majorReferenceShape(ref) {
 }
 
 const previewPlanningDate=parsePlanDate('2026-12-14');
-const previewCandidates=previewCandidateSpecs.map(spec=>{
+const previewCandidates=previewCandidateSpecs.filter(spec=>!pilotMode||pilotGroups.has(spec.code.slice(0,2))).map(spec=>{
   const code=spec.code.slice(0,2);
   const group=categoryPreviewIndex.get(spec.code).group;
   const ref=majorSearchReferences[code];

@@ -212,7 +212,7 @@ function buildRouteScenarios(){
       const source=advice?'预计起量 '+fmt(advice.entry)+' · 提前 14 天':'按现有上架目标试算 · 起量待验证';
       add(p.id,p.anchor,event,advice?.launch||p.calc.launch,source,[p],!advice||advice.provisional);
     }
-    if(group.code==='AJ'){
+    if(!pilotMode&&group.code==='AJ'){
       // Seasonal clothing cannot be assigned to a different holiday solely from category demand.
       for(const [month,label] of [[1,'冬季波段'],[5,'春季波段'],[6,'夏季波段']]){
         const values=majorWeeklyReferences[group.code].values.filter(([d])=>Number(d.slice(5,7))===month);
@@ -298,14 +298,53 @@ function renderRoutePreview(view,groupCode){
     ${view==='gantt'?routeBars(paths):''}
     ${view==='cal'?routeCalendar(paths):routeTable(active,paths)}
     ${full?'<p>按北京时间判断从零启动的交期。距启动截止 7 天内为时间紧张。已错过时请核实实际进度。需求待验证的档期需结合销量复核。</p><div class="route-batches"></div>':''}`;
-  if(full){
-    for(const p of active.linked){
-      if(!shippingPlan(p)||!paths.some(r=>r.members.includes(p)))continue;
-      const box=document.createElement('div');
-      box.innerHTML='<strong>'+p.name+'</strong>';
-      host.querySelector('.route-batches').append(box);
+  if(full)renderShippingProducts(host.querySelector('.route-batches'),active,paths);
+}
+
+function renderShippingProducts(container,active,paths){
+  const members=paths.flatMap(route=>route.members);
+  if(!members.length){
+    container.className+=' shipping-empty';
+    container.textContent=active.linked.length?'当前路径仅供试算。已关联商品在'+[...new Set(active.linked.map(supplyLabel))].join('、')+'路径下。':'该档期仅供类目试算，暂无关联商品。';
+    return;
+  }
+  for(const p of members){
+    const box=document.createElement('article');
+    box.className='shipping-item';
+    box.dataset.shippingProduct=p.id;
+    const state=isScheduleDraft(p)?'草案':p.scheduleOverride?'已确认':'原计划';
+    const title=document.createElement('strong');
+    title.textContent=p.name+'　';
+    const badge=document.createElement('span');
+    badge.className='wave-route';
+    badge.textContent=state+' · '+supplyLabel(p);
+    box.append(title,badge);
+    container.append(box);
+    if(shippingPlan(p)){
       drawBatchCard(box,p);
+      continue;
     }
+    const card=document.createElement('section');
+    card.className='wave-card shipping-single';
+    const reason=p.catId==='AK'?'按'+p.anchor+'独立备货，跨节日库存承接待验证。':
+      p.catId==='AJ'?'夏季主题款跨季需求待验证，先按夏季庭院装饰窗口备货。':'当前商品尚未验证第二波需求。';
+    const summary=document.createElement('b');
+    summary.textContent='单批发货 · '+reason;
+    card.append(summary);
+    const dates=document.createElement('div');
+    dates.className='wave-dates';
+    const plan=p.calc;
+    const milestones=[['最晚备货',plan.prodRealStart],['最晚发货',plan.ship],['预计到港',plan.arrive],['目标上架',plan.launch]];
+    for(const [label,date] of milestones){
+      const cell=document.createElement('div');
+      cell.textContent=label;
+      const value=document.createElement('strong');
+      value.textContent=planDateString(date);
+      cell.append(value);
+      dates.append(cell);
+    }
+    card.append(dates,state+'排期 · 计划销售 '+planDateString(plan.peakStart)+' 至 '+planDateString(plan.peakEnd));
+    box.append(card);
   }
 }
 
