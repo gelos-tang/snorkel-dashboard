@@ -137,3 +137,20 @@
 }
 
 .category-panel-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.wave-card,#wave-review,.wave-row,#cal-waves,.wave-events{font-size:12px;line-height:1.7;color:#29475b}
+.wave-card,#wave-review{padding:10px 12px;margin:10px 0;background:#f0f8f6;border:1px solid #c6e2db;border-radius:7px}
+.wave-card summary,.wave-events summary{cursor:pointer;color:#176485}
+.wave-dates,.wave-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:6px;margin:8px 0}
+.wave-dates>div{padding:5px 9px;background:#fff;border-radius:4px;border-left:3px solid var(--wave)}
+.wave-dates strong,.wave-row small{display:block}
+.wave-inputs input{width:100%;display:block;box-sizing:border-box;padding:5px;border:1px solid #aecac5;border-radius:4px}
+.wave-row{display:flex;border-bottom:1px solid var(--bd)}
+.wave-row>div{position:sticky;left:0;z-index:7;flex:0 0 205px;background:#edf6f4;padding:16px 10px;box-sizing:border-box}
+.wave-row>section{position:relative;flex:1;min-width:var(--axis-px,0px);overflow:hidden}
+.wave-row>section,#cal-waves .cal-board-track{height:84px;background:#f6fbfa}
+.wave-pin{position:absolute;border-left:2px solid currentColor;font-size:11px;line-height:18px}
+.wave-pin b{display:block;white-space:nowrap;padding:0 4px;background:white}
+#cal-waves h4{padding:6px 10px;margin:0;background:#e4f3ef}
+.wave-events{margin-top:8px}
+
+.wave-route{font-size:12px;color:#245e58;background:#e3f3ee;padding:2px 6px;border-radius:4px}

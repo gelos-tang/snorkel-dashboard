@@ -166,6 +166,7 @@ const WEATHER_TTL = 10 * 60 * 1000;
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (fs.existsSync(path.join(root, 'shipping-waves.js')) && !['GET','HEAD'].includes(req.method)) return json(res,405,{error:'只读试算'});
   if (url.pathname === '/api/weather' && req.method === 'GET') {
     const lat = url.searchParams.get('lat'), lon = url.searchParams.get('lon');
     const tz = url.searchParams.get('tz') || 'America/New_York';
@@ -272,7 +273,7 @@ http.createServer(async (req, res) => {
     res.end(fs.readFileSync(path.join(root, page)));
     return;
   }
-  if (page === 'preview-candidate-plans.js' || page === 'category-filter.js' || page === 'category-taxonomy.js' || page === 'trend-manager.js' || page === 'trend-xlsx.js' || page === 'vendor/jszip.min.js' || page === 'chart.umd.js') {
+  if (['weekly-trends.js','weekly-references.js','shipping-waves.js'].includes(page) || page === 'preview-candidate-plans.js' || page === 'category-filter.js' || page === 'category-taxonomy.js' || page === 'trend-manager.js' || page === 'trend-xlsx.js' || page === 'vendor/jszip.min.js' || page === 'chart.umd.js') {
     fs.readFile(path.join(root, page), (error, data) => {
       if (error) return json(res, 500, { error: 'Unable to read script file' });
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -303,6 +304,6 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(port, '0.0.0.0', () => {
-  console.log(`Dashboard available at http://0.0.0.0:${port}/`);
+}).listen(port, '127.0.0.1', () => {
+  console.log(`Dashboard available at http://127.0.0.1:${port}/`);
 });
