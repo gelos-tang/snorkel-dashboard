@@ -55,8 +55,10 @@ function shippingPlan(p){
     const date=parsePlanDate(year+stamp.slice(4));
     return weekStart(addDays(date,3));
   };
-  const early=project(pair.first),late=project(pair.second);
-  const first=subDays(early,SCHED_DEF.P);
+  const windows=code==='AA'?waterWindows(year):null;
+  const early=windows?windows[0].start:project(pair.first),late=windows?windows[1].start:project(pair.second);
+  const trial=subDays(early,SCHED_DEF.P);
+  const first=code==='AA'&&p.calc.launch<trial?p.calc.launch:trial;
   const review=addDays(early,7);
   const ready=subDays(late,SCHED_DEF.P);
   const transit=p.calc.shipDays+p.calc.arrivalBuffer;
@@ -119,6 +121,7 @@ document.addEventListener('input',event=>{
 function drawBatchCard(box,p){
   const plan=shippingPlan(p);
   if(!plan)return;
+  if(waterExamples[p.id]){waterFlow(box,p);return;}
   box.insertAdjacentHTML('beforeend',batchCard(plan));
   const draft=inventoryDrafts.get(String(p.id));
   if(draft){
@@ -129,41 +132,6 @@ function drawBatchCard(box,p){
   }
 }
 
-function waveTrack(plan,visible,position){
-  const nodes=plan.nodes.filter(n=>visible(n.date));
-  return nodes.map((n,i)=>{
-    const x=position(n.date);
-    return `<span class="wave-pin" title="${n.label} · ${planDateString(n.date)}" style="left:${x}%;top:${i*20+2}px;color:${n.color}"><b style="transform:translateX(${x>80?'-100%':'0'})">${n.label} ${fmt(n.date)}</b></span>`;
-  }).join('');
-}
-
-function waveLane(p){
-  const plan=shippingPlan(p);
-  if(!plan)return '';
-  const marks=waveTrack(plan,ganttVisible,ganttPct);
-  if(!marks)return '';
-  return `<div class="wave-row" data-wave-row="${p.id}"><div>分批试算 · ${supplyLabel(p)}<small>${plan.early.getFullYear()} 年 · ${fmt(plan.early)} / ${fmt(plan.late)} 两波</small></div><section>${marks}</section></div>`;
-}
-
-function renderWaveCalendar(widths){
-  document.getElementById('cal-waves')?.remove();
-  const plans=filteredProducts({includeDrafts:true}).map(shippingPlan).filter(Boolean);
-  const rows=plans.map(plan=>{
-    const marks=waveTrack(plan,calVisible,date=>calPosition(date,widths)*100);
-    return marks?`<div class="cal-board-row" data-wave-cal="${plan.p.id}"><div class="cal-board-label"><span>${plan.p.name}<br><small>${supplyLabel(plan.p)}</small></span></div><section class="cal-board-track">${marks}</section></div>`:'';
-  }).join('');
-  if(!rows)return;
-  document.getElementById('cal-board').insertAdjacentHTML('beforeend',
-    '<div id="cal-waves"><h4>分批发货试算 · 含候选商品</h4>'+rows+'</div>');
-  const [start,end]=calPeriod();
-  const events=plans.flatMap(plan=>plan.nodes.map(n=>({...n,name:plan.p.name})))
-    .filter(n=>n.date>=start&&n.date<=end).sort((a,b)=>a.date-b.date);
-  if(events.length)document.getElementById('cal-context').insertAdjacentHTML('beforeend',
-    '<details class="wave-events" '+(calLevel==='year'?'':'open')+'><summary>分批试算 · '+events.length+' 个节点</summary>'+
-    events.map(n=>'<div>'+planDateString(n.date)+'　'+n.name+' · '+n.label+'</div>').join('')+'</details>');
-}
-
-// Shared scenario selection for shipping, operations, calendar and timeline.
 const routeNames={mold:'新品开模',stock:'新品现货',reorder:'老品补货'};
 const routeSelection={anchor:'',form:'all'};
 
@@ -175,9 +143,11 @@ function buildRouteScenarios(){
     const sample=items.find(p=>p.candidate)||items[0]||previewCandidates.find(p=>p.catId===group.code);
     function add(key,label,date,launch,source,linked,uncertain=false){
       const id=group.code+'-'+key;
+      const windowLaunch=launch;
       const routes=Object.entries(routeNames).map(([form,name])=>{
         const members=linked.filter(p=>p.calc.supplyRoute===form);
         const basis=members[0]||sample;
+        const launch=group.code==='AA'&&key==='first'&&members.length?shippingPlan(basis).first:windowLaunch;
         const model={...basis,moldType:form==='reorder'?'reorder':'new'};
         const opts={...getScheduleOptions(basis),supplyRoute:form,targetLaunch:planDateString(launch)};
         const chain=schedChain(model,opts,'actual');
@@ -197,10 +167,11 @@ function buildRouteScenarios(){
     if(pair&&plan){
       const common=items.filter(p=>batchProducts.has(p.id));
       const weak=waveLabel(group.code)==='双峰候选';
-      add('first','第一波',plan.early,plan.first,'历史峰周前 14 天可售',common,weak);
+      add('first','第一波',plan.early,subDays(plan.early,SCHED_DEF.P),group.code==='AA'?'已关联商品优先保留较早上架日':'历史峰周前 14 天可售',common,weak);
       add('second','第二波',plan.late,plan.ready,'独立启动比较 · 同款续单走老品补货',common,weak);
     }
     for(const p of items){
+      if(group.code==='AA'&&pair&&plan)continue;
       if(!p.candidate){
         if(!shippingPlan(p))add(p.id,p.name+' · 返单',p.calc.peakStart,p.calc.launch,'原补货窗口',[p],true);
         continue;
@@ -282,18 +253,20 @@ function routeCalendar(paths){
 }
 
 function renderRoutePreview(view,groupCode){
+  stockChart?.destroy();stockChart=null;waterChart?.destroy(); waterChart=null;
   const host=document.getElementById('routes-'+view);
+  if(view==='shipping'){
+    if(!host.querySelector('.integrated-water-shipping'))waterWorkspace(host,groupCode||'AA');
+    return;
+  }
   const scenarios=buildRouteScenarios();
   const active=chooseRouteScenario(scenarios,groupCode);
   if(!active){host.innerHTML='请选择大类';return;}
-  if(view==='shipping'&&routeSelection.form==='all')majorSearchActive=active.group.code;
   const paths=active.routes.filter(r=>routeSelection.form==='all'||routeSelection.form===r.form);
   const full=view==='shipping';
   const count=new Set(scenarios.map(s=>s.group.code)).size;
   const title=full?'发货判断':'供货路径试算';
-  const links=Object.entries({shipping:'发货判断',ops:'运营动作',gantt:'产品时间轴',cal:'排期日历'})
-    .filter(([id])=>id!==view).map(([id,name])=>`<button data-route-view="${id}">${name}</button>`).join('');
-  host.innerHTML=`<div class="route-title"><strong>${title}</strong><span>${count} 个大类 · ${scenarios.length} 个档期 · 只读</span>${links}</div>
+  host.innerHTML=`<div class="route-title"><strong>${title}</strong><span>${count} 个大类 · ${scenarios.length} 个档期 · 只读</span></div>
     ${routeControls(scenarios,active)}
     ${view==='gantt'?routeBars(paths):''}
     ${view==='cal'?routeCalendar(paths):routeTable(active,paths)}
@@ -373,6 +346,12 @@ document.addEventListener('change',event=>{
   const field=event.target.dataset.routeField;
   if(!field)return;
   const value=event.target.value;
+  if(field==='anchor'&&value==='AA-101'){waterProductId=101;routeSelection.form='all';}
+  if(field==='form'&&routeSelection.anchor.startsWith('AA-')&&value!=='all'){
+    waterProductId=value==='reorder'?6:101;
+    if(waterProductId===101)changeSupplyRoute(products.find(p=>p.id===101),value);
+    if(value==='reorder')routeSelection.anchor='AA-first';
+  }
   if(field==='group')chooseRouteScenario(buildRouteScenarios(),value);
   else routeSelection[field]=value;
   switchRouteView(event.target.closest('[data-route-panel]').dataset.routePanel,false);
@@ -380,4 +359,364 @@ document.addEventListener('change',event=>{
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-route-view]');
   if(button)switchRouteView(button.dataset.routeView,true);
+});
+
+// Water review stays in memory and never writes product schedules.
+const waterExamples={
+  101:[1000,0,500,0,2000,50,100,35],
+  6:[600,200,350,0,1200,30,0,15]
+};
+const waterDrafts=new Map();
+let waterProductId=101;
+let waterChart=null;
+
+// US Goggles estimated weekly market searches · https://flapen.com/research/us/sports-outdoors/goggles
+const waterMarketWeeks=[["2024-07-28",297462],["2024-08-04",299511],["2024-08-11",234652],["2024-08-18",190952],["2024-08-25",157734],["2024-09-01",153336],["2024-09-08",136277],["2024-09-15",116612],["2024-09-22",106245],["2024-09-29",93980],["2024-10-06",93463],["2024-10-13",109630],["2024-10-20",79373],["2024-10-27",82458],["2024-11-03",75870],["2024-11-10",79545],["2024-11-17",81519],["2024-11-24",91643],["2024-12-01",97368],["2024-12-08",94284],["2024-12-15",84828],["2024-12-22",84997],["2024-12-29",63832],["2025-01-05",82205],["2025-01-12",100642],["2025-01-19",105942],["2025-01-26",97350],["2025-02-02",100342],["2025-02-09",108576],["2025-02-16",106339],["2025-02-23",116536],["2025-03-02",119846],["2025-03-09",134166],["2025-03-16",143712],["2025-03-23",161596],["2025-03-30",191927],["2025-04-06",214073],["2025-04-13",231730],["2025-04-20",242611],["2025-04-27",140424],["2025-05-04",153669],["2025-05-11",154235],["2025-05-18",194807],["2025-05-25",241087],["2025-06-01",290944],["2025-06-08",362800],["2025-06-15",410437],["2025-06-22",485722],["2025-06-29",552036],["2025-07-06",520506],["2025-07-13",660613],["2025-07-20",426659],["2025-07-27",385583],["2025-08-03",347065],["2025-08-10",263391],["2025-08-17",231127],["2025-08-24",182715],["2025-08-31",152663],["2025-09-07",137447],["2025-09-14",121706],["2025-09-21",115465],["2025-09-28",108289],["2025-10-05",105787],["2025-10-12",122259],["2025-10-19",97869],["2025-10-26",96469],["2025-11-02",94115],["2025-11-09",99104],["2025-11-16",99116],["2025-11-23",111932],["2025-11-30",115056],["2025-12-07",112144],["2025-12-14",105219],["2025-12-21",102867],["2025-12-28",82243],["2026-01-04",96411],["2026-01-11",122719],["2026-01-18",128812],["2026-01-25",125058],["2026-02-01",123084],["2026-02-08",133350],["2026-02-15",128675],["2026-02-22",143588],["2026-03-01",163688],["2026-03-08",208165],["2026-03-15",222529],["2026-03-22",252086],["2026-03-29",284491],["2026-04-05",307358],["2026-04-12",185579],["2026-04-19",180822],["2026-04-26",167614],["2026-05-03",171827],["2026-05-10",175821],["2026-05-17",229103],["2026-05-24",296152],["2026-05-31",409897],["2026-06-07",479878],["2026-06-14",536636],["2026-06-21",499043],["2026-06-28",596347],["2026-07-05",575141],["2026-07-12",494776],["2026-07-19",458151]];
+// Align by Sunday ordinal. Never use a projected week to choose a peak.
+function waterSeason(year){
+  const base=waterMarketWeeks.filter(([s])=>s.startsWith('2025-'));
+  const current=waterMarketWeeks.filter(([s])=>s.startsWith('2026-'));
+  const last=current.length-1;
+  const scale=current[last][1]/base[last][1];
+  const jan=new Date(year,0,1);
+  const sunday=addDays(jan,(7-jan.getDay())%7);
+  return base.map(([stamp,a],i)=>{
+    const b=current[i]?.[1]??null;
+    const estimate=b===null?Math.round(a*scale):null;
+    return {date:addDays(sunday,i*7),stamp,stamp26:current[i]?.[0],a,b,estimate,
+      value:b===null?a:(a+b)/2};
+  });
+}
+
+function waterWindows(year){
+  const rows=waterSeason(year);
+  const peak=(key,from,to)=>rows.filter(r=>r[key]!==null&&r.date.getMonth()>=from&&r.date.getMonth()<=to)
+    .reduce((a,b)=>a[key]>b[key]?a:b);
+  const windows=[[2,3],[5,6]].map(([from,to])=>{
+    const a=peak('a',from,to),b=peak('b',from,to);
+    return {a,b,start:a.date<b.date?a.date:b.date,end:a.date>b.date?a.date:b.date};
+  });
+  return windows;
+}
+
+function showWaterChart(canvas,plan,end){
+  const rows=waterSeason(plan.late.getFullYear());
+  const high=Math.max(...rows.flatMap(r=>[r.a,r.b]));
+  const last=rows.findLastIndex(r=>r.b!==null);
+  const dataset=(key,label,color)=>({
+    label,borderColor:color,backgroundColor:color,pointRadius:key==='estimate'?1:2,pointHoverRadius:4,borderWidth:2,
+    borderDash:key==='estimate'?[5,4]:[],spanGaps:false,
+    data:rows.map(r=>r[key]===null?null:+(100*r[key]/high).toFixed(1))
+  });
+  const markers=[
+    [plan.first,'首批可售','#23689b'],[plan.early,'春季窗口','#936027'],
+    [plan.ready,'二批可售','#087761'],[plan.late,'夏季窗口','#936027'],[end,'季末','#925334']
+  ].map(([date,text,color])=>({at:daysBetween(rows[0].date,date)/7,label:text+' '+fmt(date),color}));
+  const tail=dataset('estimate','2026 缺周推算','#b57521');
+  tail.data[last]=+(100*rows[last].b/high).toFixed(1);
+  waterChart=drawIndexedTrend(canvas,{
+    labels:rows.map(r=>fmt(r.date)),markers,monthGrid:true,showLegend:true,
+    datasets:[dataset('a','2025 · 52 周','#8261ac'),dataset('b','2026 · 29 周','#096eaf'),tail],
+    sparseTicks:i=>i===0||rows[i-1].date.getMonth()!==rows[i].date.getMonth()?(rows[i].date.getMonth()+1)+'月':'',
+    tooltipTitle:items=>'第 '+(items[0].dataIndex+1)+' 周 · 2027 对应 '+fmt(rows[items[0].dataIndex].date),
+    tooltip:ctx=>{
+      const r=rows[ctx.dataIndex],k=ctx.datasetIndex;
+      if(k===2&&!r.estimate)return '';
+      const label=[r.stamp,r.stamp26,'2026 推算'][k];
+      return label+' · '+[r.a,r.b,r.estimate][k].toLocaleString('zh-CN')+' 次 · 热度 '+ctx.formattedValue;
+    }
+  });
+  if(waterChart){
+    waterChart.options.interaction.mode='index';
+    waterChart.update('none');
+  }
+}
+
+function waterComparison(plan,p){
+  const [spring,summer]=waterWindows(plan.early.getFullYear());
+  const dates=w=>fmt(w.start)+'–'+fmt(w.end);
+  const peak=w=>'2025 年 '+fmt(parsePlanDate(w.a.stamp))+' · 2026 年 '+fmt(parsePlanDate(w.b.stamp26));
+  return `<div class="season-titles"><b>美国泳镜市场 · 两年周趋势</b><span>含成人及儿童款 · 橙色虚线为推算，不参与选峰</span></div>
+  <div class="season-chart" style="position:relative;height:296px"><canvas aria-label="2025、2026 周搜索热度和 2027 排期" role="img"></canvas></div>
+  <div class="season-compare">
+    <div>春季样本高点 · ${peak(spring)}<b>2027 春季窗口 ${dates(spring)}</b></div>
+    <div>夏季样本高点 · ${peak(summer)}<b>2027 夏季窗口 ${dates(summer)}</b></div>
+    <div>现有首批上架 ${fmt(p.calc.launch)} · 只读<b>试算上架 ${fmt(plan.first)} · ${daysBetween(plan.first,p.calc.launch)?'提前 '+daysBetween(plan.first,p.calc.launch)+' 天':'沿用较早日期'}</b></div>
+  </div>
+  <details><summary>数据覆盖与倒排依据</summary>
+  <a target="_blank" rel="noopener" href="https://flapen.com/research/us/sports-outdoors/goggles">Flapen · 美国站 Goggles</a> 细分市场周搜索量估算，非单品销量。按各年首个周日起顺序对齐，两个年份共用样本最高周 100。2026 年最后有记录的周从 7/19 开始，第 30–52 周按 2025 年同期乘以两年第 29 周搜索量之比推算。仅用于展示，点击图例可隐藏。库存按有记录年份同期均值分配，缺周仅用 2025 年。<br>
+  分别看 3–4 月和 6–7 月有记录的最高周，取两年映射至 2027 年较早一周，提前 ${SCHED_DEF.P} 天可售，已有更早上架目标则保留。窗口仅表示两个样本高点的跨度，2026 年夏季后段缺失，实际高峰可能更晚。</details>`;
+}
+
+function parallelSupply(paths,plan,late=false){
+  const ship=late?addDays(plan.review,STAGE.production):plan.deadline;
+  const ready=addDays(ship,daysBetween(plan.deadline,plan.ready));
+  const earliest=new Date(Math.min(...paths.map(p=>+p.start)));
+  const origin=new Date(earliest.getFullYear(),earliest.getMonth(),1);
+  const end=new Date(ready.getFullYear(),ready.getMonth()+1,8);
+  const pct=date=>100*daysBetween(origin,date)/daysBetween(origin,end);
+  let ticks='';
+  for(let d=origin;d<ready;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
+    ticks+='<span style="left:'+pct(d)+'%">'+(d===origin||!d.getMonth()?d.getFullYear()+'/':'')+(d.getMonth()+1)+'月</span>';
+  }
+  const track=(events,second)=>`<section class="${second?'second-track':''}"><div class="supply-stroke" style="left:${pct(events[0][0])}%;right:${100-pct(events.at(-1)[0])}%"></div>${events.map(([day,label],i)=>`<i class="supply-pin" style="left:${pct(day)}%" title="${planDateString(day)}"><span class="${(events.length-i)%2?'above':'below'}" style="transform:translateX(${pct(day)>94?'-85%':pct(day)<5?'0':'-50%'})">${label} ${fmt(day)}</span></i>`).join('')}</section>`;
+  const rows=paths.map(r=>{
+    const events=[[r.start,'启动'],[r.order,'备货'],[r.ship,'首发'],[r.arrive,'到港'],[r.launch,'上架']];
+    if(+r.start===+r.order)events.splice(0,2,[r.start,'启动备货']);
+    return `<div class="supply-line double-row ${r.form}"><div><b>${r.name}</b> · ${r.lead} 天<small>首批启动 · ${r.status}</small></div>
+      <div class="two-tracks">${track(events,false)}${track([...(late?[[plan.review,'复盘备货']]:[[plan.reorder,'预备'],[plan.review,'复盘']]),[ship,'二发'],[subDays(ready,r.buffer),'到港'],[ready,'可售']],true)}</div></div>`;
+  }).join('');
+  return `<div class="supply-scroll"><div class="supply-scale"><div class="supply-grid">${ticks}</div>${rows}</div></div>`;
+}
+let stockChart;
+function waterFlow(container,p,routes){
+  const plan=shippingPlan(p),year=plan.late.getFullYear();
+  const draft=waterDrafts.get(p.id);
+  const values=draft||[...waterExamples[p.id],planDateString(addDays(plan.review,14)),year+'-08-02',year+'-08-31','',p.id===101?500:350,p.id===101?120:75,'reserve',''];
+  const fields=['首批实际入库','原有库存','首波累计售出','损耗及锁定','首波复盘至季末需求','季末目标库存','其他在途','近 7 天日均销量','在途可售日','下降期复盘日','季末日期','下降期实盘余货','首波预计销量','安全库存','','锁定数量上限'];
+  const input=i=>`<label>${fields[i]}<input type="${i>=8&&i<=10?'date':'number'}" step="1" value="${values[i]}" placeholder="${i===0?'默认按建议量':i===15?'默认按预估量':i===11?'默认按推算值':'件'}" data-water-index="${i}"></label>`;
+  const root=document.createElement('section');
+  root.className='water-flow';
+  root.dataset.water=p.id;
+  root.routes=routes;
+  root.innerHTML=`<header><b>两波发货计划 · ${supplyLabel(p)}</b>
+    <span><em>${draft?'手动试算':'示例数据'}</em> · 件 · 仅本页有效</span><button type="button" data-water-reset>恢复示例</button></header>
+    <div class="water-summary">
+    <div>首批建议发货<strong data-first></strong>最晚 ${fmt(plan.firstShip)} 发货</div>
+    <div>二批预备量<strong data-pre></strong>目标 ${fmt(plan.reorder)} 前落实供应</div>
+    <div>首波复盘余货<strong data-left></strong>${fmt(plan.review)} 核对库存</div>
+    <div>二批复盘建议<strong data-quantity></strong>目标最晚发货 <span data-deadline></span></div>
+    <div>季末目标<strong data-goal></strong><span data-end></span></div></div>
+    <div class="risk-warn" data-feasibility hidden></div>
+    <div class="supplier-choice">供应商条件 <select data-water-index="14">
+    <option value="reserve">可锁产能，复盘后定量</option><option value="stock">可预留现货，分批提货</option>
+    <option value="fixed">生产数量须提前确定</option><option value="late">无法提前备货</option></select>
+    <span data-decision></span></div>
+    <div data-bridge></div>
+    <details class="water-edit"><summary>调整销量预测、库存与备货参数</summary>
+    <b>首批 · 上架至 ${fmt(subDays(plan.review,1))}</b>
+    <div class="tail-input">${[12,13,1,0].map(input).join('')}</div>
+    <b>首波复盘 · ${fmt(plan.review)} 开盘</b>
+    <div class="tail-input">${[2,3,4,15,6,8,5,10].map(input).join('')}</div>
+    <b>下降期复盘</b>
+    <div class="tail-input">${[9,11,7].map(input).join('')}</div>
+    <p data-firstcalc></p><p data-equation></p>
+    <button type="button" data-apply-first>用首批建议量试算</button>
+    </details>
+    <div class="water-visuals"></div>
+    <div class="season-titles"><b>库存消耗 · 件</b><span>首波按预计销量均摊，复盘时按录入余货修正 · 悬停查看每日库存</span></div>
+    <div style="position:relative;height:230px"><canvas data-stock-chart role="img" aria-label="预计库存和复盘库存"></canvas></div>
+    <section class="tail-check"><header><b>下降期 · 库存与调价</b><span data-taildate></span></header><div data-tail></div></section>
+    <details><summary>试算依据与限制</summary>首批覆盖至二批预计可售日前，按到货时间扣除有效在途并保留安全库存。二批预备量按预计首波销量计算，复盘后用实际销量和损耗修正。预留产能须确保能在发货日前交付，锁量不足时仅模拟可发部分。库存曲线按每日收盘显示，复盘点为开盘值。预测需求按跨年历史周热度分摊，周内均分，缺货按未成交处理。下降期按近 7 天日销与热度比外推，平销作为压力测试。实盘值可覆盖推算库存。调整季末日期时请同步核对总需求。价格建议需复核毛利和转化率。</details>`;
+  const route=routes.find(r=>r.form===p.calc.supplyRoute);
+  if(route&&route.days<0){
+    const note=root.querySelector('[data-feasibility]');
+    note.hidden=false;
+    note.textContent=supplyLabel(p)+' · 首批目标要求 '+planDateString(route.start)+' 启动。若尚未启动，从今天起按 '+route.lead+' 天工期，最早 '+planDateString(addDays(WORK_TODAY,route.lead))+' 可售。请核对实际进度，以下按目标日期试算。';
+  }
+  root.querySelector('select').value=values[14];
+  root.querySelector('[data-apply-first]').onclick=()=>{
+    const field=root.querySelector('[data-water-index="0"]');
+    field.value=root.dataset.recommended;field.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  root.querySelector('.water-visuals').append(...container.querySelectorAll(':scope > .season-titles,:scope > .season-chart,:scope > .season-compare,:scope > details,:scope > .supply-scroll'));
+  container.append(root);
+  updateWaterResults(root,values);
+}
+
+function waterReview(plan,values){
+  const invalid=values.slice(1,8).some(v=>String(v).trim()===''||!Number.isSafeInteger(+v)||+v<0);
+  const [batch,opening,sold,loss,demand,target,inbound,rate]=values.slice(0,8).map(Number);
+  if(invalid||values[0]!==''&&(!Number.isSafeInteger(+values[0])||+values[0]<0)||values[11]!==''&&(!Number.isSafeInteger(+values[11])||+values[11]<0))return {error:'请填写非负整数件数。'};
+  if([12,13,15].some(i=>!(i===15&&values[i]==='')&&(values[i]===''||!Number.isSafeInteger(+values[i])||+values[i]<0)))return {error:'请核对预测件数及库存。'};
+  if(!values[9]||!values[10]||inbound&&!values[8])return {error:'请补全复盘、季末及有效在途日期。'};
+  const arrival=inbound?parsePlanDate(values[8]):plan.ready;
+  const check=parsePlanDate(values[9]),end=parsePlanDate(values[10]);
+  if(arrival<plan.review||arrival>plan.ready)return {error:'在途可售日须在首波复盘日至二批可售日之间，晚到货物请从有效在途中剔除。'};
+  if(check<=plan.late||end<check||end.getFullYear()!==plan.late.getFullYear())return {error:'下降期复盘日须在夏季峰周起始日之后，且不晚于同年季末。'};
+
+  const season=waterSeason(end.getFullYear());
+  const weights=[];
+  for(let date=plan.review;date<=end;date=addDays(date,1)){
+    const sample=season.find(row=>sameDay(row.date,weekStart(date)));
+    if(!sample)return {error:'所选日期缺少历史周数据，请缩短区间。'};
+    weights.push(sample.value);
+  }
+  const total=weights.reduce((a,b)=>a+b,0);
+  const [forecast,safety]=values.slice(12,14).map(Number);
+  const policy=values[14];
+  const ready=policy==='late'?addDays(plan.review,STAGE.production+plan.p.calc.shipDays+plan.p.calc.arrivalBuffer):plan.ready;
+  const before=daysBetween(plan.review,ready);
+  const needed=i=>Math.round(demand*weights.slice(0,i).reduce((a,b)=>a+b,0)/total);
+  const bridgeDemand=needed(before);
+  const credit=arrival<ready?Math.min(inbound,bridgeDemand-needed(daysBetween(plan.review,arrival))):0;
+  const first=Math.max(0,forecast+bridgeDemand+safety-opening-credit);
+  const received=values[0]===''?first:batch;
+  const left=opening+received-sold-loss;
+  if(left<0)return {error:'售出和损耗超过可用库存，请核对首批入库。'};
+  const pre=Math.max(0,demand+target-Math.max(0,opening+received-forecast)-inbound);
+  const qty=Math.max(0,demand+target-left-inbound);
+  const cap=values[15]===''?pre:+values[15];
+  const sent=policy==='late'?qty:Math.min(qty,cap);
+  const history=[];
+  const duration=daysBetween(plan.first,plan.review);
+  for(let i=0;i<duration;i++){
+    history.push({day:addDays(plan.first,i),balance:Math.max(0,opening+received-Math.round(forecast*(i+1)/duration))});
+  }
+  let balance=left,weight=0,allocated=0,shortage=0,firstGap=null,checkpoint=0;
+  weights.forEach((w,i)=>{
+    const day=addDays(plan.review,i);
+    if(sameDay(day,arrival))balance+=inbound;
+    if(sameDay(day,ready))balance+=sent;
+    if(sameDay(day,check))checkpoint=balance;
+    weight+=w;
+    const cumulative=Math.round(demand*weight/total);
+    balance-=cumulative-allocated;
+    allocated=cumulative;
+    if(day<ready&&balance<0){
+      firstGap=firstGap||day;
+      shortage-=balance;
+    }
+    balance=Math.max(0,balance);history.push({day,balance});
+  });
+  if(check<ready&&sent)return {error:'下降期复盘日需在二批实际可售日 '+fmt(ready)+' 或之后。'};
+  const stock=values[11]===''?checkpoint:+values[11];
+  const days=daysBetween(check,end)+1;
+  const ideal=Math.max(0,(stock-target)/days);
+  // Compare the trailing seven days against the remaining seasonal profile.
+  const recent=weights.slice(-days-7,-days).reduce((a,b)=>a+b,0);
+  if(!recent)return {error:'近期热度不足，无法推算下降期日销。'};
+  let running=0,exhaust=null;
+  const remaining=weights.slice(-days);
+  remaining.forEach((w,i)=>{
+    running+=w;history[history.length-days+i].balance=Math.max(0,stock-Math.round(rate*7*running/recent));
+    if(!exhaust&&Math.round(rate*7*running/recent)>stock)exhaust=addDays(check,i);
+  });
+  const projected=Math.round(rate*7*running/recent);
+  const remain=stock-projected;
+  const status=stock===0?'已无可售库存':remain<0?'预计提前断货':remain<target?'低于季末目标':remain>target?'预计季末积压':'符合目标';
+  const action=stock===0?'核实在途与可售库存，暂停引流。':remain<target?
+    (rate===0?'库存低于保留目标，核实可用库存。':'先收紧促销，若毛利和转化允许，小幅测试提价，观察日销能否接近目标。'):
+    remain>target?'暂停追加备货，优先优化转化，必要时小幅促销。':'维持当前售价，继续跟踪日销。';
+  return {history,first,pre,forecast,safety,bridgeDemand,credit,opening,received,cap,policy,sent,ready,left,qty,demand,target,inbound,shortage,firstGap,stock,days,ideal,remain,status,action,
+    exhaust,projected,flat:stock-rate*days};
+}
+
+function drawWaterStock(root,plan,r,check,actual){
+  const labels=r.history.map(row=>fmt(row.day));
+  const series=(label,data,color,dash=[])=>({label,data,borderColor:color,backgroundColor:color,borderDash:dash,pointRadius:0,borderWidth:2});
+  const points=r.history.map(({day})=>sameDay(day,plan.review)?r.left:sameDay(day,check)&&actual?r.stock:null);
+  const datasets=[series('预计可售',r.history.map(row=>row.balance),'#1266ae'),
+    {...series('录入复盘余货',points,'#8542ab'),pointRadius:5,showLine:false},
+    series('安全库存',labels.map(()=>r.safety),'#c0781c',[5,4]),
+    series('季末目标',labels.map(()=>r.target),'#078271',[3,4])];
+  const marks=[[plan.review,'复盘'],[r.sent?r.ready:null,'二批可售'],[check,'下降期'],[r.firstGap,'缺货'],[r.exhaust,'缺货']];
+  stockChart=new Chart(root.querySelector('[data-stock-chart]'),{
+    type:'line',data:{labels,datasets},options:{animation:false,responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},layout:{padding:{top:36}},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12}}},
+      scales:{y:{beginAtZero:true},x:{grid:{display:false},ticks:{maxTicksLimit:10,maxRotation:0}}}},
+    plugins:[{id:'stockEvents',afterDatasetsDraw(chart){
+      const {ctx,chartArea:a,scales:{x}}=chart;
+      ctx.save();ctx.font='12px sans-serif';ctx.textAlign='center';
+      marks.forEach(([day,title],i)=>{
+        if(!day)return;
+        const pos=x.getPixelForValue(daysBetween(plan.first,day));
+        ctx.strokeStyle=ctx.fillStyle=i>2?'#b24523':'#20756f';
+        ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(pos,a.top);ctx.lineTo(pos,a.bottom);ctx.stroke();
+        ctx.fillText(title+' '+fmt(day),Math.min(a.right-41,Math.max(a.left+41,pos)),a.top-(i>2?22:6));
+      });ctx.restore();
+    }}]});
+}
+
+function updateWaterResults(root,values){
+  const plan=shippingPlan(products.find(p=>p.id===Number(root.dataset.water)));
+  const r=waterReview(plan,values);
+  const canvas=root.querySelector('.season-chart canvas');
+  const late=values[14]==='late';
+  const shown=late?{...plan,ready:addDays(plan.review,STAGE.production+plan.p.calc.shipDays+plan.p.calc.arrivalBuffer)}:plan;
+  root.querySelector('.supply-scroll').outerHTML=parallelSupply(root.routes,plan,late);
+  if(!waterChart||canvas.dataset.end!==values[10]||canvas.dataset.policy!==values[14]){
+    canvas.dataset.policy=values[14];
+    waterChart?.destroy();
+    canvas.dataset.end=values[10];
+    showWaterChart(canvas,shown,r.error?new Date(plan.late.getFullYear(),7,31):parsePlanDate(values[10]));
+  }
+  stockChart?.destroy();stockChart=null;
+  const write=(key,value)=>root.querySelector('[data-'+key+']').textContent=value;
+  const num=n=>n.toLocaleString('zh-CN');
+  const tail=root.querySelector('[data-tail]');
+  const bridge=root.querySelector('[data-bridge]');
+  bridge.className='risk-warn';
+  root.querySelector('[data-apply-first]').disabled=Boolean(r.error);
+  if(r.error){
+    for(const key of ['first','pre','left','goal','quantity','deadline','end','decision','firstcalc','equation','taildate'])write(key,'—');
+    write('bridge',r.error);tail.replaceChildren();return;
+  }
+  const {first,pre,forecast,safety,bridgeDemand,credit,opening,qty,cap,policy,sent,ready,left,target,inbound,demand,stock,days,ideal,remain,status,action,firstGap,shortage,exhaust,projected,flat}=r;
+  for(const [key,value] of Object.entries({first,pre,left,goal:target,quantity:qty}))write(key,num(value)+' 件');
+  root.dataset.recommended=first;
+  write('end',values[10]);write('deadline',qty?fmt(plan.deadline):'—');
+  write('firstcalc','首批建议 = 首波预计 '+forecast+' + 二批可售前需求 '+bridgeDemand+' + 安全库存 '+safety+' − 原库存 '+opening+' − 有效在途 '+credit+' → '+first+' 件。当前按入库 '+r.received+' 件试算。');
+  write('equation','二批需求 '+num(demand)+' + 季末目标 '+target+' − 余货 '+left+' − 在途 '+inbound+' → '+num(qty)+' 件');
+  const gap=daysBetween(plan.review,plan.deadline);
+  const guidance={reserve:'提前锁定产能及交付日，复盘只调出货量',stock:'提前预留现货，复盘后分批提货',fixed:'提前确定生产量，未发 '+Math.max(0,cap-sent)+' 件计入供应商端库存',late:'无法赶上原船期。复盘后生产，最早 '+fmt(addDays(plan.review,STAGE.production))+' 发货、'+fmt(ready)+' 可售，考虑提前复盘或加急'};
+  write('decision',!qty?'库存和在途足够，暂停二批发货。'+(policy==='fixed'?'已锁生产 '+cap+' 件仍需消化。':''):
+    '复盘后仅 '+gap+' 天，生产需 '+STAGE.production+' 天。'+guidance[policy]+(policy==='late'?'。':'，按可发 '+sent+' 件试算。')+(sent<qty?'缺 '+(qty-sent)+' 件供应，需另行落实。':''));
+  const warnings=[];
+  if(firstGap)warnings.push(fmt(firstGap)+' 起预计缺货，二批到货前缺 '+shortage+' 件。'+(sent>=shortage?'若提前调入这部分，后续发 '+(sent-shortage)+' 件。':'需提前调货或催到在途。'));
+  if(policy==='late'&&qty)warnings.push('二批可售晚于夏季高峰 '+daysBetween(plan.late,ready)+' 天。');
+  if(r.received<first)warnings.push('首批入库比建议少 '+(first-r.received)+' 件。');
+  bridge.className=warnings.length?'risk-warn':'risk-ok';
+  write('bridge',warnings.join(' ')||'按当前预测，二批到货前库存可覆盖。');
+  write('taildate',values[9]+' 复盘 · 近 7 天日销 '+values[7]+' 件');
+  drawWaterStock(root,plan,r,parsePlanDate(values[9]),values[11]!=='');
+
+  tail.innerHTML=`<div class="risk-stats"><div>${values[11]===''?'推算':'实盘'}可售库存<b>${num(stock)} 件</b></div><div>剩余销售期<b>${days} 天</b></div><div>目标日均销量<b>${ideal.toFixed(1)} 件</b></div><div>随热度回落预计季末<b>${remain<0?'缺 '+num(-remain):'余 '+num(remain)} 件</b></div></div>
+    <div>按近 7 天日销及历史热度回落幅度推算，剩余需求约 ${num(projected)} 件。若日销维持不变，季末${flat<0?'缺 '+num(-flat):'余 '+num(flat)} 件。</div>
+    <div class="${remain===target?'risk-ok':'risk-warn'}"><b>${status}${exhaust?' · '+fmt(exhaust)+' 起供应不足':''}</b>　${action}</div>`;
+}
+
+function waterWorkspace(host,categoryCode){
+  host.innerHTML='<iframe title="水上运动发货判断" class="integrated-water-shipping" src="/dashboard.html?panel=water-fulfillment&amp;category='+encodeURIComponent(categoryCode)+'" style="display:block;width:100%;min-height:500px;border:0"></iframe>';
+  const frame=host.querySelector('.integrated-water-shipping');
+  frame.addEventListener('load',()=>{
+    const doc=frame.contentDocument;
+    if(!doc?.getElementById('shippingFilters')){
+      frame.replaceWith(Object.assign(document.createElement('p'),{textContent:'发货试算预览未加载，请刷新看板。'}));
+      return;
+    }
+    const resize=()=>{if(frame.isConnected)frame.style.height=Math.ceil(doc.querySelector('main').getBoundingClientRect().height)+8+'px';};
+    const observer=new frame.contentWindow.ResizeObserver(resize);
+    observer.observe(doc.querySelector('main'));
+    resize();
+  });
+
+}
+
+document.addEventListener('input',event=>{
+  const root=event.target.closest('[data-water]');
+  if(!root)return;
+  const values=[];
+  root.querySelectorAll('[data-water-index]').forEach(input=>values[input.dataset.waterIndex]=input.value);
+  const id=Number(root.dataset.water);
+  waterDrafts.set(id,values);
+  root.querySelector('em').textContent='手动试算';
+  updateWaterResults(root,values);
+});
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-water-id],[data-water-form],[data-water-reset]');
+  if(!button)return;
+  const id=Number(button.dataset.waterId||button.closest('[data-water]').dataset.water);
+  waterProductId=id;
+  if(id===6&&routeSelection.anchor==='AA-101')routeSelection.anchor='AA-first';
+  routeSelection.form='all';
+  if(button.hasAttribute('data-water-reset'))waterDrafts.delete(id);
+  if(button.dataset.waterForm){
+    const product=products.find(p=>p.id===id);
+    if(product.calc.supplyRoute===button.dataset.waterForm)refreshScheduleViews();
+    else changeSupplyRoute(product,button.dataset.waterForm);
+    return;
+  }
+  refreshScheduleViews();
 });

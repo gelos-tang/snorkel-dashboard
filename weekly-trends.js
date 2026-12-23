@@ -107,6 +107,7 @@ function candidateWeeklySelection(p){
 }
 
 function scheduleWeeklySelection(p,salesStart){
+  if(p.id===6)return candidateWeeklySelection({...p,candidate:true,catId:'AA',anchor:'夏季游泳需求',start:'2027-05-31'});
   const dedicated=festivalSelection(p);
   return dedicated.current?dedicated:candidateWeeklySelection(p);
 }

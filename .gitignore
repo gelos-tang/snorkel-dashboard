@@ -14,3 +14,5 @@ Thumbs.db
 *.log
 /schedule-overrides.json
 /trend-data.json
+
+/shipping-local.html

@@ -267,6 +267,19 @@ http.createServer(async (req, res) => {
     });
     return;
   }
+  if (url.pathname === '/dashboard.html' && url.searchParams.get('panel') === 'water-fulfillment') {
+    const localPanel = path.join(root, 'shipping-local.html');
+    const file = fs.existsSync(localPanel) ? localPanel : path.join(root, 'shipping-demo.html');
+    fs.readFile(file, 'utf8', (error, html) => {
+      if (error) return json(res, 404, { error: '试算预览文件不可用' });
+      const panel = html
+        .replace('src="/chart.js"', 'src="/chart.umd.js"')
+        .replace('</style><main>', 'header{display:none}body{background:transparent}main{padding:0}#sharedRoutes .two-tracks section{padding:0;margin:0;border:0;background:transparent}#sharedRoutes .season-titles{margin:0}</style><link rel="stylesheet" href="/category-filter.css"><main>');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(panel);
+    });
+    return;
+  }
   const page = url.pathname === '/' ? 'dashboard.html' : url.pathname.slice(1);
   if (page === 'category-filter.css') {
     res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' });

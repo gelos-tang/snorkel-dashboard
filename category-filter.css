@@ -185,3 +185,76 @@
 .shipping-item{margin-top:16px}
 .shipping-single{--wave:#6185ad;background:#f4f8fe;border-color:#d5e3f1}
 .shipping-empty{padding:12px;background:#f5f8fb;color:#526a7b;border-radius:6px}
+.water-workspace{margin:12px 0 18px}
+.water-nav,.water-flow header,.water-flow footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.water-nav button,.water-flow button{border:1px solid #b8cde2;background:#fff;color:#215380;cursor:pointer;padding:6px 10px;font:inherit;border-radius:6px}
+.water-nav [aria-pressed=true],.water-flow [aria-pressed=true]{background:#145f89;color:white;border-color:#145f89}
+.water-flow{background:#f4f8fc;border:1px solid #caddf0;padding:12px;margin-top:9px;border-radius:9px;font-size:12px;color:#224260}
+.water-flow header span{margin-left:auto}
+.water-flow em{font-style:normal;color:#965415}
+.water-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.water-steps section{background:white;border:1px solid #dae5ef;padding:12px;border-radius:7px;min-width:0}
+.water-steps section>strong{display:block;font-size:21px;color:#125e94;margin-top:6px}
+.water-steps section:nth-child(n+3)>strong,.water-flow footer b{color:#086953}
+.water-steps section>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.water-steps label{min-width:0}
+.water-steps label:nth-child(3){grid-column:span 2}
+.water-steps input{display:block;box-sizing:border-box;padding:6px;width:100%;margin-top:3px;border:1px solid #b8cde2;border-radius:4px;font-size:14px}
+.water-flow p{line-height:1.6;margin:8px 0;color:#526579}
+.water-flow p[data-decision]{color:#935118}
+.water-flow footer{justify-content:space-between}
+#major-trend-plan .water-steps{grid-template-columns:1fr 1fr}
+@media(max-width:1060px){.water-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.water-steps,#major-trend-plan .water-steps{grid-template-columns:1fr}}
+
+.season-titles,.water-target{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px;border-top:1px solid #dce6ef;padding-top:12px}
+.season-titles span,.water-target,.supply-grid,.supply-line small{font-size:12px;color:#53687c}
+.water-nav{margin-top:10px}
+.supply-scroll{overflow-x:auto;padding-right:6px}
+.supply-scale{position:relative;min-width:850px;padding-top:32px}
+.supply-grid{position:absolute;inset:0 0 0 158px;pointer-events:none}
+.supply-grid>span,.supply-now{position:absolute;top:0;bottom:0;border-left:1px solid #dfebf4;padding-left:4px}
+.supply-now{top:16px;color:#b34329;border-left:1px dashed;font-style:normal}
+.supply-line{display:grid;grid-template-columns:158px minmax(0,1fr);height:66px;align-items:center;color:var(--ink);border-top:1px solid #edf2f7}
+.supply-line.mold{--ink:#2067ba}.supply-line.stock{--ink:#087765}.supply-line.reorder{--ink:#a65a16}
+.supply-line small{display:block;margin-top:3px}
+.supply-line section{position:relative;height:100%}
+.supply-stroke{position:absolute;top:calc(50% - 2px);height:4px;border-radius:4px;background:var(--ink)}
+.supply-pin{position:absolute;top:50%;font-style:normal}
+.supply-pin:before{content:'';position:absolute;left:-5px;top:-5px;border:2px solid;background:white;width:6px;height:6px;border-radius:50%;box-sizing:content-box}
+.supply-pin span{position:absolute;white-space:nowrap;font-size:12px;font-weight:600}
+.supply-pin .above{bottom:7px}.supply-pin .below{top:7px}
+.water-target{margin-top:0;padding:7px 0}
+.water-steps label:nth-child(3){grid-column:auto}
+.water-steps input[type=date]{font-size:12px;min-width:0;padding:6px 2px}
+.tail-check{border-top:1px solid #d3e2ef;margin-top:14px;padding-top:12px}
+.tail-input,.risk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.tail-input input{display:block;box-sizing:border-box;width:100%;min-width:0;padding:6px;border:1px solid #bad1e5;border-radius:5px;margin-top:4px}
+.risk-stats div{background:#fff;padding:10px;border-radius:6px}
+.risk-stats b{display:block;font-size:18px;margin-top:4px}
+.risk-ok,.risk-warn{padding:9px 12px;border-radius:5px;background:#e0f3eb;color:#08664c;margin:9px 0}
+.risk-warn{background:#fff0dd;color:#8c4510}
+.risk-ok:empty{display:none}
+.water-flow summary{cursor:pointer}
+@media(max-width:700px){.tail-input,.risk-stats{grid-template-columns:1fr 1fr}}
+
+.water-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:12px 0}
+.water-summary>div{padding:11px 14px;border:1px solid #d9e6f2;background:white;border-radius:7px;color:#46617a}
+.water-summary strong{display:block;font-size:21px;margin:3px 0;color:#155f9a}
+.water-summary>div:nth-child(4) strong{color:#047761}
+.supplier-choice{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.supplier-choice select{border:1px solid #b4cbe0;border-radius:5px;background:white;padding:6px;color:#164874}
+.supplier-choice span{flex:1;min-width:210px;color:#874510}
+.water-edit{background:white;border-radius:6px;padding:9px 12px;color:#165f94}
+.water-edit[open] summary{margin-bottom:10px}
+.water-visuals{background:white;padding:0 12px 8px;border-radius:6px}
+.water-visuals .supply-scale{min-width:1010px;padding-top:24px}
+.water-visuals .season-titles,.water-flow .season-titles{font-size:14px}
+.double-row{height:110px}
+.two-tracks{height:108px;display:grid;grid-template-rows:1fr 1fr}
+.second-track .supply-stroke{background:none;border-top:2px dashed var(--ink);top:50%}
+.second-track .supply-pin:before{border-radius:1px}
+.double-row .supply-pin span{background:#ffffffda}
+.water-visuals .supply-line b{font-size:14px}
+
+.season-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:6px 0 10px}.season-compare div{background:#f3f7fb;padding:9px 12px;border-radius:6px;color:#50657b}.season-compare b{display:block;color:#174f78;font-size:14px;margin-top:3px}.water-visuals details{line-height:1.7}

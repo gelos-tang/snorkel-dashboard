@@ -26,6 +26,7 @@
   .chip.active{background:#2c2c2a;color:#fff;border-color:#2c2c2a;}
   .chip:hover{border-color:#888780;}
   /* 类目筛选 */
+  #cat-filter[hidden]{display:none}
   .cat-filter{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;background:var(--bg);padding:10px 12px;border-radius:var(--r);border:1px solid var(--bd);}
   .cat-filter .lbl{font-size:13px;color:var(--tx3);margin-right:4px;flex-shrink:0;}
   .timebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:var(--bg);padding:8px 12px;border-radius:var(--r);border:1px solid var(--bd);font-size:13px;color:var(--tx2);}
@@ -786,7 +787,7 @@
       <button type="button" id="cal-next">下一段 ›</button>
       <button type="button" class="today-btn" id="cal-today">市场今天</button>
     </div>
-    <section id="routes-cal" data-route-panel="cal"></section>
+
     <div class="cal-crumb" id="cal-breadcrumb"></div>
     <div class="legend">
       <span class="lggrp">节点</span>
@@ -805,7 +806,7 @@
     <div class="cal-detail" id="cal-detail" style="display:none"></div>
   </div>
 
-  <div id="view-gantt"><section id="routes-gantt" data-route-panel="gantt"></section>
+  <div id="view-gantt">
       <div class="fit-row"><span class="fit-label">展开方式</span><button type="button" data-fit="content" aria-pressed="true">按内容自适应</button><button type="button" data-fit="scale" aria-pressed="false">固定倍数</button>
         <span class="fit-sep"></span><span id="scale-group" style="display:none"><span class="fit-label">倍数</span><button type="button" data-scale="2" aria-pressed="false">2×</button><button type="button" data-scale="3" aria-pressed="true">3×</button><button type="button" data-scale="4" aria-pressed="false">4×</button><button type="button" data-scale="5" aria-pressed="false">5×</button></span>
         <span class="fit-sep"></span><label><input type="checkbox" id="month-link" checked> 左侧月份 ↔ 右侧月份联动（同步高亮／筛选／展开）</label>
@@ -848,7 +849,7 @@
           <div id="major-trend-chart-wrap" hidden><canvas id="opsChart" role="img" aria-label="大类美国搜索与新品计划月份"></canvas></div>
           <div id="major-trend-blank" class="major-trend-blank" hidden></div>
           <div id="major-trend-months" class="major-trend-months"></div>
-          <div id="wave-review"></div><section id="routes-ops" data-route-panel="ops"></section><div class="trend-plan-list" id="major-trend-plan"></div>
+          <div class="trend-plan-list" id="major-trend-plan"></div>
         </div>
       </div>
     </section>
@@ -1085,7 +1086,7 @@ const products=[
 ];
 const linkCount={};
 
-function getScheduleOptions(p,override=p.scheduleOverride||(p.previewSupplyRoute?{supplyRoute:p.previewSupplyRoute}:null)){
+function getScheduleOptions(p,override=p.previewSupplyRoute?{...p.scheduleOverride,supplyRoute:p.previewSupplyRoute}:p.scheduleOverride){
   return{
     targetLaunch:override?.targetLaunch||p.targetLaunch,
     supplyRoute:p.moldType==='new'?(override?.supplyRoute||p.supplyRoute||'mold'):'reorder',
@@ -1357,9 +1358,10 @@ function getNodeOnDate(p,date){
 
 const productCategoryCodes = new Map([[6,'AA-07'],[13,'AH-02'],...previewCandidateSpecs.map(item=>[item.id,item.code])]);
 const pilotMode=new URLSearchParams(location.search).get('scope')!=='all';
-const pilotGroups=new Set(['AA','AL','AJ','AK']);
+const waterOnly=new URLSearchParams(location.search).get('scope')==='water';
+const pilotGroups=new Set(waterOnly?['AA']:['AA','AL','AJ','AK']);
 const categoryPreviewGroups=pilotMode?categoryTaxonomy.filter(group=>pilotGroups.has(group.code)):categoryTaxonomy;
-if(pilotMode)document.getElementById('page-ver').textContent='发货试点 · 4 个大类 · 只读';
+if(pilotMode)document.getElementById('page-ver').textContent=waterOnly?'水上运动 · 发货试算':'发货试点 · 4 个大类 · 只读';
 const categoryPreviewIndex = new Map(categoryTaxonomy.flatMap(group =>
   group.children.map(child => [child.code,{group,child}])
 ));
@@ -1450,7 +1452,6 @@ function initializeCategoryPreview() {
     if(view==='cal')renderCal();
     if(view==='gantt')renderGantt();
     if(view==='ops')renderOps();
-    if(view==='shipping')renderRoutePreview('shipping');
     if(view==='weather')renderWeather();
   });
 }
@@ -1726,8 +1727,6 @@ function renderCal(){
     });
   });
   renderCalContext(fps);
-  renderWaveCalendar(widths);
-  renderRoutePreview('cal');
   const detail=document.getElementById('cal-detail');
   detail.style.display=calLevel==='day'?'block':'none';
   if(calLevel==='day')renderDetail();
@@ -2124,7 +2123,6 @@ function renderGantt(){
   if(previousSeason)destroyFestivalMount(previousSeason);
   renderGanttLeft();
   renderShipAlert();
-  renderRoutePreview('gantt');
   const includeDrafts=document.getElementById('gantt-show-drafts').checked;
   const fps=filteredProducts({includeDrafts});
   const draftCount=fps.filter(isScheduleDraft).length;
@@ -2217,7 +2215,6 @@ function renderGantt(){
       const draft=isScheduleDraft(p);
       const statusBadge=p.candidate?'<span class="gantt-plan-status '+(draft?'draft':'confirmed')+'">'+(draft?'待确认':'已确认')+'</span>':'';
       html+='<div class="lane'+(draft?' is-draft':'')+(dimmed?' dimmed':'')+(badge?' has-badge':'')+(selected?' selected expanded':'')+(dual?' dual-expanded':'')+'" data-pid="'+p.id+'"><div class="pcol"><div class="pname-row"><span class="pname" title="'+p.name+'">'+p.name+'</span>'+productTypeBadge(p)+routeChip+'<span class="expand">'+(selected?'▴':'▾')+'</span></div><div class="gantt-product-meta">'+statusBadge+'<span class="ptype category-breadcrumb" title="'+productCategoryLabel(p)+' · '+productMeta+'">'+productCategoryLabel(p,false)+' · '+productMeta+'</span></div>'+(badge?badge:'')+(dual?'<div class="dual-exec-labels"><span>最晚执行 · 完整流程</span><span>最早执行 · 至上架</span></div>':'')+'</div><div class="tcol">'+grid+blks+(dual?'':'<div class="bar-alt">'+alt+'</div>')+(selected?ganttZoomButtons(p):'')+'</div></div>';
-      html+=waveLane(p);
       if(selected)html+=renderProductTrend(p);
     });
   });
@@ -2262,8 +2259,8 @@ function renderGantt(){
 function renderProductTrend(p){
   const c=p.calc;
   const draft=isScheduleDraft(p);
-  const routeBar=p.moldType==='new'?'<div class="supply-route-bar"><strong>新品供货路径</strong>'+[['mold','需开模生产'],['stock','供应商现货']].map(([key,label])=>'<button type="button" class="route-button '+key+'" data-supply-route="'+key+'" data-pid="'+p.id+'" aria-pressed="'+(c.supplyRoute===key)+'">'+label+'</button>').join('')+'<span>'+(draft?'草案试算 · 确认排期后采用该路径':'计划路径 · 供应商库存与交期待确认')+' · 两条路线共用 7 天市场调研</span><em class="route-status" role="status"></em></div>':'';
-  const status=p.candidate?(draft?'排期草案 · 待确认':'已确认排期'):'老品 · 补货排期';
+  const routeBar=p.moldType==='new'?'<div class="supply-route-bar"><strong>新品供货路径</strong>'+[['mold','需开模生产'],['stock','供应商现货']].map(([key,label])=>'<button type="button" class="route-button '+key+'" data-supply-route="'+key+'" data-pid="'+p.id+'" aria-pressed="'+(c.supplyRoute===key)+'">'+label+'</button>').join('')+'<span>'+(p.previewSupplyRoute?'供货路径试算 · 原路径 '+routeNames[p.scheduleOverride?.supplyRoute||p.supplyRoute]:'切换路径仅供试算')+' · 两条路线共用 7 天市场调研</span><em class="route-status" role="status"></em></div>':'';
+  const status=p.previewSupplyRoute?'路径试算':p.candidate?(draft?'排期草案 · 待确认':'已确认排期'):'老品 · 补货排期';
   const action=draft?'预览并确认排期':'调整排期';
   const basis=p.candidate?(draft?p.anchor:confirmedSeasonLabel(p)):'补货窗口';
   const heading='<div class="trend-head"><span>'+p.name+' · '+status+'</span><div class="trend-actions"><button type="button" class="trend-replan" data-pid="'+p.id+'">'+action+'</button><button type="button" class="trend-close">关闭 ×</button></div></div>';
@@ -2309,15 +2306,13 @@ async function loadScheduleOverrides(){
 }
 async function changeSupplyRoute(p,route){
   if(!p||p.moldType!=='new'||!['stock','mold'].includes(route)||p.calc.supplyRoute===route)return;
-  if(!p.scheduleOverride){
-    p.previewSupplyRoute=route;
-    p.calc=calcBackward(p);
-    resetFitState();
-    renderGantt();
-    document.querySelector('#lanes [data-supply-route="'+route+'"]')?.focus({preventScroll:true});
-    return;
-  }
-  document.querySelector('#lanes .route-status').textContent='已确认排期只读';
+  if(route===(p.scheduleOverride?.supplyRoute||p.supplyRoute))delete p.previewSupplyRoute;
+  else p.previewSupplyRoute=route;
+  p.calc=calcBackward(p);
+  calStructureKey='';
+  resetFitState();
+  refreshScheduleViews();
+  if(document.querySelector('[data-view=gantt]').classList.contains('active'))document.querySelector('#lanes [data-supply-route="'+route+'"]')?.focus({preventScroll:true});
 }
 function openScheduleModal(p,proposed=null){
   if(!p)return;
@@ -2573,7 +2568,7 @@ function schedCompute(p,opts,st){
   const D=parsePlanDate(opts.targetLaunch);
   const {values:shape,imported}=resolveProductScheduleTrend(p,scheduleTrendSource);
   const salesStart=parsePlanDate(opts.salesStart);
-  const season=p.candidate?scheduleWeeklySelection(p,salesStart):null;
+  const season=(p.candidate||p.id===6&&!imported)?scheduleWeeklySelection(p,salesStart):null;
   const weekly=season?.current?productWeeklySuggestion(season,p,salesStart,st):null;
   const observed=shape.filter(value=>value!==null&&Number.isFinite(value));
   const max=Math.max(0,...observed);
@@ -3873,7 +3868,7 @@ const previewCandidates=previewCandidateSpecs.filter(spec=>!pilotMode||pilotGrou
       }
     }
   }
-  const product={...spec,catId:code,type:'A',moldType:'new',supplyRoute:'stock',shipMode:'west',
+  const product={...spec,catId:code,anchor:code==='AA'?'夏季游泳需求':spec.anchor,type:'A',moldType:'new',supplyRoute:'stock',shipMode:'west',
     candidate:true,trendBasis,targetLaunch:planDateString(launch),peakStart:planDateString(salesStart),peakEnd:spec.end};
   product.calc=calcBackward(product);
   return product;
@@ -4025,7 +4020,7 @@ function buildTrendDataDetails(sources,notes=[]){
 }
 
 function buildFestivalPanel(p,{launch,salesStart,source,threshold,preheat}) {
-  const selection=scheduleWeeklySelection(p,salesStart);
+  const selection=p.id===6&&source==='imported'&&getScheduleImport(p)?{}:scheduleWeeklySelection(p,salesStart);
   const {config,current,proxy}=selection;
   if(!current)return buildProductMonthlyPanel(p,{launch,salesStart,source,threshold});
   const panel=document.createElement('section');
@@ -4371,7 +4366,10 @@ function renderMajorCandidate(group) {
     old.innerHTML='<b>防雾泳镜 · 老品补货</b>';
     old.className='trend-plan-box';
     list.append(old);
-    drawBatchCard(old,repeat);
+    const oldChart=document.createElement('div');
+    oldChart.className='ops-festival-detail';
+    old.append(oldChart);
+    mountFestival(oldChart,repeat);
   }
   if(!candidates.length){
     list.textContent='该大类暂无候选排期。';
@@ -4402,7 +4400,6 @@ function renderMajorProductCard(list,group,p){
     if(openFestivalProductId){
       routeSelection.anchor=p.catId+'-'+p.id;
       routeSelection.form='all';
-      renderRoutePreview('ops',p.catId);
     }
     renderMajorCandidate(group);
     list.querySelector('[data-plan-product="'+p.id+'"] .festival-product-button')?.focus({preventScroll:true});
@@ -4444,7 +4441,7 @@ function renderMajorProductCard(list,group,p){
   confirm.textContent='查看排期试算';
   confirm.onclick=()=>openScheduleModal(p);
   links.append(confirm);
-  const destinations=[['看产品时间轴','gantt'],...(p.scheduleOverride||shippingPlan(p)?[['看排期日历','cal']]:[])];
+  const destinations=[['看产品时间轴','gantt'],...(p.scheduleOverride?[['看排期日历','cal']]:[])];
   for(const [label,view] of destinations){
     const button=document.createElement('button');
     button.type='button';
@@ -4460,8 +4457,7 @@ function renderMajorProductCard(list,group,p){
         document.querySelector('[data-view="gantt"]').click();
         document.querySelector('#lanes [data-pid="'+p.id+'"]')?.scrollIntoView({block:'nearest'});
       }else{
-        routeSelection.keepCalendar=true;
-        const date=shippingPlan(p)?.first||p.calc.launch;
+        const date=p.calc.launch;
         if(!calVisible(date)){
           calFollowingToday=false;
           calStart=calRange==='calendar'?new Date(date.getFullYear(),0,1):new Date(date.getFullYear(),date.getMonth(),1);
@@ -4474,7 +4470,6 @@ function renderMajorProductCard(list,group,p){
         calLevel='day';
         document.querySelector('[data-view="cal"]').click();
         renderCal();
-        document.querySelector('[data-wave-cal="'+p.id+'"]')?.scrollIntoView({block:'center'});
       }
     });
     links.append(button);
@@ -4484,7 +4479,6 @@ function renderMajorProductCard(list,group,p){
   links.append(assumption);
   box.append(heading,category,detail,dates,links);
   list.append(box);
-  drawBatchCard(box,p);
   if(!detail.hidden){
     const suggestion=mountFestival(detail,p);
     if(suggestion&&!p.scheduleOverride){
@@ -4540,10 +4534,6 @@ function renderMajorSearchTrends() {
   compare.disabled=shown.length<2;
   compare.textContent=compareMajorTrends?'返回单类查看':'比较已选大类';
   compare.setAttribute('aria-pressed',String(compareMajorTrends));
-  const reviewBox=document.getElementById('wave-review');
-  reviewBox.hidden=!group;
-  reviewBox.textContent=group?waveLabel(group.code)+' · '+shippingReviews[group.code][1]:'';
-  renderRoutePreview('ops',group?.code);
   renderMajorCandidate(group);
   const chartWrap = document.getElementById('major-trend-chart-wrap');
   const blank = document.getElementById('major-trend-blank');
@@ -4944,9 +4934,8 @@ document.querySelectorAll('[data-view]').forEach(b=>{
     document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     const v=b.dataset.view;
-    categoryPicker.setView(v==='shipping'?'ops':v);
-    if(v==='cal'&&routeSelection.anchor&&!routeSelection.keepCalendar)alignRouteCalendar(chooseRouteScenario(buildRouteScenarios()));
-    routeSelection.keepCalendar=false;
+    document.getElementById('cat-filter').hidden=v==='shipping';
+    if(v!=='shipping')categoryPicker.setView(v);
     ['cal','gantt','ops','weather','shipping'].forEach(k=>{document.getElementById('view-'+k).style.display=(k===v)?'':'none';});
     if(v==='gantt')renderGantt();
     if(v==='cal')renderCal();
@@ -5021,12 +5010,10 @@ const requestedFestival=previewCandidates.find(p=>p.id===Number(initialParams.ge
 const initialView=initialParams.get('view');
 if(initialView==='shipping'&&initialParams.has('anchor'))routeSelection.anchor=buildRouteScenarios().find(s=>s.label===initialParams.get('anchor'))?.id||'';
 if(initialParams.get('waves')==='1'){
-  routeSelection.keepCalendar=true;
   calStart=new Date(2027,0,1);calFollowingToday=false;calRange='calendar';calYear=2027;
 }
 if(requestedFestival)openFestivalProduct(requestedFestival);
 else if(['ops','cal','weather','shipping'].includes(initialView))document.querySelector('[data-view="'+initialView+'"]').click();
-if(initialView==='cal'&&initialParams.get('waves')==='1')document.getElementById('cal-waves')?.scrollIntoView({block:'center'});
 if(initialParams.get('category')==='open')categoryPicker.open();
 loadScheduleOverrides();
 loadMarketEvents();

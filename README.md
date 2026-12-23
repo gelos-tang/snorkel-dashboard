@@ -603,3 +603,9 @@ open dashboard.html
 
 - 看板需求、参数调整、新类目接入：直接在 WorkBuddy 对话里提出
 - 技术问题、Bug 反馈：提 GitHub Issue
+
+### 发货判断分支预览
+
+在仓库目录运行 `node lan-server.cjs`，打开 [发货判断](http://127.0.0.1:8765/dashboard.html?view=shipping&scope=water)。默认端口是 8765，可通过 `PORT` 环境变量调整。
+
+预览自带两个模拟泳镜 SKU，用于演示筛选、库存、补货和发货待办。经授权的本机快照可放在仓库根目录的 `shipping-local.html`，服务优先使用该文件，Git 会忽略它。示例模式无需数据库连接。
