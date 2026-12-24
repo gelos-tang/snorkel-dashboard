@@ -183,7 +183,7 @@ function buildRouteScenarios(){
       const source=advice?'预计起量 '+fmt(advice.entry)+' · 提前 14 天':'按现有上架目标试算 · 起量待验证';
       add(p.id,p.anchor,event,advice?.launch||p.calc.launch,source,[p],!advice||advice.provisional);
     }
-    if(!pilotMode&&group.code==='AJ'){
+    if(group.code==='AJ'){
       // Seasonal clothing cannot be assigned to a different holiday solely from category demand.
       for(const [month,label] of [[1,'冬季波段'],[5,'春季波段'],[6,'夏季波段']]){
         const values=majorWeeklyReferences[group.code].values.filter(([d])=>Number(d.slice(5,7))===month);
@@ -256,7 +256,9 @@ function renderRoutePreview(view,groupCode){
   stockChart?.destroy();stockChart=null;waterChart?.destroy(); waterChart=null;
   const host=document.getElementById('routes-'+view);
   if(view==='shipping'){
-    if(!host.querySelector('.integrated-water-shipping'))waterWorkspace(host,groupCode||'AA');
+    if(!host.querySelector('.shipping-workspace-nav'))mountShippingWorkspace(host,groupCode||'AA');
+    const frame=host.querySelector('.integrated-water-shipping');
+    if(frame)refreshShippingProductPlans(frame.contentDocument);
     return;
   }
   const scenarios=buildRouteScenarios();
@@ -677,8 +679,319 @@ function updateWaterResults(root,values){
     <div class="${remain===target?'risk-ok':'risk-warn'}"><b>${status}${exhaust?' · '+fmt(exhaust)+' 起供应不足':''}</b>　${action}</div>`;
 }
 
+
+function refreshShippingProductPlans(doc){
+  const market=doc?.getElementById('marketPanel');
+  if(!market)return;
+  const group=doc.getElementById('categorySelect').value;
+  const sub=doc.getElementById('subcategorySelect').value;
+  let panel=doc.getElementById('shippingProductPlans');
+  if(!panel){
+    panel=doc.createElement('section');
+    panel.id='shippingProductPlans';
+    market.after(panel);
+  }
+  panel.querySelectorAll('.shipping-product-trend').forEach(destroyFestivalMount);
+  panel.innerHTML='<h2>商品趋势与排期</h2>';
+  const items=products.filter(p=>{
+    const code=productCategoryCodes.get(p.id);
+    return sub?code===sub:code?.startsWith(group+'-');
+  });
+  if(!items.length){
+    panel.append(doc.createTextNode('这个小类暂无商品排期。市场趋势可在上方查看。'));
+    return;
+  }
+  for(const p of items){
+    const c=p.calc;
+    const card=doc.createElement('details');
+    card.className='trend-plan-box';
+    const title=doc.createElement('summary');
+    title.textContent=p.name+' · '+supplyLabel(p)+' · '+(isScheduleDraft(p)?'待确认草案':p.scheduleOverride?'已确认':'原排期');
+    const anchor=doc.createElement('p');
+    anchor.textContent=productCategoryLabel(p,false)+(p.anchor?' · '+p.anchor:'');
+    const dates=doc.createElement('dl');
+    dates.className='trend-plan-dates';
+    const checkpoints=[
+      [c.supplyRoute==='mold'?'最晚开模':c.supplyRoute==='stock'?'最晚下单':'最晚备货',c.supplyRoute==='mold'?c.moldStart:c.prodRealStart],
+      ['最晚发货',c.ship],['预计到港',c.arrive],['目标上架',c.launch]
+    ];
+    for(const [label,date] of [...checkpoints,['计划销售期',null]]){
+      const cell=doc.createElement('div');
+      const dt=doc.createElement('dt');
+      dt.textContent=label;
+      const dd=doc.createElement('dd');
+      dd.textContent=date?fmtFull(date):label==='计划销售期'?fmtFull(c.peakStart)+' 至 '+fmtFull(c.peakEnd):'待确认';
+      cell.append(dt,dd);
+      dates.append(cell);
+    }
+    const trend=doc.createElement('div');
+    trend.className='shipping-product-trend';
+    card.append(title,anchor,dates,trend);
+    panel.append(card);
+    card.addEventListener('toggle',()=>{
+      if(card.open)mountFestival(trend,p);
+      else destroyFestivalMount(trend);
+    });
+  }
+}
+
+function renderWoodCarvingWaves(panel,dates){
+  // Reviewed against the 2026 ABA series. Keep the two outlooks separate from the product schedule.
+  const bands=[
+    {name:'7 月小批试销',onset:'2026-07-11',high:'2026-07-25',end:'2026-08-08',color:'#137854',fill:'rgba(19,120,84,.09)'},
+    {name:'11–12 月主备货',onset:'2026-11-21',high:'2026-12-19',end:'2026-12-19',color:'#9f441c',fill:'rgba(159,68,28,.09)'}
+  ];
+  const doc=panel.ownerDocument;
+  const product=products.find(p=>p.id===112);
+  const referenceYear=product.calc.peakStart.getFullYear();
+  const market=panel.querySelector('[data-carving-waves]');
+  for(const [i,band] of bands.entries()){
+    const forecastWeek=date=>{
+      const historical=parsePlanDate(date);
+      return weekStart(addDays(historical,364*(referenceYear-historical.getFullYear())));
+    };
+    const entry=forecastWeek(band.onset);
+    const launch=subDays(entry,SCHED_DEF.P);
+    const plan=calcBackward(product,{supplyRoute:'stock',targetLaunch:planDateString(launch)});
+    const section=doc.createElement('div');
+    section.className='trend-plan-box';
+    const title=doc.createElement('strong');
+    title.style.color=band.color;
+    title.textContent=band.name;
+    const summary=doc.createElement('p');
+    summary.textContent='历史起量周 '+band.onset+' · '+(i===0?'夏季小峰 ':'样本末周最高点 ')+band.high+
+      ' · '+referenceYear+' 起量参考周 '+weeklyRangeLabel(entry);
+    const details=doc.createElement('p');
+    details.textContent='最晚下单 '+planDateString(plan.prodRealStart)+' · 最晚发货 '+planDateString(plan.ship)+
+      ' · 目标可售 '+planDateString(plan.launch);
+    section.append(title,summary,details);
+    if(i===0){
+      const review=addDays(forecastWeek(band.high),13);
+      const reminder=doc.createElement('p');
+      reminder.textContent='库存复盘 '+planDateString(review)+' · 核对首批实销、本地仓、FBA 可售和在途，复核秋冬主备货量。';
+      section.append(reminder);
+    }
+    market.append(section);
+  }
+  const basis=doc.createElement('p');
+  basis.className='meta';
+  basis.textContent='历史周顺延 52 周 · 供应商现货试算 · 起量周前 '+SCHED_DEF.P+' 天可售 · 备货 '+STAGE.production+
+    ' 天 · 美西海运 '+SHIP_DAYS.west+' 天 · 到港至上架 '+getScheduleOptions(product).arrivalBuffer+' 天。夏季从 7 月中旬连续走高，主波从 11 月第三周持续走高。';
+  market.append(basis);
+  return bands.map(b=>({...b,startIndex:dates.indexOf(b.onset),endIndex:dates.indexOf(b.end),highIndex:dates.indexOf(b.high)}));
+}
+
+
+let localShippingTrends;
+function readLocalShippingTrends(){
+  if(!['127.0.0.1','localhost'].includes(location.hostname)||location.port!=='8769')return Promise.resolve(null);
+  localShippingTrends??=fetch('http://127.0.0.1:8770/api/category-trends',{cache:'no-store'})
+    .then(response=>response.ok?response.json():null).catch(()=>null);
+  return localShippingTrends;
+}
+function mountShippingMarketTrend(doc){
+  const previous=doc.getElementById('marketPanel');
+  const groupSelector=doc.getElementById('categorySelect');
+  const subSelector=doc.getElementById('subcategorySelect');
+  const panel=doc.createElement('section');
+  panel.id='shippingAbaMarket';
+  panel.innerHTML=`<div class="line"><h2></h2><div class="switch-buttons" role="group" aria-label="市场趋势粒度">
+    <button class="mini" type="button" data-aba-period="week">按周</button>
+    <button class="mini" type="button" data-aba-period="month">按月</button>
+    </div></div><p class="meta" data-aba-context></p><div style="height:290px"><canvas></canvas></div>
+    <p data-aba-markers aria-live="polite"></p><div data-carving-waves></div><details><summary>数据明细</summary><p>
+    <span data-aba-source></span>。图上日期沿用来源的周记录日期。起量用连续三周均值，
+    以靠近峰值的连续高位区间首次越过峰值均值的 25% 为参考；样本截断或无法确认时标为待验证。
+    月图按周末归月取已覆盖周的平均搜索量。</p></details>`;
+  previous.before(panel);
+  let chart;
+  let period='week';
+  let localTrends;
+  function render(){
+    const code=groupSelector.value;
+    const sub=subSelector.value;
+    const subName=subSelector.selectedOptions[0].textContent;
+    const seasonalProduct={'AK-01':110,'AK-02':119}[sub];
+    const seasonal=seasonalProduct?Object.values(previewSeasonalReferences[seasonalProduct])[0]:null;
+    const ref=majorWeeklyReferences[code];
+    const aba=localTrends?.major;
+    const pumpkin=sub==='AK-03'?localTrends?.pumpkin:null;
+    const localSeries=pumpkin??(aba?.byCategory[code]?{dates:aba.dates,...aba.byCategory[code]}:null);
+    let source=localSeries?'卖家精灵 · 美国站 ABA 周搜索量':ref.sourceName+' · '+ref.metric;
+    let series=localSeries??{
+      keyword:ref.keyword,dates:ref.values.map(([d])=>d),searches:ref.values.map(([,v])=>v)
+    };
+    if(seasonal){
+      const ref=seasonal.sources[seasonal.defaultSource??0];
+      const points=new Map(ref.values);
+      const observed=[...points.keys()].sort();
+      const first=Date.parse(observed[0]);
+      const dates=Array.from({length:Math.round((Date.parse(observed.at(-1))-first)/604800000)+1},
+        (_,i)=>new Date(first+i*604800000).toISOString().slice(0,10));
+      series={keyword:ref.keyword,dates,searches:dates.map(date=>points.get(date)??null)};
+      source=ref.sourceName+' · '+ref.metric;
+    }
+    const {dates,keyword,searches}=series;
+    const group=groupSelector.selectedOptions[0].textContent;
+    const exact=!!seasonal||!!pumpkin;
+    const title=exact?subName:group;
+    panel.querySelector('[data-aba-source]').textContent=source;
+    previous.hidden=!(code==='AA'&&(!sub||sub==='AA-07'));
+    panel.querySelector('h2').textContent=title+' · 美国站周搜索趋势';
+    panel.querySelector('[data-aba-context]').textContent='代表词 '+keyword+' · '+dates[0]+' 至 '+dates.at(-1)+(sub&&!exact?' · 当前显示大类参考':'')+(seasonal?' · 锚点 '+seasonal.title:sub==='AK-03'?' · 锚点 万圣节':'');
+    const {peak}=reviewWeeklyPoints(searches,25);
+    const smooth=searches.map((_,i)=>{
+      const sample=searches.slice(Math.max(0,i-2),i+1);
+      return sample.length===3&&sample.every(Number.isFinite)?sample.reduce((sum,n)=>sum+n,0)/3:null;
+    });
+    const peakYear=dates[peak]?.slice(0,4);
+    const onsetPoints=seasonal?smooth.map((value,i)=>dates[i].startsWith(peakYear)?value:null):smooth;
+    const {onset}=reviewWeeklyPoints(onsetPoints,25);
+    const firstObserved=searches.findIndex(Number.isFinite);
+    const lastObserved=searches.findLastIndex(Number.isFinite);
+    const peakAtEdge=peak===firstObserved||peak===lastObserved;
+    const rise=peakAtEdge||onset===null?null:onset;
+    const note=panel.querySelector('[data-aba-markers]');
+    note.textContent=(rise===null?'起量待验证':'起量参考 '+dates[rise])+
+      (peak===null?'':' · 样本峰值 '+dates[peak]+' · '+searches[peak].toLocaleString('zh-CN')+' 次/周')+
+      (peakAtEdge?' · 峰值位于样本边界':'')+
+      (searches.some(value=>value===null)?' · 曲线留空处为缺周':'');
+    let labels=dates,raw=searches;
+    if(period==='month'){
+      const months=new Map();
+      dates.forEach((date,i)=>{
+        const month=date.slice(0,7);
+        if(!months.has(month))months.set(month,[]);
+        if(Number.isFinite(searches[i]))months.get(month).push(searches[i]);
+      });
+      labels=[...months.keys()];
+      raw=[...months.values()].map(points=>points.length?Math.round(points.reduce((sum,n)=>sum+n,0)/points.length):null);
+      panel.querySelector('h2').textContent=title+' · 美国站月度周均搜索量';
+    }
+    for(const b of panel.querySelectorAll('[data-aba-period]'))b.setAttribute('aria-pressed',String(b.dataset.abaPeriod===period));
+    chart?.destroy();
+    const carving=code==='AM'&&(!sub||sub==='AM-01');
+    panel.querySelector('[data-carving-waves]').replaceChildren();
+    const waves=carving?renderWoodCarvingWaves(panel,dates):[];
+    note.hidden=carving;
+    const signals=period!=='week'?[]:carving?waves.flatMap(w=>[
+      [w.startIndex,w.name,w.color],[w.highIndex,'',w.color]
+    ]):[[rise,'起量','#137854'],[peak,'峰值','#9f441c']];
+    chart=new Chart(panel.querySelector('canvas'),{
+      type:'line',data:{labels,datasets:[{label:'周搜索量',data:raw,borderColor:'#176998',borderDash:[6,4],pointRadius:2,pointHoverRadius:5,spanGaps:false}]},
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},layout:{padding:{top:13}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:item=>item.raw.toLocaleString('zh-CN')+(period==='week'?' 次/周':' 次/周（本月周均）')}}},
+        scales:{x:{ticks:{maxTicksLimit:doc.documentElement.clientWidth<650?4:10,maxRotation:0}},y:{beginAtZero:true,title:{display:true,text:'搜索量（次/周）'}}}},
+      plugins:[{id:'shippingAbaMarkers',beforeDatasetsDraw(c){
+        if(period!=='week')return;
+        const {ctx,chartArea,scales}=c;
+        ctx.save();
+        for(const wave of waves){
+          if(wave.startIndex<0||wave.endIndex<0)continue;
+          const from=scales.x.getPixelForValue(wave.startIndex);
+          const to=scales.x.getPixelForValue(wave.endIndex);
+          ctx.fillStyle=wave.fill;
+          ctx.fillRect(from,chartArea.top,to-from,chartArea.height);
+        }
+        ctx.restore();
+      },afterDatasetsDraw(c){
+        const {ctx,chartArea,scales}=c;
+        ctx.save();
+        ctx.font='12px sans-serif';
+        for(const [i,label,color] of signals){
+          if(i===null)continue;
+          const x=scales.x.getPixelForValue(i);
+          const y=scales.y.getPixelForValue(raw[i]);
+          ctx.strokeStyle=color;ctx.fillStyle=color;
+          ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,chartArea.top);ctx.lineTo(x,chartArea.bottom);ctx.stroke();
+          ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+          if(label)ctx.fillText(label,Math.min(x+4,chartArea.right-ctx.measureText(label).width),chartArea.top-3);
+        }
+        ctx.restore();
+      }}]
+    });
+  }
+  panel.addEventListener('click',event=>{
+    const button=event.target.closest('[data-aba-period]');
+    if(button&&period!==button.dataset.abaPeriod){period=button.dataset.abaPeriod;render();}
+  });
+  doc.addEventListener('change',event=>{
+    if(event.target===groupSelector||event.target===subSelector)render();
+  });
+  render();
+  readLocalShippingTrends().then(data=>{if(data&&panel.isConnected){localTrends=data;render();}});
+}
+
+
+function mountShippingWindows(doc){
+  const filters=doc.getElementById('shippingFilters');
+  const panel=doc.createElement('section');
+  panel.id='shippingCategoryWindows';
+  panel.innerHTML='<h2>小类发货档期</h2><div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>';
+  const headings=['小类','档期','最晚开模','最晚下单或生产确认','最晚发货','目标可售','销售期','状态与依据'];
+  const row=panel.querySelector('thead tr');
+  const body=panel.querySelector('tbody');
+  for(const name of headings){
+    const cell=doc.createElement('th');
+    cell.textContent=name;
+    row.append(cell);
+  }
+  body.append(Object.assign(doc.createElement('tr'),{textContent:''}));
+  const placeholder=doc.createElement('td');
+  placeholder.colSpan=headings.length;
+  placeholder.textContent='本机档期可在授权数据接入后显示。下方仍可按类目查看现有商品排期。';
+  body.firstElementChild.append(placeholder);
+  readLocalShippingTrends().then(data=>{
+    const windows=data?.windows;
+    if(!windows?.length||!panel.isConnected)return;
+    body.replaceChildren();
+    for(const item of windows){
+    const row=doc.createElement('tr');
+    const values=headings.map(key=>key==='销售期'?item['销售开始参考']+' 至 '+item['销售截止参考']:
+      key==='状态与依据'?item['依据']:item[key]);
+    for(const value of values){
+      const cell=doc.createElement('td');
+      cell.textContent=value||'—';
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  });
+  filters.after(panel);
+}
+
+
+
+function mountShippingWorkspace(host,groupCode){
+  host.innerHTML='<nav class="shipping-workspace-nav" aria-label="发货判断视图"><button type="button" data-tab="sku" aria-pressed="true">SKU 滚动发货</button> <button type="button" data-tab="catalog" aria-pressed="false">类目趋势与档期</button></nav><div data-panel="sku"></div><div data-panel="catalog" hidden></div>';
+  const sku=host.querySelector('[data-panel="sku"]');
+  const catalog=host.querySelector('[data-panel="catalog"]');
+  const frame=document.createElement('iframe');
+  frame.title='SKU 滚动发货';
+  const local=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='8769';
+  frame.setAttribute('sandbox',local?'allow-scripts allow-same-origin':'allow-scripts');
+  frame.src=local?'http://127.0.0.1:8770/shipping-sku.html':'/shipping-sku.html';
+  frame.style.cssText='display:block;width:100%;min-height:430px;border:0';
+  sku.append(frame);
+  window.addEventListener('message',event=>{
+    if(event.source!==frame.contentWindow||event.data?.type!=='shipping-sku-height')return;
+    const height=Number(event.data.height);
+    if(Number.isFinite(height)&&height>0)frame.style.height=Math.ceil(height)+'px';
+  });
+  host.querySelector('nav').addEventListener('click',event=>{
+    const tab=event.target.closest('[data-tab]');
+    if(!tab)return;
+    const showCatalog=tab.dataset.tab==='catalog';
+    sku.hidden=showCatalog;
+    catalog.hidden=!showCatalog;
+    for(const button of host.querySelectorAll('[data-tab]'))button.setAttribute('aria-pressed',String(button===tab));
+    if(showCatalog&&!catalog.firstElementChild)waterWorkspace(catalog,groupCode);
+  });
+}
+
+
 function waterWorkspace(host,categoryCode){
-  host.innerHTML='<iframe title="水上运动发货判断" class="integrated-water-shipping" src="/dashboard.html?panel=water-fulfillment&amp;category='+encodeURIComponent(categoryCode)+'" style="display:block;width:100%;min-height:500px;border:0"></iframe>';
+  host.innerHTML='<iframe title="发货判断" class="integrated-water-shipping" src="/dashboard.html?panel=water-fulfillment&amp;category='+encodeURIComponent(categoryCode)+'" style="display:block;width:100%;min-height:500px;border:0"></iframe>';
   const frame=host.querySelector('.integrated-water-shipping');
   frame.addEventListener('load',()=>{
     const doc=frame.contentDocument;
@@ -686,6 +999,12 @@ function waterWorkspace(host,categoryCode){
       frame.replaceWith(Object.assign(document.createElement('p'),{textContent:'发货试算预览未加载，请刷新看板。'}));
       return;
     }
+    mountShippingWindows(doc);
+    mountShippingMarketTrend(doc);
+    refreshShippingProductPlans(doc);
+    doc.addEventListener('change',event=>{
+      if(['categorySelect','subcategorySelect'].includes(event.target.id))refreshShippingProductPlans(doc);
+    });
     const resize=()=>{if(frame.isConnected)frame.style.height=Math.ceil(doc.querySelector('main').getBoundingClientRect().height)+8+'px';};
     const observer=new frame.contentWindow.ResizeObserver(resize);
     observer.observe(doc.querySelector('main'));

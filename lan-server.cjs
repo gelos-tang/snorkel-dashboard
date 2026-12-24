@@ -1,10 +1,12 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = __dirname;
 const port = Number(process.env.PORT || 8765);
-const pages = new Set(['dashboard.html', 'month-focus-preview.html', 'trend-preview.html', 'focus-expand-preview.html', 'weather-forecast-preview.html']);
+if (port === 8769) require('./shipping-local-preview.cjs')(root);
+const pages = new Set(['dashboard.html', 'shipping-sku.html', 'month-focus-preview.html', 'trend-preview.html', 'focus-expand-preview.html', 'weather-forecast-preview.html']);
 const scheduleFile = path.join(root, 'schedule-overrides.json');
 const marketEventFile = path.join(root, 'market-events.json');
 const trendFile = path.join(root, 'trend-data.json');
@@ -268,11 +270,14 @@ http.createServer(async (req, res) => {
     return;
   }
   if (url.pathname === '/dashboard.html' && url.searchParams.get('panel') === 'water-fulfillment') {
+    const categoryFile=fs.readFileSync(path.join(root,'category-taxonomy.js'),'utf8');
+    const groups=vm.runInNewContext(categoryFile+'\ncategoryTaxonomy');
     const localPanel = path.join(root, 'shipping-local.html');
     const file = fs.existsSync(localPanel) ? localPanel : path.join(root, 'shipping-demo.html');
     fs.readFile(file, 'utf8', (error, html) => {
       if (error) return json(res, 404, { error: '试算预览文件不可用' });
       const panel = html
+        .replace(/(const browseCatalog=\{"groups":).*?(,"weeks":)/,(_,before,after)=>before+JSON.stringify(groups)+after)
         .replace('src="/chart.js"', 'src="/chart.umd.js"')
         .replace('</style><main>', 'header{display:none}body{background:transparent}main{padding:0}#sharedRoutes .two-tracks section{padding:0;margin:0;border:0;background:transparent}#sharedRoutes .season-titles{margin:0}</style><link rel="stylesheet" href="/category-filter.css"><main>');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -286,7 +291,7 @@ http.createServer(async (req, res) => {
     res.end(fs.readFileSync(path.join(root, page)));
     return;
   }
-  if (['weekly-trends.js','weekly-references.js','shipping-waves.js'].includes(page) || page === 'preview-candidate-plans.js' || page === 'category-filter.js' || page === 'category-taxonomy.js' || page === 'trend-manager.js' || page === 'trend-xlsx.js' || page === 'vendor/jszip.min.js' || page === 'chart.umd.js') {
+  if (['weekly-trends.js','weekly-references.js','shipping-waves.js','shipping-sku-app.js','shipping-sku-demo.js'].includes(page) || page === 'preview-candidate-plans.js' || page === 'category-filter.js' || page === 'category-taxonomy.js' || page === 'trend-manager.js' || page === 'trend-xlsx.js' || page === 'vendor/jszip.min.js' || page === 'chart.umd.js') {
     fs.readFile(path.join(root, page), (error, data) => {
       if (error) return json(res, 500, { error: 'Unable to read script file' });
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });

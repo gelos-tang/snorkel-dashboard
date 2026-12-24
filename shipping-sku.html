@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>水上运动发货判断预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#16354a;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1320px;margin:20px auto;padding:0 16px 32px}h1{font-size:25px;margin:0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0 12px}section{background:#fff;border:1px solid #dbe4e8;border-radius:11px;padding:15px;margin-top:13px}select,input{width:100%;padding:7px 8px;border:1px solid #bdcfda;border-radius:5px;color:#153d59;background:white;font:inherit}.grid{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.plot{height:285px}.sub,small{color:#50697b}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{white-space:nowrap;text-align:left;padding:8px;border-bottom:1px solid #e2e9ed}th{background:#eff5f8}.note{background:#edf4f7;border-radius:6px;padding:9px}.warn{background:#fff2db;border-radius:6px;padding:9px}summary{cursor:pointer;color:#17658e}label{min-width:0}.metrics{margin-bottom:10px}.metric{background:#eff5f8;border-radius:6px;padding:9px}.metric b{display:block;font-size:20px}.field{display:block}.field small{display:block}canvas{max-width:100%}[hidden]{display:none!important}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.chart-head label{max-width:200px}.inventory-plot{height:345px}hr{border:0;border-top:1px solid #e1e8ed;margin:16px 0}button{padding:6px 10px;border-radius:6px;border:1px solid #c6d8e4;color:#155780;background:white;cursor:pointer}button[aria-pressed=true]{background:#155780;color:white}.badge{display:inline-block;padding:5px 8px;margin:4px;border-radius:5px;background:#eaf2f7;color:#174e70}.metric small{display:block}.incoming{color:#176b59}.scroll table td:nth-child(10){font-weight:600}.daily-title{font-size:14px;margin:10px 0 0 12px;color:#7e531d}.daily-plot{height:130px}.search-fields{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(100px,1.3fr);gap:5px}</style>
+<main>
+<div class="chart-head"><div><h1>SKU 滚动发货</h1><small id="dataSource">美国站 · 水上运动 · 示例数据</small></div><label>载入本机 SKU 快照<input id="snapshot" type="file" accept=".json,application/json"></label></div><p id="snapshotStatus" class="sub" role="status"></p>
+<section><div class="grid">
+<label>小类<select id="category"></select></label>
+<label>店铺<input id="shop" type="search" list="shopOptions" autocomplete="off" placeholder="搜索店铺"><datalist id="shopOptions"></datalist></label>
+<label>MSKU<input id="msku" type="search" list="mskuOptions" autocomplete="off" placeholder="搜索 MSKU"><datalist id="mskuOptions"></datalist></label>
+<label>父 ASIN<input id="parentAsin" type="search" list="parentAsinOptions" autocomplete="off" placeholder="搜索父 ASIN"><datalist id="parentAsinOptions"></datalist></label>
+<label>子 ASIN<input id="asin" type="search" list="asinOptions" autocomplete="off" placeholder="搜索子 ASIN"><datalist id="asinOptions"></datalist></label>
+<label>SKU<input id="sku" type="search" list="skuOptions" autocomplete="off" placeholder="输入 SKU 编号"><datalist id="skuOptions"></datalist></label>
+</div><p id="coverage" class="sub"></p><button id="clearFilters" type="button">清空筛选</button><small>大类看淡旺季和多峰，小类看细分市场，店铺与 SKU 看销售和发货。</small></section>
+<section id="empty" hidden><h2>暂无可试算商品</h2><p id="emptyText"></p><div class="plot" id="emptyMarketBox" hidden><canvas id="emptyMarket"></canvas></div></section>
+<div id="workspace" hidden>
+<section><h2>船班与补货判断</h2>
+<div class="grid"><label>本班截仓日<input id="cutoff" type="date"></label><label>截仓至 FBA 可售天数<input id="lead" type="number" min="1" max="120"></label><label>本批预计贡献利润率 %<input id="profit" type="number" step=".1" placeholder="输入核实值"></label><label>淡季复核周期<select id="off"><option value="14">两周</option><option value="28">四周</option></select></label><label>库存释放口径<select id="release"><option value="0">仅计当前可售</option><option value="1">按 7 / 14 天预计释放</option></select></label></div>
+<div class="grid"><label>本批备货覆盖期<select id="coverageMode">
+<option value="auto">至下一批可售前一天</option><option value="7">覆盖 7 天</option><option value="14">覆盖 14 天</option><option value="28">覆盖 28 天</option><option value="date">指定结束日期</option>
+</select></label><label id="coverageDateLabel" hidden>覆盖至（含当日）<input id="coverageDate" type="date"></label></div>
+<p class="note" id="purchaseDecision" aria-live="polite"></p><p class="sub" id="basis"></p><div class="scroll"><table><thead><tr><th>预计缺口</th><th>补货系数与理由</th><th>建议发货量</th><th>最晚发货日</th><th>预计可售</th><th>覆盖至</th><th>最晚下单</th><th>现有在单可抵扣</th><th>新增采购缺口</th><th>目前可执行量</th><th>跳过本班预计缺口</th></tr></thead><tbody id="decision"></tbody></table></div>
+<p id="alert" class="warn"></p></section>
+<section id="annualShipping"><div class="chart-head"><h2>全年滚动备货</h2><small id="annualSummary"></small></div><small>旺季每周复核，淡季按所选周期滚动。库存图圆点可查看各批日期和补入量。</small></section><section id="shippingCalendar"><h2>发货排期与复盘节点</h2><p class="sub">日期随当前店铺、SKU、船班和复核周期更新。</p><div class="scroll"><table><thead><tr><th>日期</th><th>节点</th><th>状态与依据</th></tr></thead><tbody id="shippingMilestones"></tbody></table></div></section>
+<section>
+<div class="chart-head"><h2>美国市场搜索与本店销量 · 周趋势</h2><div>
+<button id="annual" type="button" aria-pressed="true">全年</button>
+<button id="near" type="button" aria-pressed="false">近四个月</button></div></div>
+<div class="grid"><label>市场统计维度<select id="marketLevel"><option value="subcategory">小类市场</option><option value="major">水上运动大类</option></select></label><div id="waveWindows"></div></div>
+<p class="sub" id="marketSource"></p><div class="plot"><canvas id="demand"></canvas></div>
+<details><summary>覆盖与来源</summary><p id="chartSources"></p></details>
+<hr><div class="chart-head"><h2>双仓库存消耗与船班</h2><label>库存情景<select id="projectionMode"><option value="planned">按建议发货试算</option><option value="onhand">仅计现有货源</option></select></label></div>
+<p class="sub" id="chartScope"></p><p id="inventoryState" class="warn" hidden></p>
+<div class="plot inventory-plot" id="inventoryBox"><canvas id="inventory"></canvas></div>
+
+</section>
+<section><div class="chart-head"><h2>库存与货源</h2><small id="stockAsOf"></small></div><p id="stockContext" class="sub"></p><div class="grid metrics" id="stock"></div><p id="stockRelease" class="note"></p><div class="scroll"><table><thead><tr><th>仓库 / 口径</th><th>可用或可售</th><th>锁定或预留</th><th>处理中</th><th>待调仓</th><th>已发运</th><th>实际在途</th><th>接收中</th><th>待到货</th></tr></thead><tbody id="warehouseRows"></tbody></table></div><h3>在单采购</h3><p id="po" class="sub"></p><div id="poAvailability" class="grid"></div>
+<h2>需求预测依据</h2><div class="scroll"><table><thead><tr><th>近销</th><th>当前日均</th><th>上年同期日均</th><th>同比</th><th>数据覆盖</th></tr></thead><tbody id="recent"></tbody></table></div>
+<details><summary>规则、口径与限制</summary><p>历史同周确定季节形状，近期同比用 30／60／90 天按 50%／30%／20% 校正。小类市场搜索和本店销量同向时才做有限修正。已发运、接收中、采购待到货均单列；没有确认的转可售或验收日期时暂不抵扣。已陆续到账的处理中和调仓仅在预计释放情景计入一次。库存曲线不使用安全库存。</p></details></section>
+</div></main><script src="/chart.umd.js"></script><script src="/shipping-sku-demo.js"></script><script src="/shipping-sku-app.js"></script></html>

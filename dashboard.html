@@ -1357,11 +1357,7 @@ function getNodeOnDate(p,date){
 }
 
 const productCategoryCodes = new Map([[6,'AA-07'],[13,'AH-02'],...previewCandidateSpecs.map(item=>[item.id,item.code])]);
-const pilotMode=new URLSearchParams(location.search).get('scope')!=='all';
-const waterOnly=new URLSearchParams(location.search).get('scope')==='water';
-const pilotGroups=new Set(waterOnly?['AA']:['AA','AL','AJ','AK']);
-const categoryPreviewGroups=pilotMode?categoryTaxonomy.filter(group=>pilotGroups.has(group.code)):categoryTaxonomy;
-if(pilotMode)document.getElementById('page-ver').textContent=waterOnly?'水上运动 · 发货试算':'发货试点 · 4 个大类 · 只读';
+const categoryPreviewGroups=categoryTaxonomy;
 const categoryPreviewIndex = new Map(categoryTaxonomy.flatMap(group =>
   group.children.map(child => [child.code,{group,child}])
 ));
@@ -1371,7 +1367,7 @@ const majorColors={AA:'#19765e',AB:'#3a69aa',AC:'#326e82',AD:'#776131',AE:'#815f
 const legacyCategoryScopes={
   snorkel:['AA-01','AA-02','AA-03','AA-04','AA-05','AA-06','AA-10','AA-12'],
   swim:['AA-07','AA-08','AA-09','AA-13','AA-14'],
-  heat:['AP'],pumpkin:['AM-02'],snow:['AG-01'],ski:['AB-01'],vacuum:['AH-01','AH-02','AH-03'],
+  heat:['AP'],pumpkin:['AK-03'],snow:['AG-01'],ski:['AB-01'],vacuum:['AH-01','AH-02','AH-03'],
 };
 function legacyCategoriesForSelection(selection){
   return new Set(Object.entries(legacyCategoryScopes).filter(([,scopes])=>
@@ -3842,7 +3838,7 @@ function majorReferenceShape(ref) {
 }
 
 const previewPlanningDate=parsePlanDate('2026-12-14');
-const previewCandidates=previewCandidateSpecs.filter(spec=>!pilotMode||pilotGroups.has(spec.code.slice(0,2))).map(spec=>{
+const previewCandidates=previewCandidateSpecs.map(spec=>{
   const code=spec.code.slice(0,2);
   const group=categoryPreviewIndex.get(spec.code).group;
   const ref=majorSearchReferences[code];

@@ -606,6 +606,6 @@ open dashboard.html
 
 ### 发货判断分支预览
 
-在仓库目录运行 `node lan-server.cjs`，打开 [发货判断](http://127.0.0.1:8765/dashboard.html?view=shipping&scope=water)。默认端口是 8765，可通过 `PORT` 环境变量调整。
+在仓库目录运行 `node lan-server.cjs`，打开 [发货判断](http://127.0.0.1:8765/dashboard.html?view=shipping)。默认端口是 8765，可通过 `PORT` 环境变量调整。
 
-预览自带两个模拟泳镜 SKU，用于演示筛选、库存、补货和发货待办。经授权的本机快照可放在仓库根目录的 `shipping-local.html`，服务优先使用该文件，Git 会忽略它。示例模式无需数据库连接。
+预览使用模拟 SKU，支持联动筛选、覆盖期、库存走势和全年船班试算。运行示例无需数据库。真实库存可通过本机授权快照载入。已有 Windows 只读查询配置的电脑，可在 8769 启动时使用私有回环服务。详见[发货判断模块设计](docs/shipping-decision-design.md)。

@@ -189,6 +189,10 @@ const categoryTaxonomy = [
       {
         "code": "AK-02",
         "name": "圣帕特里克节门廊鹅服饰"
+      },
+      {
+        "code": "AK-03",
+        "name": "南瓜雕刻工具套装"
       }
     ]
   },
@@ -241,10 +245,6 @@ const categoryTaxonomy = [
       {
         "code": "AM-01",
         "name": "雕刻工具套装"
-      },
-      {
-        "code": "AM-02",
-        "name": "南瓜雕刻工具套装"
       }
     ]
   },
