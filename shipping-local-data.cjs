@@ -29,6 +29,8 @@ for(const line of data.split(/\r?\n/)){
  else if(kind==='po')r.po.push(v);
  else if(kind==='week')r.week[v.week]=[v.units,v.days];
  else if(kind==='recent')r.recent[v.day]=v.units;
+ else if(kind==='lead')r.lead=v;
+ else if(kind==='profit'){const rate=v.rate==null?NaN:Number(v.rate);if(Number.isFinite(rate))r.profitRate=rate;r.profitRate30=v.rate30==null?null:Number(v.rate30);r.profitRate60=v.rate60==null?null:Number(v.rate60);}
 }
 const market=JSON.parse(fs.readFileSync(dir+'water-market-weekly.json','utf8'));
 // A reconciled live row supplements a missing Zlwl row by exact store, SKU and FNSKU.
